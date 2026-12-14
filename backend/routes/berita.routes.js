@@ -17,6 +17,8 @@ router.get(
     beritaController.getAll
 );
 
+router.get("/kategori", beritaController.getAllKategori);
+
 router.get("/all", beritaController.getWebList);
 
 router.get(

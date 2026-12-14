@@ -188,6 +188,10 @@ const getById = async (id) => {
  * CREATE
  * ==========================================
  */
+const getAllKategori = async () => {
+    return await beritaRepository.findAllKategori();
+};
+
 const create = async (data) => {
 
     return await beritaRepository.create({
@@ -195,8 +199,8 @@ const create = async (data) => {
         judul:
             data.judul,
 
-        kategori:
-            data.kategori,
+        kategori_id:
+            data.kategori_id,
 
         tanggal_berita:
             data.tanggal_berita,
@@ -231,7 +235,7 @@ const update = async (id, data) => {
 
   const updateData = {
     judul: data.judul,
-    kategori: data.kategori,
+    kategori_id: data.kategori_id,
     tanggal_berita: data.tanggal_berita,
     penulis: data.penulis,
     isi_berita: data.isi_berita,
@@ -371,6 +375,7 @@ const getOtherBerita = async (beritaId) => {
 };
 
 module.exports = {
+    getAllKategori,
     getAll,
     getById,
     create,

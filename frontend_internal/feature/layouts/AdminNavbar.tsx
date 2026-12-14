@@ -8,8 +8,8 @@ import {
   LockKeyhole,
   Eye,
   EyeOff,
-  LayoutGrid,
-  Sidebar as SidebarIcon,
+  PanelLeft,
+  PanelTop,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -196,32 +196,65 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
           {/* Right Header: Layout Mode Toggle + Profile Dropdown */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Toggle Switcher: Sidebar vs Navbar */}
-            <div className="hidden sm:flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80">
+            <div
+              role="radiogroup"
+              aria-label="Mode tata letak menu"
+              className="relative hidden sm:inline-grid grid-cols-2 items-center rounded-xl bg-slate-100/90 p-1 ring-1 ring-slate-200/80 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]"
+            >
+              {/* Animated Sliding Glider */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  menuMode === "sidebar" ? "translate-x-0" : "translate-x-full"
+                } ${
+                  activeModule === "HDH"
+                    ? "bg-gradient-to-r from-amber-600 to-amber-700 shadow-sm shadow-amber-900/25"
+                    : "bg-gradient-to-r from-[#0D3B73] to-[#1358A8] shadow-sm shadow-blue-900/25"
+                }`}
+              />
+
               <button
                 type="button"
+                role="radio"
+                aria-checked={menuMode === "sidebar"}
                 onClick={() => setMenuMode("sidebar")}
-                className={`flex  cursor-pointer  items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                title="Mode Sidebar (Menu di samping kiri)"
+                className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 active:scale-[0.98] ${
                   menuMode === "sidebar"
-                    ? "bg-white text-blue-700 shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "text-white"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
-                title="Tampilkan menu di Sidebar kiri (Sidebar Image)"
               >
-                <SidebarIcon size={14} />
-                Sidebar Menu
+                <PanelLeft
+                  size={14}
+                  strokeWidth={menuMode === "sidebar" ? 2.2 : 1.9}
+                  className={`shrink-0 transition-transform duration-200 ${
+                    menuMode === "sidebar" ? "scale-105" : ""
+                  }`}
+                />
+                <span>Sidebar</span>
               </button>
+
               <button
                 type="button"
+                role="radio"
+                aria-checked={menuMode === "navbar"}
                 onClick={() => setMenuMode("navbar")}
-                className={`flex  cursor-pointer  items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                title="Mode Navbar (Menu di bagian atas)"
+                className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 active:scale-[0.98] ${
                   menuMode === "navbar"
-                    ? "bg-white text-blue-700 shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "text-white"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
-                title="Pindahkan menu ke Navbar atas dan hapus Sidebar"
               >
-                <LayoutGrid size={14} />
-                Navbar Menu
+                <PanelTop
+                  size={14}
+                  strokeWidth={menuMode === "navbar" ? 2.2 : 1.9}
+                  className={`shrink-0 transition-transform duration-200 ${
+                    menuMode === "navbar" ? "scale-105" : ""
+                  }`}
+                />
+                <span>Navbar</span>
               </button>
             </div>
 
@@ -310,37 +343,57 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
 
                     {/* Mobile Switch Layout Mode inside dropdown */}
                     <div className="block sm:hidden border-b border-slate-100 p-2">
-                      <p className="text-[10px] font-bold uppercase text-slate-400 px-1 mb-1">
-                        Posisi Menu
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">
+                        Mode Navigasi
                       </p>
-                      <div className="grid grid-cols-2 gap-1">
+                      <div
+                        role="radiogroup"
+                        aria-label="Mode tata letak menu"
+                        className="relative grid grid-cols-2 items-center rounded-xl bg-slate-100/90 p-1 ring-1 ring-slate-200/80"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            menuMode === "sidebar" ? "translate-x-0" : "translate-x-full"
+                          } ${
+                            activeModule === "HDH"
+                              ? "bg-gradient-to-r from-amber-600 to-amber-700 shadow-sm"
+                              : "bg-gradient-to-r from-[#0D3B73] to-[#1358A8] shadow-sm"
+                          }`}
+                        />
                         <button
                           type="button"
+                          role="radio"
+                          aria-checked={menuMode === "sidebar"}
                           onClick={() => {
                             setMenuMode("sidebar");
                             setProfileOpen(false);
                           }}
-                          className={`rounded-lg px-2 py-1 text-center text-xs font-semibold ${
+                          className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                             menuMode === "sidebar"
-                              ? "bg-blue-50 text-blue-700"
-                              : "text-slate-600 hover:bg-slate-50"
+                              ? "text-white"
+                              : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          Sidebar
+                          <PanelLeft size={13} />
+                          <span>Sidebar</span>
                         </button>
                         <button
                           type="button"
+                          role="radio"
+                          aria-checked={menuMode === "navbar"}
                           onClick={() => {
                             setMenuMode("navbar");
                             setProfileOpen(false);
                           }}
-                          className={`rounded-lg px-2 py-1 text-center text-xs font-semibold ${
+                          className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
                             menuMode === "navbar"
-                              ? "bg-blue-50 text-blue-700"
-                              : "text-slate-600 hover:bg-slate-50"
+                              ? "text-white"
+                              : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          Navbar
+                          <PanelTop size={13} />
+                          <span>Navbar</span>
                         </button>
                       </div>
                     </div>

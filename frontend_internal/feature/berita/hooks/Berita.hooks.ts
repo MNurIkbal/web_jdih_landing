@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { toast } from "sonner";
-import { createBerita, deleteBerita, fetchByIdBerita, fetchBerita, useupdateBerita } from "../api/Berita.service";
+import { createBerita, deleteBerita, fetchByIdBerita, fetchBerita, fetchKategoriBerita, useupdateBerita } from "../api/Berita.service";
+
+export const useKategoriBerita = () => {
+  return useQuery({
+    queryKey: ["KategoriBerita"],
+    queryFn: fetchKategoriBerita,
+    staleTime: 5 * 60 * 1000,
+  });
+};
 
 const getErrorMessage = (error: any) => {
   return (

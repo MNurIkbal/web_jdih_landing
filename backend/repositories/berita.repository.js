@@ -1,5 +1,12 @@
 const pool = require("../config/database");
 
+const findAllKategori = async () => {
+  const result = await pool.query(
+    `SELECT id, nama FROM master_kategori_berita ORDER BY id ASC`
+  );
+  return result.rows;
+};
+
 const findAll = async ({ search = "", page = 1, size = 10 }) => {
   const offset = (page - 1) * size;
 
@@ -8,29 +15,31 @@ const findAll = async ({ search = "", page = 1, size = 10 }) => {
   const whereClause = search
     ? `
             WHERE
-                judul ILIKE $1
-                OR kategori ILIKE $1
-                OR penulis ILIKE $1
-                OR isi_berita ILIKE $1
+                b.judul ILIKE $1
+                OR mk.nama ILIKE $1
+                OR b.penulis ILIKE $1
+                OR b.isi_berita ILIKE $1
         `
     : "";
 
   const dataQuery = `
         SELECT
-            berita_id,
-            judul,
-            kategori,
-            tanggal_berita,
-            penulis,
-            gambar,
-            isi_berita,
-            status,
-            views,
-            created_at,
-            updated_at
-        FROM berita
+            b.berita_id,
+            b.judul,
+            b.kategori_id,
+            COALESCE(mk.nama, '') AS kategori,
+            b.tanggal_berita,
+            b.penulis,
+            b.gambar,
+            b.isi_berita,
+            b.status,
+            b.views,
+            b.created_at,
+            b.updated_at
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
         ${whereClause}
-        ORDER BY berita_id DESC
+        ORDER BY b.berita_id DESC
         LIMIT $${search ? 2 : 1}
         OFFSET $${search ? 3 : 2}
     `;
@@ -39,7 +48,8 @@ const findAll = async ({ search = "", page = 1, size = 10 }) => {
 
   const countQuery = `
         SELECT COUNT(*) AS total
-        FROM berita
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
         ${whereClause}
     `;
 
@@ -63,23 +73,25 @@ const findById = async (id) => {
   const result = await pool.query(
     `
         SELECT 
-            berita_id,
-            judul,
-            kategori,
-            tanggal_berita,
-            penulis,
+            b.berita_id,
+            b.judul,
+            b.kategori_id,
+            COALESCE(mk.nama, '') AS kategori,
+            b.tanggal_berita,
+            b.penulis,
             CASE
-                WHEN gambar IS NOT NULL AND gambar <> ''
-                THEN $2 || '/' || gambar
+                WHEN b.gambar IS NOT NULL AND b.gambar <> ''
+                THEN $2 || '/' || b.gambar
                 ELSE NULL
             END AS gambar,
-            isi_berita,
-            status,
-            views,
-            created_at,
-            updated_at
-        FROM berita
-        WHERE berita_id = $1
+            b.isi_berita,
+            b.status,
+            b.views,
+            b.created_at,
+            b.updated_at
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
+        WHERE b.berita_id = $1
         `,
     [id, imageBaseUrl],
   );
@@ -89,7 +101,7 @@ const findById = async (id) => {
 
 const create = async ({
   judul,
-  kategori,
+  kategori_id,
   tanggal_berita,
   penulis,
   gambar,
@@ -100,7 +112,7 @@ const create = async ({
     `
         INSERT INTO berita (
             judul,
-            kategori,
+            kategori_id,
             tanggal_berita,
             penulis,
             gambar,
@@ -119,7 +131,7 @@ const create = async ({
         RETURNING
             berita_id,
             judul,
-            kategori,
+            kategori_id,
             tanggal_berita,
             penulis,
             gambar,
@@ -128,7 +140,7 @@ const create = async ({
             created_at,
             updated_at
         `,
-    [judul, kategori, tanggal_berita, penulis, gambar, isi_berita, status],
+    [judul, kategori_id, tanggal_berita, penulis, gambar, isi_berita, status],
   );
 
   return result.rows[0];
@@ -146,9 +158,9 @@ const update = async (id, data) => {
     index++;
   }
 
-  if (data.kategori !== undefined) {
-    fields.push(`kategori = $${index}`);
-    values.push(data.kategori);
+  if (data.kategori_id !== undefined) {
+    fields.push(`kategori_id = $${index}`);
+    values.push(data.kategori_id);
     index++;
   }
 
@@ -202,7 +214,7 @@ const update = async (id, data) => {
       RETURNING
         berita_id,
         judul,
-        kategori,
+        kategori_id,
         tanggal_berita,
         penulis,
         gambar,
@@ -249,20 +261,22 @@ const formatBerita = (item) => {
 const getWebList = async () => {
   const query = `
         SELECT 
-            berita_id, 
-            judul, 
-            kategori, 
-            tanggal_berita, 
-            penulis, 
-            gambar, 
-            isi_berita, 
-            status, 
-            views,
-            created_at, 
-            updated_at 
-        FROM berita 
-        WHERE status = true 
-        ORDER BY berita_id DESC 
+            b.berita_id, 
+            b.judul, 
+            b.kategori_id,
+            COALESCE(mk.nama, '') AS kategori, 
+            b.tanggal_berita, 
+            b.penulis, 
+            b.gambar, 
+            b.isi_berita, 
+            b.status, 
+            b.views,
+            b.created_at, 
+            b.updated_at 
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
+        WHERE b.status = true 
+        ORDER BY b.berita_id DESC 
         LIMIT 7
     `;
 
@@ -292,20 +306,22 @@ const getWebListPagination = async ({ page = 1, size = 10 } = {}) => {
 
   const query = `
         SELECT
-            berita_id,
-            judul,
-            kategori,
-            tanggal_berita,
-            penulis,
-            gambar,
-            isi_berita,
-            status,
-            views,
-            created_at,
-            updated_at
-        FROM berita
-        WHERE status = true
-        ORDER BY berita_id DESC
+            b.berita_id,
+            b.judul,
+            b.kategori_id,
+            COALESCE(mk.nama, '') AS kategori,
+            b.tanggal_berita,
+            b.penulis,
+            b.gambar,
+            b.isi_berita,
+            b.status,
+            b.views,
+            b.created_at,
+            b.updated_at
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
+        WHERE b.status = true
+        ORDER BY b.berita_id DESC
         LIMIT $1
         OFFSET $2
     `;
@@ -343,6 +359,7 @@ const formatBeritaList = (row) => {
   return {
     berita_id: row.berita_id,
     judul: row.judul,
+    kategori_id: row.kategori_id,
     kategori: row.kategori,
     tanggal_berita: row.tanggal_berita,
     penulis: row.penulis,
@@ -357,20 +374,22 @@ const formatBeritaList = (row) => {
 const findLatest = async () => {
   const query = `
         SELECT
-            berita_id,
-            judul,
-            kategori,
-            tanggal_berita,
-            penulis,
-            gambar,
-            isi_berita,
-            status,
-            COALESCE(views, 0) AS views,
-            created_at,
-            updated_at
-        FROM berita
-        WHERE status = true
-        ORDER BY berita_id DESC
+            b.berita_id,
+            b.judul,
+            b.kategori_id,
+            COALESCE(mk.nama, '') AS kategori,
+            b.tanggal_berita,
+            b.penulis,
+            b.gambar,
+            b.isi_berita,
+            b.status,
+            COALESCE(b.views, 0) AS views,
+            b.created_at,
+            b.updated_at
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
+        WHERE b.status = true
+        ORDER BY b.berita_id DESC
         LIMIT 7
     `;
 
@@ -399,20 +418,22 @@ const incrementViews = async (beritaId) => {
 const findOtherBerita = async (beritaId) => {
     const query = `
         SELECT
-            berita_id,
-            judul,
-            kategori,
-            tanggal_berita,
-            penulis,
-            gambar,
-            isi_berita,
-            status,
-            views,
-            created_at,
-            updated_at
-        FROM berita
-        WHERE status = true
-          AND berita_id <> $1
+            b.berita_id,
+            b.judul,
+            b.kategori_id,
+            COALESCE(mk.nama, '') AS kategori,
+            b.tanggal_berita,
+            b.penulis,
+            b.gambar,
+            b.isi_berita,
+            b.status,
+            b.views,
+            b.created_at,
+            b.updated_at
+        FROM berita b
+        LEFT JOIN master_kategori_berita mk ON b.kategori_id = mk.id
+        WHERE b.status = true
+          AND b.berita_id <> $1
           ORDER BY RANDOM()
         LIMIT 5
     `;
@@ -427,6 +448,7 @@ const findOtherBerita = async (beritaId) => {
     }));
 };
 module.exports = {
+  findAllKategori,
   findAll,
   findById,
   create,

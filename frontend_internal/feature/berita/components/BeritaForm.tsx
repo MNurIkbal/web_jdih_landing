@@ -14,10 +14,9 @@ import FormImageUpload from "@/components/ui/FormImageUpload";
 import FormSwitch from "@/components/ui/FormSwitch";
 import FormInput from "@/components/ui/FormInput";
 import { Berita } from "../types/Berita.type";
-import { useCreateBerita, useUpdateBerita } from "../hooks/Berita.hooks";
+import { useCreateBerita, useKategoriBerita, useUpdateBerita } from "../hooks/Berita.hooks";
 import { BeritaFormValues, BeritaSchema } from "../schema/Berita.schema";
 import FormSelect2 from "@/components/ui/FormSelect2";
-import { KATEGORI_BERITA } from "@/constanta/GlobalConstanta";
 import CKEditorField from "@/components/ui/FormCKEditor";
 
 interface BeritaFormProps {
@@ -31,6 +30,12 @@ export default function BeritaForm({ mode, data, onSuccess }: BeritaFormProps) {
 
   const createBerita = useCreateBerita();
   const updateBerita = useUpdateBerita();
+  const { data: kategoriList = [] } = useKategoriBerita();
+
+  const kategoriOptions = kategoriList.map((item) => ({
+    value: String(item.id),
+    label: item.nama,
+  }));
 
   const [image, setImage] = useState<File | string | null>(null);
 
@@ -64,7 +69,7 @@ export default function BeritaForm({ mode, data, onSuccess }: BeritaFormProps) {
         berita_id: data.berita_id,
         gambar: imageValue,
         judul: data.judul ?? "",
-        kategori: data.kategori ?? "",
+        kategori: data.kategori_id ? String(data.kategori_id) : "",
         tanggal_berita: formatDateInput(data.tanggal_berita) ?? "",
         penulis: data.penulis ?? "",
         isi_berita: data.isi_berita ?? "",
@@ -109,7 +114,7 @@ export default function BeritaForm({ mode, data, onSuccess }: BeritaFormProps) {
 
     formData.append("judul", values.judul);
 
-    formData.append("kategori", values.kategori);
+    formData.append("kategori_id", values.kategori);
 
     formData.append("tanggal_berita", values.tanggal_berita);
 
@@ -187,7 +192,7 @@ export default function BeritaForm({ mode, data, onSuccess }: BeritaFormProps) {
         berita_id: data.berita_id,
         gambar: data.gambar ?? null,
         judul: data.judul ?? "",
-        kategori: data.kategori ?? "",
+        kategori: data.kategori_id ? String(data.kategori_id) : "",
         tanggal_berita: data.tanggal_berita ?? "",
         penulis: data.penulis ?? "",
         isi_berita: data.isi_berita ?? "",
@@ -252,7 +257,7 @@ const formatDateInput = (value?: string | null) => {
         control={control}
         label="Kategori Berita"
         placeholder="Cari atau pilih kategori..."
-        options={KATEGORI_BERITA}
+        options={kategoriOptions}
         required
         disabled={isSubmitting}
         error={errors.kategori?.message}

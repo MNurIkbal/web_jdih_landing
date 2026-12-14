@@ -1,9 +1,14 @@
 import { createApiClient } from "@/lib/api";
 import { PaginationParams, SpringPage } from "@/types/GlobalType";
-import { Berita, BeritaRequest } from "../types/Berita.type";
+import { Berita, BeritaRequest, KategoriBeritaOption } from "../types/Berita.type";
 
 
 const api = createApiClient("/master-data");
+
+export const fetchKategoriBerita = async (): Promise<KategoriBeritaOption[]> => {
+  const res = await api.get("/berita/kategori");
+  return res.data.data || [];
+};
 
 export const fetchBerita = async (
   params: PaginationParams

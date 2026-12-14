@@ -98,12 +98,29 @@ const getById = async (req, res) => {
   }
 };
 
+const getAllKategori = async (req, res) => {
+  try {
+    const data = await beritaService.getAllKategori();
+    return res.status(200).json({
+      success: true,
+      message: "Data kategori berita berhasil diambil",
+      data,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Gagal mengambil data kategori berita",
+      error: error.message,
+    });
+  }
+};
+
 /**
  * CREATE BERITA
  */
 const create = async (req, res) => {
   try {
-    const { judul, kategori, tanggal_berita, penulis, isi_berita, status } =
+    const { judul, kategori_id, kategori, tanggal_berita, penulis, isi_berita, status } =
       req.body;
 
     // =========================
@@ -123,12 +140,15 @@ const create = async (req, res) => {
     // VALIDASI KATEGORI
     // =========================
 
-    if (!kategori || kategori.trim() === "") {
+    const rawKategoriId = kategori_id ?? kategori;
+    const parsedKategoriId = Number(rawKategoriId);
+
+    if (!rawKategoriId || !Number.isInteger(parsedKategoriId) || parsedKategoriId <= 0) {
       removeUploadedFile(req);
 
       return res.status(400).json({
         success: false,
-        message: "Kategori wajib diisi",
+        message: "Kategori wajib dipilih",
       });
     }
 
@@ -195,7 +215,7 @@ const create = async (req, res) => {
     const data = await beritaService.create({
       judul: judul.trim(),
 
-      kategori: kategori.trim(),
+      kategori_id: parsedKategoriId,
 
       tanggal_berita: tanggal_berita.trim(),
 
@@ -233,7 +253,7 @@ const update = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const { judul, kategori, tanggal_berita, penulis, isi_berita, status } =
+    const { judul, kategori_id, kategori, tanggal_berita, penulis, isi_berita, status } =
       req.body;
 
     // =========================
@@ -253,12 +273,15 @@ const update = async (req, res) => {
     // VALIDASI KATEGORI
     // =========================
 
-    if (!kategori || kategori.trim() === "") {
+    const rawKategoriId = kategori_id ?? kategori;
+    const parsedKategoriId = Number(rawKategoriId);
+
+    if (!rawKategoriId || !Number.isInteger(parsedKategoriId) || parsedKategoriId <= 0) {
       removeUploadedFile(req);
 
       return res.status(400).json({
         success: false,
-        message: "Kategori wajib diisi",
+        message: "Kategori wajib dipilih",
       });
     }
 
@@ -312,7 +335,7 @@ const update = async (req, res) => {
     // =========================
     const updateData = {
       judul: judul.trim(),
-      kategori: kategori.trim(),
+      kategori_id: parsedKategoriId,
       tanggal_berita: tanggal_berita.trim(),
       penulis: penulis.trim(),
       isi_berita: isi_berita.trim(),
@@ -513,6 +536,7 @@ const getOtherBerita = async (req, res) => {
 };
 
 module.exports = {
+  getAllKategori,
   getAll,
   getById,
   create,

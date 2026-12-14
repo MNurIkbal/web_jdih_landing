@@ -1,4 +1,23 @@
 const pool = require("../config/database");
+const { resolveMasterId } = require("./dokumenHukum.repository");
+
+const DRAFT_MASTER_JOINS = `
+    LEFT JOIN master_kategori_dokumen mk ON d.kategori_id = mk.id
+    LEFT JOIN master_bidang_hukum mb ON d.bidang_id = mb.id
+    LEFT JOIN master_tipe_dokumen mt ON d.tipe_dokumen_id = mt.id
+    LEFT JOIN master_subjek_dokumen msj ON d.subjek_id = msj.id
+    LEFT JOIN master_status_dokumen mst ON d.status_dokumen_id = mst.id
+`;
+
+const DRAFT_MASTER_SELECT = `
+    d.*,
+    COALESCE(mk.nama, '') AS kategori,
+    COALESCE(mb.nama, '') AS bidang,
+    COALESCE(mt.nama, '') AS tipe_dokumen,
+    COALESCE(msj.nama, '') AS subjek,
+    COALESCE(msj.nama, '') AS subject,
+    COALESCE(mst.nama, 'Berlaku') AS status_dokumen
+`;
 
 let hasEnsuredColumns = false;
 const ensureDraftColumns = async () => {
@@ -6,15 +25,10 @@ const ensureDraftColumns = async () => {
     try {
         await pool.query(`
             ALTER TABLE draft_peraturan 
-            ADD COLUMN IF NOT EXISTS bidang VARCHAR(255),
-            ADD COLUMN IF NOT EXISTS tipe_dokumen VARCHAR(255),
-            ADD COLUMN IF NOT EXISTS status_dokumen VARCHAR(100) DEFAULT 'Berlaku',
             ADD COLUMN IF NOT EXISTS tempat_penetapan VARCHAR(255),
             ADD COLUMN IF NOT EXISTS tanggal_penetapan DATE,
             ADD COLUMN IF NOT EXISTS tanggal_pengundangan DATE,
             ADD COLUMN IF NOT EXISTS tanggal_berlaku DATE,
-            ADD COLUMN IF NOT EXISTS subjek VARCHAR(255),
-            ADD COLUMN IF NOT EXISTS subject VARCHAR(255),
             ADD COLUMN IF NOT EXISTS sumber TEXT,
             ADD COLUMN IF NOT EXISTS urgensi TEXT,
             ADD COLUMN IF NOT EXISTS dasar_hukum TEXT,
@@ -46,41 +60,42 @@ const ensureDraftColumns = async () => {
 const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", role = "" }) => {
     await ensureDraftColumns();
     const offset = (page - 1) * size;
-    let conditions = ["deleted_at IS NULL"];
+    let conditions = ["d.deleted_at IS NULL"];
     let values = [];
     let idx = 1;
 
     // Sembunyikan draft dengan status Ditetapkan dan Selesai (sudah terbit ke dokumen hukum)
-    conditions.push(`status NOT IN ('Ditetapkan', 'Selesai')`);
+    conditions.push(`d.status NOT IN ('Ditetapkan', 'Selesai')`);
 
     // Jika role adalah admin / verifikator, sembunyikan juga status: Draft, Ditolak, Revisi
     if (role === "admin") {
-        conditions.push(`status NOT IN ('Draft', 'Ditolak', 'Revisi')`);
+        conditions.push(`d.status NOT IN ('Draft', 'Ditolak', 'Revisi')`);
     }
 
     if (search) {
-        conditions.push(`(judul ILIKE $${idx} OR nomor_rancangan ILIKE $${idx} OR pemrakarsa ILIKE $${idx})`);
+        conditions.push(`(d.judul ILIKE $${idx} OR d.nomor_rancangan ILIKE $${idx} OR d.pemrakarsa ILIKE $${idx} OR mk.nama ILIKE $${idx} OR mb.nama ILIKE $${idx})`);
         values.push(`%${search}%`);
         idx++;
     }
 
     if (tahapan) {
-        conditions.push(`tahapan = $${idx}`);
+        conditions.push(`d.tahapan = $${idx}`);
         values.push(tahapan);
         idx++;
     }
 
     const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
-    const countQuery = `SELECT COUNT(*) FROM draft_peraturan ${whereClause}`;
+    const countQuery = `SELECT COUNT(*) FROM draft_peraturan d ${DRAFT_MASTER_JOINS} ${whereClause}`;
     const countRes = await pool.query(countQuery, values);
     const totalItems = parseInt(countRes.rows[0].count, 10);
 
     const dataQuery = `
-        SELECT *
-        FROM draft_peraturan
+        SELECT ${DRAFT_MASTER_SELECT}
+        FROM draft_peraturan d
+        ${DRAFT_MASTER_JOINS}
         ${whereClause}
-        ORDER BY created_at DESC
+        ORDER BY d.created_at DESC
         LIMIT $${idx} OFFSET $${idx + 1}
     `;
     const dataRes = await pool.query(dataQuery, [...values, size, offset]);
@@ -95,7 +110,12 @@ const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", role = 
 
 const findById = async (id) => {
     await ensureDraftColumns();
-    const draftQuery = `SELECT * FROM draft_peraturan WHERE id = $1 AND deleted_at IS NULL`;
+    const draftQuery = `
+        SELECT ${DRAFT_MASTER_SELECT}
+        FROM draft_peraturan d
+        ${DRAFT_MASTER_JOINS}
+        WHERE d.id = $1 AND d.deleted_at IS NULL
+    `;
     const draftRes = await pool.query(draftQuery, [id]);
     if (!draftRes.rows[0]) return null;
     const draft = draftRes.rows[0];
@@ -103,7 +123,16 @@ const findById = async (id) => {
     const pembahasanQuery = `SELECT * FROM draft_peraturan_pembahasan WHERE draft_id = $1 ORDER BY created_at ASC`;
     const pembahasanRes = await pool.query(pembahasanQuery, [id]);
 
-    const persetujuanQuery = `SELECT * FROM draft_peraturan_persetujuan WHERE draft_id = $1 ORDER BY id ASC`;
+    const persetujuanQuery = `
+        SELECT
+            p.*,
+            COALESCE(u.nama, '') AS nama_pejabat,
+            COALESCE(u.role, 'Admin') AS jabatan
+        FROM draft_peraturan_persetujuan p
+        LEFT JOIN users u ON p.user_id = u.id
+        WHERE p.draft_id = $1
+        ORDER BY p.id ASC
+    `;
     const persetujuanRes = await pool.query(persetujuanQuery, [id]);
 
     return {
@@ -141,11 +170,25 @@ const createDraft = async (data) => {
         file_naskah_akademik,
     } = data;
 
+    const [
+        resolvedKategoriId,
+        resolvedBidangId,
+        resolvedTipeId,
+        resolvedStatusDokId,
+        resolvedSubjekId,
+    ] = await Promise.all([
+        resolveMasterId("master_kategori_dokumen", data.kategori_id ?? kategori ?? "Peraturan"),
+        resolveMasterId("master_bidang_hukum", data.bidang_id ?? bidang ?? null),
+        resolveMasterId("master_tipe_dokumen", data.tipe_dokumen_id ?? tipe_dokumen ?? null),
+        resolveMasterId("master_status_dokumen", data.status_dokumen_id ?? status_dokumen ?? "Berlaku"),
+        resolveMasterId("master_subjek_dokumen", data.subjek_id ?? subject ?? data.subjek ?? null),
+    ]);
+
     const query = `
         INSERT INTO draft_peraturan (
-            judul, kategori, bidang, tipe_dokumen, status_dokumen, tempat_penetapan,
+            judul, kategori_id, bidang_id, tipe_dokumen_id, status_dokumen_id, tempat_penetapan,
             tanggal_penetapan, tanggal_pengundangan, tanggal_berlaku,
-            subject, subjek, sumber, urgensi, dasar_hukum, nomor_rancangan, tahun,
+            subjek_id, sumber, urgensi, dasar_hukum, nomor_rancangan, tahun,
             pemrakarsa, penanggung_jawab, tahapan, status,
             tanggal_pengajuan, target_penetapan, ringkasan,
             catatan_revisi, file_draft, file_naskah_akademik,
@@ -153,25 +196,25 @@ const createDraft = async (data) => {
         ) VALUES (
             $1, $2, $3, $4, $5, $6,
             $7, $8, $9,
-            $10, $10, $11, $12, $13, $14, $15,
+            $10, $11, $12, $13, $14, $15,
             $16, $17, 'Pengajuan', 'Draft',
             $18, $19, $20,
             $21, $22, $23,
             0, 0, NOW(), NOW()
-        ) RETURNING *;
+        ) RETURNING id;
     `;
 
     const values = [
         judul,
-        kategori || "Rancangan Peraturan",
-        bidang || null,
-        tipe_dokumen || null,
-        status_dokumen || "Berlaku",
+        resolvedKategoriId,
+        resolvedBidangId,
+        resolvedTipeId,
+        resolvedStatusDokId,
         tempat_penetapan || null,
         tanggal_penetapan || null,
         tanggal_pengundangan || null,
         tanggal_berlaku || null,
-        subject || null,
+        resolvedSubjekId,
         sumber || null,
         urgensi || null,
         dasar_hukum || null,
@@ -188,7 +231,7 @@ const createDraft = async (data) => {
     ];
 
     const res = await pool.query(query, values);
-    return res.rows[0];
+    return findById(res.rows[0].id);
 };
 
 const updateDraft = async (id, data) => {
@@ -220,20 +263,33 @@ const updateDraft = async (id, data) => {
         file_naskah_akademik,
     } = data;
 
+    const [
+        resolvedKategoriId,
+        resolvedBidangId,
+        resolvedTipeId,
+        resolvedStatusDokId,
+        resolvedSubjekId,
+    ] = await Promise.all([
+        resolveMasterId("master_kategori_dokumen", data.kategori_id ?? kategori ?? null),
+        resolveMasterId("master_bidang_hukum", data.bidang_id ?? bidang ?? null),
+        resolveMasterId("master_tipe_dokumen", data.tipe_dokumen_id ?? tipe_dokumen ?? null),
+        resolveMasterId("master_status_dokumen", data.status_dokumen_id ?? status_dokumen ?? null),
+        resolveMasterId("master_subjek_dokumen", data.subjek_id ?? subject ?? data.subjek ?? null),
+    ]);
+
     const query = `
         UPDATE draft_peraturan
         SET
             judul = COALESCE($2, judul),
-            kategori = COALESCE($3, kategori),
-            bidang = COALESCE($4, bidang),
-            tipe_dokumen = COALESCE($5, tipe_dokumen),
-            status_dokumen = COALESCE($6, status_dokumen),
+            kategori_id = COALESCE($3, kategori_id),
+            bidang_id = COALESCE($4, bidang_id),
+            tipe_dokumen_id = COALESCE($5, tipe_dokumen_id),
+            status_dokumen_id = COALESCE($6, status_dokumen_id),
             tempat_penetapan = COALESCE($7, tempat_penetapan),
             tanggal_penetapan = COALESCE($8, tanggal_penetapan),
             tanggal_pengundangan = COALESCE($9, tanggal_pengundangan),
             tanggal_berlaku = COALESCE($10, tanggal_berlaku),
-            subject = COALESCE($11, subject),
-            subjek = COALESCE($11, subjek),
+            subjek_id = COALESCE($11, subjek_id),
             sumber = COALESCE($12, sumber),
             urgensi = COALESCE($13, urgensi),
             dasar_hukum = COALESCE($14, dasar_hukum),
@@ -250,21 +306,21 @@ const updateDraft = async (id, data) => {
             file_naskah_akademik = COALESCE($25, file_naskah_akademik),
             updated_at = NOW()
         WHERE id = $1 AND deleted_at IS NULL
-        RETURNING *;
+        RETURNING id;
     `;
 
     const values = [
         id,
         judul || null,
-        kategori || null,
-        bidang || null,
-        tipe_dokumen || null,
-        status_dokumen || null,
+        resolvedKategoriId,
+        resolvedBidangId,
+        resolvedTipeId,
+        resolvedStatusDokId,
         tempat_penetapan || null,
         tanggal_penetapan || null,
         tanggal_pengundangan || null,
         tanggal_berlaku || null,
-        subject || null,
+        resolvedSubjekId,
         sumber || null,
         urgensi || null,
         dasar_hukum || null,
@@ -282,7 +338,8 @@ const updateDraft = async (id, data) => {
     ];
 
     const res = await pool.query(query, values);
-    return res.rows[0];
+    if (!res.rows[0]) return null;
+    return findById(res.rows[0].id);
 };
 
 const updateTahapan = async (id, tahapan, status, catatan_verifikasi = null, status_penunjukan_pejabat = undefined) => {
@@ -389,16 +446,24 @@ const updateHarmonisasi = async (draftId, data) => {
 
 // Tahap 4: Persetujuan
 const addPersetujuanPejabat = async (draftId, data) => {
-    const { user_id, nama_pejabat, jabatan } = data;
+    const { user_id } = data;
     const query = `
         INSERT INTO draft_peraturan_persetujuan (
-            draft_id, user_id, nama_pejabat, jabatan, status, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, 'Menunggu', NOW(), NOW())
-        RETURNING *;
+            draft_id, user_id, status, created_at, updated_at
+        ) VALUES ($1, $2, 'Menunggu', NOW(), NOW())
+        RETURNING id;
     `;
-    const res = await pool.query(query, [draftId, user_id || null, nama_pejabat, jabatan || "Admin"]);
+    const res = await pool.query(query, [draftId, user_id ? Number(user_id) : null]);
     await pool.query(`UPDATE draft_peraturan SET tahapan = 'Persetujuan', status = 'Persetujuan', updated_at = NOW() WHERE id = $1`, [draftId]);
-    return res.rows[0];
+
+    const joined = await pool.query(
+        `SELECT p.*, COALESCE(u.nama, '') AS nama_pejabat, COALESCE(u.role, 'Admin') AS jabatan
+         FROM draft_peraturan_persetujuan p
+         LEFT JOIN users u ON p.user_id = u.id
+         WHERE p.id = $1`,
+        [res.rows[0].id]
+    );
+    return joined.rows[0];
 };
 
 const updatePersetujuanStatus = async (persetujuanId, data) => {
@@ -411,10 +476,19 @@ const updatePersetujuanStatus = async (persetujuanId, data) => {
             tanggal_persetujuan = NOW(),
             updated_at = NOW()
         WHERE id = $1
-        RETURNING *;
+        RETURNING id;
     `;
     const res = await pool.query(query, [persetujuanId, status, catatan || null, file_lampiran || null]);
-    const updatedItem = res.rows[0];
+    if (!res.rows[0]) return null;
+
+    const joined = await pool.query(
+        `SELECT p.*, COALESCE(u.nama, '') AS nama_pejabat, COALESCE(u.role, 'Admin') AS jabatan
+         FROM draft_peraturan_persetujuan p
+         LEFT JOIN users u ON p.user_id = u.id
+         WHERE p.id = $1`,
+        [res.rows[0].id]
+    );
+    const updatedItem = joined.rows[0];
 
     // JIKA STATUS DITOLAK: Kembalikan draft peraturan ke Tahap Harmonisasi
     // Simpan snapshot data penolakan (pejabat, catatan, file_lampiran) ke kolom riwayat_penolakan_persetujuan
@@ -476,38 +550,53 @@ const penetapanDanPublikasi = async (draftId, data) => {
 
     const finalDoc = file_dokumen_final || draft.file_draft;
 
+    const [
+        resolvedKategoriId,
+        resolvedBidangId,
+        resolvedTipeId,
+        resolvedSubjekId,
+        resolvedStatusId,
+    ] = await Promise.all([
+        resolveMasterId("master_kategori_dokumen", draft.kategori_id ?? "Peraturan"),
+        resolveMasterId("master_bidang_hukum", bidang || draft.bidang_id || "Hukum"),
+        resolveMasterId("master_tipe_dokumen", tipe_dokumen || draft.tipe_dokumen_id || "Peraturan"),
+        resolveMasterId("master_subjek_dokumen", draft.subjek_id || null),
+        resolveMasterId("master_status_dokumen", "Berlaku"),
+    ]);
+
     // Masukkan ke dokumen_hukum agar langsung terpublikasi di Dokumen Hukum Internal
     const docQuery = `
         INSERT INTO dokumen_hukum (
-            judul, kategori, nomor, tahun, bidang, tipe_dokumen,
+            judul, kategori_id, nomor, tahun, bidang_id, tipe_dokumen_id,
             tempat_penetapan, tanggal_penetapan, tanggal_pengundangan, tanggal_berlaku,
-            file_dokumen, file_abstrak, status, dilihat, download,
+            file_dokumen, file_abstrak, status_id, dilihat, download,
             pemrakarsa, penanggung_jawab, nomor_rancangan, urgensi, dasar_hukum,
-            ringkasan, sumber, subjek, draft_id,
+            ringkasan, sumber, subjek_id, draft_id,
             created_at, updated_at
         ) VALUES (
             $1, $2, $3, $4, $5, $6,
             $7, $8, $9, $10,
-            $11, $12, 'Berlaku', 0, 0,
-            $13, $14, $15, $16, $17,
-            $18, $19, $20, $21,
+            $11, $12, $13, 0, 0,
+            $14, $15, $16, $17, $18,
+            $19, $20, $21, $22,
             NOW(), NOW()
         ) RETURNING id;
     `;
 
     const docValues = [
         draft.judul,
-        draft.kategori || "Peraturan",
+        resolvedKategoriId,
         nomor_penetapan || draft.nomor_rancangan || "1",
         draft.tahun || new Date().getFullYear(),
-        bidang || draft.bidang || "Hukum",
-        tipe_dokumen || draft.tipe_dokumen || "Peraturan",
+        resolvedBidangId,
+        resolvedTipeId,
         tempat_penetapan || draft.tempat_penetapan || "Jakarta",
         tanggal_penetapan || draft.tanggal_penetapan || new Date(),
         draft.tanggal_pengundangan || tanggal_penetapan || new Date(),
         draft.tanggal_berlaku || tanggal_penetapan || new Date(),
         finalDoc,
         draft.file_naskah_akademik || null,
+        resolvedStatusId,
         draft.pemrakarsa || null,
         draft.penanggung_jawab || null,
         draft.nomor_rancangan || null,
@@ -515,7 +604,7 @@ const penetapanDanPublikasi = async (draftId, data) => {
         draft.dasar_hukum || null,
         draft.ringkasan || null,
         draft.sumber || null,
-        draft.subjek || draft.subject || null,
+        resolvedSubjekId,
         draftId,
     ];
 
@@ -615,9 +704,22 @@ const getOptions = async ({ type = "", query = "" } = {}) => {
 
     const searchStr = (query || "").toLowerCase().trim();
 
-    // Helper to query distinct values from database
+    const MASTER_TABLE_MAP = {
+        kategori: "master_kategori_dokumen",
+        bidang: "master_bidang_hukum",
+        tipe_dokumen: "master_tipe_dokumen",
+        subjek: "master_subjek_dokumen",
+        status: "master_status_dokumen",
+    };
+
+    // Helper to query distinct values from master tables (or database)
     const fetchDbDistinct = async (column) => {
         try {
+            const masterTable = MASTER_TABLE_MAP[column];
+            if (masterTable) {
+                const res = await pool.query(`SELECT nama AS val FROM ${masterTable} ORDER BY id ASC`);
+                return res.rows.map((r) => r.val);
+            }
             const sql = `
                 SELECT DISTINCT TRIM(${column}) as val 
                 FROM dokumen_hukum 

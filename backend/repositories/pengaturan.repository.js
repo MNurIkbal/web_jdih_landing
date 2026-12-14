@@ -68,12 +68,13 @@ const getDokumenSummary = async () => {
   const query = `
     SELECT
       COUNT(*)::int AS total,
-      COUNT(*) FILTER (WHERE LOWER(TRIM(kategori)) LIKE '%keputusan%')::int AS Keputusan,
-      COUNT(*) FILTER (WHERE LOWER(TRIM(kategori)) LIKE '%peraturan%')::int AS Peraturan,
-      COUNT(*) FILTER (WHERE LOWER(TRIM(kategori)) LIKE '%undang%')::int AS Perundang_Undangan,
-      COUNT(*) FILTER (WHERE LOWER(TRIM(kategori)) LIKE '%instruksi%')::int AS Instruksi
-    FROM dokumen_hukum
-    WHERE deleted_at IS NULL
+      COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(mk.nama, ''))) LIKE '%keputusan%')::int AS Keputusan,
+      COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(mk.nama, ''))) LIKE '%peraturan%')::int AS Peraturan,
+      COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(mk.nama, ''))) LIKE '%undang%')::int AS Perundang_Undangan,
+      COUNT(*) FILTER (WHERE LOWER(TRIM(COALESCE(mk.nama, ''))) LIKE '%instruksi%')::int AS Instruksi
+    FROM dokumen_hukum d
+    LEFT JOIN master_kategori_dokumen mk ON d.kategori_id = mk.id
+    WHERE d.deleted_at IS NULL
   `;
   const result = await pool.query(query);
   return result.rows[0];

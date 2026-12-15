@@ -34,10 +34,9 @@ export function AdminLayoutProvider({ children }: { children: React.ReactNode })
       if (savedMode === "sidebar" || savedMode === "navbar") {
         setMenuModeState(savedMode);
       }
-      const savedMod = localStorage.getItem("admin_active_module") as AdminActiveModule;
-      if (savedMod === "JDIH" || savedMod === "HDH") {
-        setActiveModuleState(savedMod);
-      }
+      // Modul HDH ditiadakan, selalu gunakan modul JDIH
+      setActiveModuleState("JDIH");
+      localStorage.setItem("admin_active_module", "JDIH");
     } catch (e) {
       // Ignore localStorage error
     }

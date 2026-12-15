@@ -464,43 +464,6 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                 })}
               </div>
 
-              {/* Modul Switcher Mini di Navbar dengan Animasi Glider (Disembunyikan untuk Superadmin) */}
-              {!isSuperadmin && (
-                <div className="relative flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div
-                  className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-out shadow-sm ${
-                    activeModule === "JDIH"
-                      ? "left-1 bg-blue-600"
-                      : "left-[calc(50%+2px)] bg-amber-600"
-                  }`}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setActiveModule("JDIH")}
-                  disabled={isSwitchingModule}
-                  className={`relative z-10 px-3 py-1 text-[11px] font-bold rounded-lg transition-colors duration-200 ${
-                    activeModule === "JDIH"
-                      ? "text-white"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Modul JDIH
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveModule("HDH")}
-                  disabled={isSwitchingModule}
-                  className={`relative z-10 px-3 py-1 text-[11px] font-bold rounded-lg transition-colors duration-200 ${
-                    activeModule === "HDH"
-                      ? "text-white"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Modul HDH
-                </button>
-              </div>
-              )}
             </div>
           </nav>
         )}

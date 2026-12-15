@@ -1669,55 +1669,11 @@ function DetailTahapanModal({
               />
             )}
             {activeTab === "Harmonisasi" && (
-              activeModule === "HDH" ? (
-                <TabHarmonisasi
-                  draft={draft}
-                  onNext={() => setActiveTab("Pembahasan")}
-                  onCloseModal={onClose}
-                />
-              ) : (
-                <div className="mx-auto max-w-2xl py-8">
-                  <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/90 via-white to-blue-50/40 p-6 sm:p-8 shadow-sm text-center space-y-4">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white shadow-md shadow-amber-600/20">
-                      <Scale size={28} />
-                    </div>
-                    <div className="space-y-1.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-800">
-                        Tahap 2 • Modul HDH
-                      </span>
-                      <h4 className="text-base sm:text-lg font-extrabold text-slate-900">
-                        Tahap Harmonisasi Diakses Melalui Modul HDH
-                      </h4>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">
-                        Dokumen rancangan telah berhasil disubmit dan saat ini berada pada <strong>Tahap 2: Harmonisasi Dokumen Hukum</strong>. Proses pengujian keselarasan norma, telaah asisten AI, dan perbaikan draf hanya dapat diakses melalui <strong>Modul HDH (Harmonisasi Dokumen Hukum)</strong>.
-                      </p>
-                    </div>
-                    <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                      {isPengguna && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onClose();
-                            setActiveModule("HDH");
-                          }}
-                          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-amber-600/20 hover:from-amber-700 hover:to-amber-800 transition cursor-pointer"
-                        >
-                          <Scale size={15} />
-                          <span>Buka di Modul HDH</span>
-                          <ArrowRight size={14} />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={onClose}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                      >
-                        Tutup
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )
+              <TabHarmonisasi
+                draft={draft}
+                onNext={() => setActiveTab("Pembahasan")}
+                onCloseModal={onClose}
+              />
             )}
             {activeTab === "Pembahasan" && (
               <TabPembahasan
@@ -2186,7 +2142,7 @@ function TabPembahasan({
             <CheckCircle2 size={15} className="text-emerald-600" />
             <span>Telah Diajukan ke Persetujuan</span>
           </span>
-        ) : !isAdmin ? (
+        ) : isAdmin ? (
           <button
             type="button"
             disabled={isUpdatingTahap || pembahasanList.length === 0}
@@ -2214,8 +2170,8 @@ function TabPembahasan({
         </div>
       )}
 
-      {/* Form Tambah Rapat (Hanya muncul jika sudah masuk tahap Pembahasan, belum lanjut ke Persetujuan, dan bukan admin) */}
-      {!isAdmin && !isSudahPersetujuan && !isBelumMasukPembahasan && (
+      {/* Form Tambah Rapat (Hanya muncul untuk role Admin jika sudah masuk tahap Pembahasan & belum lanjut ke Persetujuan) */}
+      {isAdmin && !isSudahPersetujuan && !isBelumMasukPembahasan && (
         <form
           onSubmit={handleUploadRapat}
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -2417,7 +2373,7 @@ function TabPembahasan({
                     </div>
                   )}
                 </div>
-                {!isAdmin && !isSudahPersetujuan && (
+                {isAdmin && !isSudahPersetujuan && (
                   <button
                     onClick={() => deletePembahasan(item.id)}
                     className="self-end sm:self-auto rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
@@ -2522,6 +2478,15 @@ function TabHarmonisasi({
     }
     return [];
   });
+  const [conflictPage, setConflictPage] = useState(1);
+  const CONFLICT_PAGE_SIZE = 4;
+  const totalConflictPages = Math.max(1, Math.ceil(conflictFindings.length / CONFLICT_PAGE_SIZE));
+  const safeConflictPage = Math.min(conflictPage, totalConflictPages);
+  const paginatedConflicts = conflictFindings.slice(
+    (safeConflictPage - 1) * CONFLICT_PAGE_SIZE,
+    safeConflictPage * CONFLICT_PAGE_SIZE
+  );
+
   const [selectedConflict, setSelectedConflict] = useState<ConflictFinding | null>(() => {
     if ((draft as any).harmonisasi_conflict_findings && Array.isArray((draft as any).harmonisasi_conflict_findings) && (draft as any).harmonisasi_conflict_findings.length > 0) {
       return (draft as any).harmonisasi_conflict_findings[0];
@@ -2639,14 +2604,29 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
 
     const lowerRes = aiResponse.toLowerCase();
 
+    const invalidDraftKeywords = [
+      "lorem ipsum",
+      "placeholder",
+      "tidak memuat teks hukum",
+      "tidak dapat dianalisis",
+      "bukan naskah",
+      "tidak sesuai",
+      "tidak valid",
+      "draf kosong",
+    ];
+
+    const hasInvalidDraft = invalidDraftKeywords.some((kw) => lowerRes.includes(kw));
+
     // Pastikan tidak mendeteksi negasi/bebas konflik seperti "[selaras & bebas tumpang tindih]" atau "tidak ditemukan benturan"
     const isExplicitlyFree =
-      lowerRes.includes("selaras & bebas tumpang tindih") ||
-      lowerRes.includes("tidak ada benturan") ||
-      lowerRes.includes("tidak ditemukan benturan") ||
-      lowerRes.includes("bebas tumpang tindih") ||
-      lowerRes.includes("tidak ada tumpang tindih") ||
-      lowerRes.includes("tidak ditemukan tumpang tindih");
+      !hasInvalidDraft &&
+      !lowerRes.includes("[peringatan: tumpang tindih terdeteksi]") &&
+      (lowerRes.includes("selaras & bebas tumpang tindih") ||
+        lowerRes.includes("tidak ada benturan") ||
+        lowerRes.includes("tidak ditemukan benturan") ||
+        lowerRes.includes("bebas tumpang tindih") ||
+        lowerRes.includes("tidak ada tumpang tindih") ||
+        lowerRes.includes("tidak ditemukan tumpang tindih"));
 
     const conflictKeywords = [
       "[peringatan: tumpang tindih terdeteksi]",
@@ -2662,11 +2642,12 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
       "perlu diselaraskan",
       "belum memuat",
       "celah interpretatif",
+      ...invalidDraftKeywords,
     ];
 
     const hasConflict =
-      !isExplicitlyFree &&
-      conflictKeywords.some((kw) => lowerRes.includes(kw));
+      hasInvalidDraft ||
+      (!isExplicitlyFree && conflictKeywords.some((kw) => lowerRes.includes(kw)));
 
     let warningAlert: string | null = null;
     let dynamicFindings: ConflictFinding[] = [];
@@ -2699,10 +2680,23 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
             !cells[0].toLowerCase().includes("aspek")
           ) {
             count++;
-            const rawPasal = cells[0].replace(/[*_#`]/g, "").trim() || `Klausul ${count}`;
-            const refReg = (cells[1] || "Regulasi Terpublikasi").replace(/<br>/gi, " ").replace(/[*_#`]/g, "").trim();
-            const issueText = (cells[2] || "").replace(/<br>/gi, " ").replace(/[*_#`]/g, "").trim();
-            const revisiText = (cells[3] || cells[2] || "Lakukan harmonisasi klausul.").replace(/<br>/gi, " ").replace(/[*_#`]/g, "").trim();
+            const firstCell = cells[0].replace(/[*_#`]/g, "").trim();
+            const isRowNumber = /^\d+\.?$/.test(firstCell);
+            const rawPasal = isRowNumber
+              ? (cells[1] || `Klausul ${count}`).replace(/<br>/gi, " ").replace(/[*_#`]/g, "").trim()
+              : firstCell || `Klausul ${count}`;
+            const refReg = (isRowNumber ? cells[4] || cells[1] : cells[1] || "Regulasi Terpublikasi")
+              .replace(/<br>/gi, " ")
+              .replace(/[*_#`]/g, "")
+              .trim();
+            const issueText = (isRowNumber ? cells[2] : cells[2] || "")
+              .replace(/<br>/gi, " ")
+              .replace(/[*_#`]/g, "")
+              .trim();
+            const revisiText = (isRowNumber ? cells[3] || cells[2] : cells[3] || cells[2] || "Lakukan harmonisasi klausul.")
+              .replace(/<br>/gi, " ")
+              .replace(/[*_#`]/g, "")
+              .trim();
 
             dynamicFindings.push({
               id: `cf-${count}`,
@@ -2877,11 +2871,12 @@ REGULASI RESMI PEMBANDING DI DATABASE:
 ${referenceDocsSummary || "- Belum ada data peraturan publikasi"}
 
 TUGAS PENELAAH UJI HARMONISASI:
-1. Lakukan telaah komparasi mendalam terhadap materi draf di atas dibandingkan dengan regulasi pembanding.
-2. Temukan pasal-pasal atau klausul yang memiliki potensi tumpang tindih kewenangan, bertentangan norma (Lex Superior), atau klausul yang perlu perbaikan/reformulasi.
-3. Wajib cantumkan tag: [PERINGATAN: TUMPANG TINDIH TERDETEKSI] apabila terdapat klausul atau pasal yang perlu diselaraskan / diperbaiki.
-4. Tuliskan rincian nomor pasal, alasan benturan, regulasi acuan, serta rekomendasi revisi yang konkret dalam format daftar atau tabel.
-5. Hanya tuliskan [SELARAS & BEBAS TUMPANG TINDIH] jika seluruh materi draf benar-benar 100% selaras tanpa catatan perbaikan.
+1. Periksa terlebih dahulu kelayakan & substansi konten draf di atas: jika draf berisi teks placeholder (misalnya Lorem ipsum), kosong, tidak lengkap, atau bukan naskah peraturan hukum yang valid, WAJIB nyatakan tidak sesuai dan cantumkan tag [PERINGATAN: TUMPANG TINDIH TERDETEKSI] beserta alasan dan rekomendasi perbaikannya.
+2. Lakukan telaah komparasi mendalam terhadap materi draf di atas dibandingkan dengan regulasi pembanding di database.
+3. Temukan pasal-pasal atau klausul yang memiliki potensi tumpang tindih kewenangan, bertentangan norma (Lex Superior), tidak sesuai, atau perlu perbaikan/reformulasi.
+4. Wajib cantumkan tag: [PERINGATAN: TUMPANG TINDIH TERDETEKSI] apabila terdapat ketidaksesuaian, klausul/pasal yang bermasalah, atau perlu perbaikan.
+5. Tuliskan rincian nomor pasal/bagian, alasan benturan/ketidaksesuaian, regulasi acuan, serta rekomendasi revisi yang konkret dalam format daftar atau tabel.
+6. DILARANG menulis [SELARAS & BEBAS TUMPANG TINDIH] jika draf masih berupa placeholder, tidak lengkap, atau memiliki catatan perbaikan. Hanya tuliskan [SELARAS & BEBAS TUMPANG TINDIH] jika draf benar-benar naskah regulasi yang valid dan 100% selaras.
 
 Instruksi Uji: ${text}`;
       } else {
@@ -3153,9 +3148,13 @@ Tugas Asisten: Berikan jawaban atau penjelasan yang relevan, informatif, dan mem
               <button
                 type="button"
                 onClick={handleLanjutKePembahasan}
-                disabled={isUpdatingTahap}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs font-bold transition shadow-sm bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
-                title="Semua norma lolos harmonisasi. Lanjut ke Tahap 3 Pembahasan"
+                disabled={isUpdatingTahap || isAiLoading}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs font-bold transition shadow-sm bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                title={
+                  isAiLoading
+                    ? "Sedang mengomparasi dokumen, tunggu hingga proses selesai"
+                    : "Semua norma lolos harmonisasi. Lanjut ke Tahap 3 Pembahasan"
+                }
               >
                 <span>{isUpdatingTahap ? "Memproses..." : "Lanjut ke Tahap Pembahasan"}</span>
                 <ChevronRight size={14} className="sm:w-[15px] sm:h-[15px]" />
@@ -3456,7 +3455,8 @@ Tugas Asisten: Berikan jawaban atau penjelasan yang relevan, informatif, dan mem
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {conflictFindings.map((cf, idx) => {
+                      {paginatedConflicts.map((cf, idx) => {
+                        const globalIdx = (safeConflictPage - 1) * CONFLICT_PAGE_SIZE + idx;
                         const isSelected = selectedConflict?.id === cf.id;
                         return (
                           <div
@@ -3477,7 +3477,7 @@ Tugas Asisten: Berikan jawaban atau penjelasan yang relevan, informatif, dan mem
                               <div className="flex items-center justify-between gap-1.5 mb-1.5">
                                 <span className="font-extrabold text-amber-950 flex items-center gap-1.5">
                                   <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-500 text-white text-[10px] font-bold">
-                                    {idx + 1}
+                                    {globalIdx + 1}
                                   </span>
                                   <span className="bg-yellow-200/90 text-amber-950 px-1.5 py-0.5 rounded font-bold border border-yellow-300">
                                     {cf.pasal}
@@ -3515,6 +3515,48 @@ Tugas Asisten: Berikan jawaban atau penjelasan yang relevan, informatif, dan mem
                         );
                       })}
                     </div>
+
+                    {totalConflictPages > 1 && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/80 pt-3 text-[11px]">
+                        <span className="font-medium text-amber-900">
+                          Menampilkan {(safeConflictPage - 1) * CONFLICT_PAGE_SIZE + 1}–
+                          {Math.min(safeConflictPage * CONFLICT_PAGE_SIZE, conflictFindings.length)} dari{" "}
+                          <strong>{conflictFindings.length}</strong> klausul
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={safeConflictPage <= 1}
+                            onClick={() => setConflictPage((p) => Math.max(1, p - 1))}
+                            className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                          >
+                            Sebelumnya
+                          </button>
+                          {Array.from({ length: totalConflictPages }, (_, i) => i + 1).map((pageNum) => (
+                            <button
+                              key={pageNum}
+                              type="button"
+                              onClick={() => setConflictPage(pageNum)}
+                              className={`h-7 w-7 rounded-lg font-bold transition cursor-pointer ${
+                                pageNum === safeConflictPage
+                                  ? "bg-amber-600 text-white shadow-xs"
+                                  : "border border-amber-200 bg-white text-amber-900 hover:bg-amber-100"
+                              }`}
+                            >
+                              {pageNum}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            disabled={safeConflictPage >= totalConflictPages}
+                            onClick={() => setConflictPage((p) => Math.min(totalConflictPages, p + 1))}
+                            className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                          >
+                            Berikutnya
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -4167,6 +4209,8 @@ function TabPenetapan({
   onClose: () => void;
 }) {
   const { mutate: penetapanPublikasi, isPending } = useSubmitPenetapanPublikasi();
+  const { data: apiSubject } = useMasterOptions("subject");
+  const { data: apiStatus } = useMasterOptions("status");
 
   // Nilai otomatis diambil dari data form awal pengajuan
   const [nomorPenetapan, setNomorPenetapan] = useState(
@@ -4175,9 +4219,19 @@ function TabPenetapan({
   const [tanggalPenetapan, setTanggalPenetapan] = useState(() => {
     if (draft.tanggal_penetapan) return draft.tanggal_penetapan.split("T")[0];
     if (draft.target_penetapan) return draft.target_penetapan.split("T")[0];
-    if (draft.tanggal_pengajuan) return draft.tanggal_pengajuan.split("T")[0];
     return new Date().toISOString().split("T")[0];
   });
+  const [tanggalPengundangan, setTanggalPengundangan] = useState(() => {
+    if (draft.tanggal_pengundangan) return draft.tanggal_pengundangan.split("T")[0];
+    return new Date().toISOString().split("T")[0];
+  });
+  const [tanggalBerlaku, setTanggalBerlaku] = useState(() => {
+    if (draft.tanggal_berlaku) return draft.tanggal_berlaku.split("T")[0];
+    return new Date().toISOString().split("T")[0];
+  });
+  const [sumber, setSumber] = useState((draft as any).sumber || "");
+  const [subject, setSubject] = useState((draft as any).subject || (draft as any).subjek || "");
+  const [statusDokumen, setStatusDokumen] = useState(draft.status_dokumen || "Berlaku");
   const [tempatPenetapan, setTempatPenetapan] = useState(
     draft.tempat_penetapan || "Jakarta"
   );
@@ -4221,6 +4275,11 @@ function TabPenetapan({
     const fd = new FormData();
     fd.append("nomor_penetapan", nomorPenetapan.trim());
     fd.append("tanggal_penetapan", tanggalPenetapan);
+    fd.append("tanggal_pengundangan", tanggalPengundangan);
+    fd.append("tanggal_berlaku", tanggalBerlaku);
+    fd.append("sumber", sumber.trim());
+    fd.append("subject", subject.trim());
+    fd.append("status_dokumen", statusDokumen);
     fd.append("tempat_penetapan", tempatPenetapan.trim());
 
     penetapanPublikasi(
@@ -4343,6 +4402,89 @@ function TabPenetapan({
                 {formErrors.tempat_penetapan}
               </p>
             )}
+          </div>
+
+          {/* Card Detail Penetapan (Tanggal Pengundangan, Berlaku, Sumber, Subject, Status Dokumen) */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-4">
+            <div className="flex items-center gap-2.5 border-b border-slate-200/80 pb-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-600">
+                02
+              </div>
+              <div>
+                <h5 className="text-xs font-bold text-slate-800">Detail Penetapan</h5>
+                <p className="text-[11px] text-slate-400">Informasi tanggal dan klasifikasi dokumen</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Tanggal Pengundangan <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={tanggalPengundangan}
+                  onChange={(e) => setTanggalPengundangan(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Tanggal Berlaku <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={tanggalBerlaku}
+                  onChange={(e) => setTanggalBerlaku(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Sumber
+                </label>
+                <input
+                  type="text"
+                  value={sumber}
+                  onChange={(e) => setSumber(e.target.value)}
+                  placeholder="Masukkan sumber"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <FormSelectSearch
+                  label="Subject"
+                  placeholder="Pilih subject..."
+                  value={subject}
+                  options={apiSubject && apiSubject.length > 0 ? apiSubject : []}
+                  onSearchApi={(q) => fetchMasterOptions("subject", q)}
+                  onChange={(val) => setSubject(val)}
+                />
+              </div>
+
+              <div>
+                <FormSelectSearch
+                  label="Status Dokumen"
+                  placeholder="Pilih status..."
+                  value={statusDokumen}
+                  options={
+                    apiStatus && apiStatus.length > 0
+                      ? apiStatus
+                      : [
+                          { value: "Berlaku", label: "Berlaku" },
+                          { value: "Tidak Berlaku", label: "Tidak Berlaku" },
+                          { value: "Dicabut", label: "Dicabut" },
+                          { value: "Diubah", label: "Diubah" },
+                        ]
+                  }
+                  onSearchApi={(q) => fetchMasterOptions("status", q)}
+                  onChange={(val) => setStatusDokumen(val)}
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex justify-end pt-3">

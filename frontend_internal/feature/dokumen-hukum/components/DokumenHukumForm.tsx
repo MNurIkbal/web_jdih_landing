@@ -51,7 +51,17 @@ interface DokumenHukumFormProps {
   onSuccess?: () => void;
   targetApi?: "dokumen-hukum" | "pengajuan-peraturan";
 }
+import { z } from "zod";
 import { useState } from 'react';
+
+const PengajuanDraftSchema = DokumenHukumSchema.safeExtend({
+  tanggal_penetapan: z.string().optional().default(""),
+  tanggal_pengundangan: z.string().optional().default(""),
+  tanggal_berlaku: z.string().optional().default(""),
+  sumber: z.string().optional().default(""),
+  subject: z.string().optional().default(""),
+  status: z.string().optional().default(""),
+});
 
 
 export default function DokumenHukumForm({
@@ -128,7 +138,9 @@ export default function DokumenHukumForm({
     control,
     formState: { errors },
   } = useForm<DokumenHukumFormValues>({
-    resolver: zodResolver(DokumenHukumSchema) as any,
+    resolver: zodResolver(
+      targetApi === "pengajuan-peraturan" ? PengajuanDraftSchema : DokumenHukumSchema
+    ) as any,
 
     defaultValues: {
       id: undefined,
@@ -979,37 +991,38 @@ export default function DokumenHukumForm({
         </div>
       </div>
 
-      <div
-        className="
-        rounded-2xl
-        border
-        border-slate-200
-        bg-white
-        p-5
-        shadow-sm
-        sm:p-6
-      "
-      >
+      {targetApi !== "pengajuan-peraturan" && (
         <div
           className="
-          mb-6
-          flex
-          items-center
-          gap-3
+          rounded-2xl
+          border
+          border-slate-200
+          bg-white
+          p-5
+          shadow-sm
+          sm:p-6
         "
         >
           <div
             className="
+            mb-6
             flex
-            h-9
-            w-9
             items-center
-            justify-center
-            rounded-lg
-            bg-indigo-50
-            text-sm
-            font-bold
-            text-indigo-600
+            gap-3
+          "
+          >
+            <div
+              className="
+              flex
+              h-9
+              w-9
+              items-center
+              justify-center
+              rounded-lg
+              bg-indigo-50
+              text-sm
+              font-bold
+              text-indigo-600
           "
           >
             02
@@ -1168,6 +1181,7 @@ export default function DokumenHukumForm({
           })()}
         </div>
       </div>
+      )}
 
       <div
         className="

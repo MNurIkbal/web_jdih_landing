@@ -368,7 +368,7 @@ export default function AsistenAIContent() {
             <div
               ref={containerRef}
               onScroll={handleScroll}
-              className="h-full overflow-y-auto px-2 sm:px-4 pt-4 pb-28"
+              className="h-full overflow-y-auto px-2 sm:px-4 pt-4 pb-32"
             >
               {conversation.length === 0 ? (
                 <EmptyState onSelect={(text) => setMessage(text)} />
@@ -423,15 +423,15 @@ export default function AsistenAIContent() {
             {showScroll && (
               <button
                 onClick={scrollToBottom}
-                className="absolute bottom-24 right-4 z-20 bg-primary text-white p-3 rounded-full shadow-lg hover:scale-105 transition cursor-pointer"
+                className="absolute bottom-28 right-4 z-20 bg-primary text-white p-3 rounded-full shadow-md hover:scale-105 transition cursor-pointer"
               >
                 <ArrowDown size={18} />
               </button>
             )}
 
-            {/* FLOATING INPUT — LANGSUNG KELIHATAN DI BAWAH AREA CHAT */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent px-2 sm:px-4 pb-4 pt-6">
-              <div className="pointer-events-auto flex w-full items-end gap-2 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-[0_10px_30px_rgba(15,23,42,0.14)] backdrop-blur-md">
+            {/* FLOATING INPUT — BERSIH TANPA BLUR & BERJARAK DARI BAWAH */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center px-2 sm:px-4 pb-7 pt-2">
+              <div className="pointer-events-auto flex w-full items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xs">
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}

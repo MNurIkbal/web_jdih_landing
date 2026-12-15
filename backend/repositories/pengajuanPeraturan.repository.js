@@ -565,6 +565,11 @@ const penetapanDanPublikasi = async (draftId, data) => {
     const {
         nomor_penetapan,
         tanggal_penetapan,
+        tanggal_pengundangan,
+        tanggal_berlaku,
+        sumber,
+        subject,
+        status_dokumen,
         tempat_penetapan,
         file_dokumen_final,
         bidang,
@@ -588,8 +593,8 @@ const penetapanDanPublikasi = async (draftId, data) => {
         resolveMasterId("master_kategori_dokumen", draft.kategori_id ?? "Peraturan"),
         resolveMasterId("master_bidang_hukum", bidang || draft.bidang_id || "Hukum"),
         resolveMasterId("master_tipe_dokumen", tipe_dokumen || draft.tipe_dokumen_id || "Peraturan"),
-        resolveMasterId("master_subjek_dokumen", draft.subjek_id || null),
-        resolveMasterId("master_status_dokumen", "Berlaku"),
+        resolveMasterId("master_subjek_dokumen", subject || draft.subjek_id || null),
+        resolveMasterId("master_status_dokumen", status_dokumen || "Berlaku"),
     ]);
 
     // Masukkan ke dokumen_hukum agar langsung terpublikasi di Dokumen Hukum Internal
@@ -620,8 +625,8 @@ const penetapanDanPublikasi = async (draftId, data) => {
         resolvedTipeId,
         tempat_penetapan || draft.tempat_penetapan || "Jakarta",
         tanggal_penetapan || draft.tanggal_penetapan || new Date(),
-        draft.tanggal_pengundangan || tanggal_penetapan || new Date(),
-        draft.tanggal_berlaku || tanggal_penetapan || new Date(),
+        tanggal_pengundangan || draft.tanggal_pengundangan || tanggal_penetapan || new Date(),
+        tanggal_berlaku || draft.tanggal_berlaku || tanggal_penetapan || new Date(),
         finalDoc,
         draft.file_naskah_akademik || null,
         resolvedStatusId,
@@ -631,7 +636,7 @@ const penetapanDanPublikasi = async (draftId, data) => {
         draft.urgensi || null,
         draft.dasar_hukum || null,
         draft.ringkasan || null,
-        draft.sumber || null,
+        sumber || draft.sumber || null,
         resolvedSubjekId,
         draftId,
     ];

@@ -110,62 +110,6 @@ export default function AdminSidebar({
           </button>
         </div>
 
-        {/* MODUL SWITCHER (HDH vs JDIH) DI ATAS MENU NAVIGATION (Disembunyikan untuk Superadmin) */}
-        {!isSuperadmin && (
-          <div className="px-4 pt-4 pb-2">
-          <div className="relative rounded-xl border border-white/15 bg-white/5 p-1 backdrop-blur-md overflow-hidden">
-            {/* Background pill glider */}
-            <div
-              className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-out shadow-md ${
-                activeModule === "JDIH"
-                  ? "left-1 bg-gradient-to-r from-blue-600 to-blue-700 shadow-blue-900/50 ring-1 ring-blue-400/50"
-                  : "left-[calc(50%+2px)] bg-gradient-to-r from-amber-600 to-amber-700 shadow-amber-900/50 ring-1 ring-amber-400/50"
-              }`}
-            />
-
-            <div className="relative z-10 grid grid-cols-2 gap-1">
-              <button
-                type="button"
-                onClick={() => setActiveModule("JDIH")}
-                disabled={isSwitchingModule}
-                className={`flex items-center cursor-pointer justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all duration-200 ${
-                  activeModule === "JDIH"
-                    ? "text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                <FileText
-                  size={14}
-                  className={`transition-transform duration-300 ${
-                    activeModule === "JDIH" ? "scale-110" : "opacity-70"
-                  } ${isSwitchingModule && switchingTarget === "JDIH" ? "animate-bounce" : ""}`}
-                />
-                <span>Modul JDIH</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModule("HDH")}
-                disabled={isSwitchingModule}
-                className={`flex items-center  cursor-pointer  justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all duration-200 ${
-                  activeModule === "HDH"
-                    ? "text-white"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                <Scale
-                  size={14}
-                  className={`transition-transform duration-300 ${
-                    activeModule === "HDH" ? "scale-110" : "opacity-70"
-                  } ${isSwitchingModule && switchingTarget === "HDH" ? "animate-bounce" : ""}`}
-                />
-                <span>Modul HDH</span>
-              </button>
-            </div>
-          </div>
-          </div>
-        )}
-
         <nav
           className={`mt-2 flex-1 overflow-y-auto px-3.5 pb-6 custom-scrollbar transition-all duration-300 ${
             isSwitchingModule

@@ -4,10 +4,12 @@ import { SiteFooter } from "@/components/site-footer";
 
 export default function AsistenAIPage() {
   return (
-    <>
-    <Navbar />
-    <AsistenAIContent />
-    <SiteFooter />
-    </>
-  )
+    <div className="flex min-h-screen flex-col bg-background">
+      <Navbar />
+      <main className="h-[calc(100vh-80px)] min-h-[540px] overflow-hidden">
+        <AsistenAIContent />
+      </main>
+      <SiteFooter />
+    </div>
+  );
 }

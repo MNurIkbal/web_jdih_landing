@@ -63,6 +63,7 @@ interface DataTableProps<T> {
   currentSort?: string;
 
   pageSizeOptions?: number[];
+  filterSlot?: ReactNode;
 
   emptyMessage?: string;
 }
@@ -100,6 +101,7 @@ export default function DataTable<T>({
   currentSort = "",
 
   pageSizeOptions = [10, 20, 50, 100],
+  filterSlot,
 
   emptyMessage = "Belum ada data.",
 }: DataTableProps<T>) {
@@ -315,17 +317,19 @@ export default function DataTable<T>({
             <span className="text-xs text-slate-500">data</span>
           </div>
 
-          <div className="relative w-full sm:w-[320px]">
-            <Search
-              size={16}
-              className="
-                absolute
-                left-3.5
-                top-1/2
-                -translate-y-1/2
-                text-slate-400
-              "
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+            {filterSlot}
+            <div className="relative w-full sm:w-[320px]">
+              <Search
+                size={16}
+                className="
+                  absolute
+                  left-3.5
+                  top-1/2
+                  -translate-y-1/2
+                  text-slate-400
+                "
+              />
 
             <input
               type="text"
@@ -352,6 +356,7 @@ export default function DataTable<T>({
                 focus:ring-blue-50
               "
             />
+            </div>
           </div>
         </div>
 

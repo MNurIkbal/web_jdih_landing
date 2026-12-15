@@ -846,18 +846,20 @@ export default function PengajuanPeraturanComponent({
         </div>
       ) : (
         /* Tabel Utama menggunakan DataTable standar sistem */
-        <div className="space-y-4">
-          {/* Filter Status (Server-side API Express.js) */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-600">Filter Status:</span>
+        <DataTable
+          data={items}
+          columns={columns}
+          getRowId={(row) => row.id}
+          filterSlot={
+            <div className="flex items-center gap-2 shrink-0">
               <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none cursor-pointer"
+                aria-label="Filter Status"
+                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50 cursor-pointer"
               >
                 <option value="">Semua Status</option>
                 {userRole !== "admin" && <option value="Draft">Draft</option>}
@@ -869,7 +871,6 @@ export default function PengajuanPeraturanComponent({
                 <option value="Penetapan">Penetapan</option>
                 {userRole !== "admin" && <option value="Ditolak">Ditolak</option>}
               </select>
-
               {statusFilter && (
                 <button
                   type="button"
@@ -877,22 +878,14 @@ export default function PengajuanPeraturanComponent({
                     setStatusFilter("");
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200 transition cursor-pointer"
+                  title="Reset Filter Status"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition cursor-pointer"
                 >
-                  <X size={12} />
-                  Reset
+                  <X size={14} />
                 </button>
               )}
             </div>
-            <span className="text-[11px] text-slate-400">
-              Total: {totalElements} data
-            </span>
-          </div>
-
-          <DataTable
-            data={items}
-            columns={columns}
-            getRowId={(row) => row.id}
+          }
           title={activeModule === "HDH" ? "Harmonisasi Dokumen Hukum" : "Pengajuan Peraturan"}
           description={
             activeModule === "HDH"
@@ -932,7 +925,6 @@ export default function PengajuanPeraturanComponent({
             setPage(1);
           }}
         />
-        </div>
       )}
 
       {/* Modal Buat Pengajuan Baru */}
@@ -3216,9 +3208,7 @@ Tugas Asisten: Berikan jawaban atau penjelasan yang relevan, informatif, dan mem
         </div>
       )}
 
-      {/* Grid 2 Kolom: Kolom Kiri Chat Komparasi, Kolom Kanan Pratinjau Dokumen / Editor / Form */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        {/* Kolom Kiri: Chat Komparasi & Telaah Regulasi */}
         <div className="lg:col-span-5 xl:col-span-5 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-[620px] sm:h-[700px] lg:h-[780px]">
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 sm:px-5 py-3 sm:py-3.5">
             <div className="flex items-center gap-2 sm:gap-2.5">
@@ -3965,135 +3955,114 @@ function TabPersetujuan({
         </div>
       )}
 
-      {/* Checklist Table */}
+      {/* Checklist Table (1 baris Persetujuan Admin tanpa nama individu) */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white scrollbar-thin">
-        <table className="w-full text-left text-xs text-slate-600 min-w-[640px]">
+        <table className="w-full text-left text-xs text-slate-600 min-w-[540px]">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold uppercase text-slate-500">
             <tr>
-              <th className="px-4 py-3">Nama Admin</th>
               <th className="px-4 py-3">Pesan / Alasan Catatan</th>
               <th className="px-4 py-3">File Lampiran</th>
               <th className="px-4 py-3 text-center">Keputusan</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {persetujuanList.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
-                  Belum ada akun ber-role Admin yang terdaftar di sistem.
-                </td>
-              </tr>
-            ) : (
-              persetujuanList.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/50">
-                  <td className="px-4 py-3 font-semibold text-slate-900">
-                    <div>{item.nama_pejabat}</div>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 max-w-xs">
-                    {item.catatan ? (
-                      <p className="line-clamp-2 text-xs" title={item.catatan}>
-                        {item.catatan}
+            {(() => {
+              const activeItem =
+                persetujuanList.find((item) => item.status === "Disetujui") ||
+                persetujuanList.find((item) => item.status === "Ditolak") ||
+                persetujuanList.find(
+                  (item) =>
+                    item.user_id &&
+                    currentLoggedInUserId &&
+                    String(item.user_id) === currentLoggedInUserId
+                ) ||
+                persetujuanList[0];
+
+              if (!activeItem) {
+                return (
+                  <tr>
+                    <td colSpan={3} className="px-4 py-8 text-center text-slate-400">
+                      Belum ada akun ber-role Admin yang terdaftar di sistem.
+                    </td>
+                  </tr>
+                );
+              }
+
+              return (
+                <tr className="hover:bg-slate-50/50">
+                  <td className="px-4 py-3 text-slate-600 max-w-md">
+                    {activeItem.catatan ? (
+                      <p className="line-clamp-2 text-xs" title={activeItem.catatan}>
+                        {activeItem.catatan}
                       </p>
                     ) : (
                       <span className="text-slate-400">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    {item.file_lampiran ? (
+                    {activeItem.file_lampiran ? (
                       <a
-                        href={`${backendUrl}/uploads/pengajuan-peraturan/${item.file_lampiran}`}
+                        href={`${backendUrl}/uploads/pengajuan-peraturan/${activeItem.file_lampiran}`}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-semibold text-xs"
                       >
                         <Download size={13} />
-                        <span className="truncate max-w-[120px]">Lampiran</span>
+                        <span className="truncate max-w-[140px]">Lampiran</span>
                       </a>
                     ) : (
                       <span className="text-slate-400">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {(() => {
-                      // Jika status sudah Disetujui, tampilkan badge ✓ Disetujui
-                      if (item.status === "Disetujui") {
-                        return (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
-                            ✓ Disetujui
-                          </span>
-                        );
-                      }
-
-                      // Jika status sudah Ditolak, tampilkan badge ✕ Ditolak
-                      if (item.status === "Ditolak") {
-                        return (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
-                            ✕ Ditolak
-                          </span>
-                        );
-                      }
-
-                      // Jika salah satu Admin lain sudah menyetujui/menolak, baris lain tidak perlu aksi lagi
-                      if (isSudahDisetujui || adaYangMenolak) {
-                        return (
-                          <span className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">
-                            {isSudahDisetujui ? "Selesai" : "Menunggu"}
-                          </span>
-                        );
-                      }
-
-                      // Cek apakah user yang sedang login adalah role Admin DAN merupakan pemilik baris ini
-                      const isOwner =
-                        isAdmin &&
-                        ((item.user_id && currentLoggedInUserId && String(item.user_id) === currentLoggedInUserId) ||
-                          (item.nama_pejabat && currentLoggedInNama && item.nama_pejabat.toLowerCase() === currentLoggedInNama));
-
-                      if (!isOwner) {
-                        return (
-                          <span className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">
-                            {item.status}
-                          </span>
-                        );
-                      }
-
-                      // Tampilkan tombol Setujui dan Tolak untuk Admin yang sedang login
-                      return (
-                        <div className="inline-flex gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateStatus(
-                                {
-                                  persetujuanId: item.id,
-                                  payload: { status: "Disetujui" },
+                    {activeItem.status === "Disetujui" ? (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
+                        ✓ Disetujui
+                      </span>
+                    ) : activeItem.status === "Ditolak" ? (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
+                        ✕ Ditolak
+                      </span>
+                    ) : isAdmin ? (
+                      <div className="inline-flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateStatus(
+                              {
+                                persetujuanId: activeItem.id,
+                                payload: { status: "Disetujui" },
+                              },
+                              {
+                                onSuccess: () => {
+                                  toast.success("Dokumen disetujui! Silakan lanjutkan ke Tahap Penetapan.");
                                 },
-                                {
-                                  onSuccess: () => {
-                                    toast.success("Dokumen disetujui! Silakan lanjutkan ke Tahap Penetapan.");
-                                  },
-                                }
-                              )
-                            }
-                            disabled={isUpdatingStatus}
-                            className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer disabled:opacity-50"
-                          >
-                            Setujui
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenRejectModal(item)}
-                            disabled={isUpdatingStatus}
-                            className="rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-50"
-                          >
-                            Tolak
-                          </button>
-                        </div>
-                      );
-                    })()}
+                              }
+                            )
+                          }
+                          disabled={isUpdatingStatus}
+                          className="rounded-lg bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer disabled:opacity-50"
+                        >
+                          Setujui
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenRejectModal(activeItem)}
+                          disabled={isUpdatingStatus}
+                          className="rounded-lg bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-50"
+                        >
+                          Tolak
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">
+                        Menunggu Persetujuan Admin
+                      </span>
+                    )}
                   </td>
                 </tr>
-              ))
-            )}
+              );
+            })()}
           </tbody>
         </table>
       </div>

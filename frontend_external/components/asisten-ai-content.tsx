@@ -368,7 +368,7 @@ export default function AsistenAIContent() {
             <div
               ref={containerRef}
               onScroll={handleScroll}
-              className="h-full overflow-y-auto px-2 sm:px-4 py-4"
+              className="h-full overflow-y-auto px-2 sm:px-4 pt-4 pb-28"
             >
               {conversation.length === 0 ? (
                 <EmptyState onSelect={(text) => setMessage(text)} />
@@ -423,35 +423,37 @@ export default function AsistenAIContent() {
             {showScroll && (
               <button
                 onClick={scrollToBottom}
-                className="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-lg hover:scale-105 transition"
+                className="absolute bottom-24 right-4 z-20 bg-primary text-white p-3 rounded-full shadow-lg hover:scale-105 transition cursor-pointer"
               >
                 <ArrowDown size={18} />
               </button>
             )}
-          </div>
 
-          {/* INPUT */}
-          <div className="flex gap-2 items-end border-t p-3 shrink-0">
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={isTyping}
-              placeholder="Tanyakan seputar peraturan,hukum..."
-              className="flex-1 resize-none rounded-xl border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60"
-              rows={1}
-            />
+            {/* FLOATING INPUT — LANGSUNG KELIHATAN DI BAWAH AREA CHAT */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent px-2 sm:px-4 pb-4 pt-6">
+              <div className="pointer-events-auto flex w-full items-end gap-2 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-[0_10px_30px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  disabled={isTyping}
+                  placeholder="Tanyakan seputar peraturan, hukum..."
+                  className="flex-1 resize-none rounded-xl border-0 bg-transparent px-3 py-2.5 text-sm focus:outline-none disabled:opacity-60"
+                  rows={1}
+                />
 
-            <Button
-              onClick={handleSendMessage}
-              disabled={isTyping || !message.trim()}
-              className="h-12 w-12 p-0 cursor-pointer"
-            >
-              <Send
-                size={18}
-                className={isTyping ? "animate-pulse cursor-pointer" : ""}
-              />
-            </Button>
+                <Button
+                  onClick={handleSendMessage}
+                  disabled={isTyping || !message.trim()}
+                  className="h-11 w-11 shrink-0 rounded-xl p-0 cursor-pointer shadow-sm"
+                >
+                  <Send
+                    size={18}
+                    className={isTyping ? "animate-pulse cursor-pointer" : ""}
+                  />
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

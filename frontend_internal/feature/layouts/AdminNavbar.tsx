@@ -31,6 +31,7 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
   const logoutMutation = LogoutHook();
   const sessionHooks = SessionHook();
   const userRole = sessionHooks?.data?.data?.role || "superadmin";
+  const isSuperadmin = userRole.toLowerCase() === "superadmin";
 
   const rawMenuItems = activeModule === "HDH" ? HDH_MENU_ITEMS : JDIH_MENU_ITEMS;
   const currentMenuItems = filterMenuItemsByRole(rawMenuItems, userRole);
@@ -463,8 +464,9 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                 })}
               </div>
 
-              {/* Modul Switcher Mini di Navbar dengan Animasi Glider */}
-              <div className="relative flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-sm">
+              {/* Modul Switcher Mini di Navbar dengan Animasi Glider (Disembunyikan untuk Superadmin) */}
+              {!isSuperadmin && (
+                <div className="relative flex items-center p-1 rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div
                   className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-out shadow-sm ${
                     activeModule === "JDIH"
@@ -498,6 +500,7 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                   Modul HDH
                 </button>
               </div>
+              )}
             </div>
           </nav>
         )}

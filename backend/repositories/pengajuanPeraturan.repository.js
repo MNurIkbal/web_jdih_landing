@@ -57,7 +57,7 @@ const ensureDraftColumns = async () => {
     }
 };
 
-const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", role = "" }) => {
+const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", status = "", role = "" }) => {
     await ensureDraftColumns();
     const offset = (page - 1) * size;
     let conditions = ["d.deleted_at IS NULL"];
@@ -81,6 +81,12 @@ const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", role = 
     if (tahapan) {
         conditions.push(`d.tahapan = $${idx}`);
         values.push(tahapan);
+        idx++;
+    }
+
+    if (status) {
+        conditions.push(`d.status = $${idx}`);
+        values.push(status);
         idx++;
     }
 
@@ -133,7 +139,29 @@ const findById = async (id) => {
         WHERE p.draft_id = $1
         ORDER BY p.id ASC
     `;
-    const persetujuanRes = await pool.query(persetujuanQuery, [id]);
+    let persetujuanRes = await pool.query(persetujuanQuery, [id]);
+
+    // Auto-tujukan ke semua user ber-role 'admin' saat masuk Tahap Persetujuan jika belum ada daftar persetujuan
+    if (draft.tahapan === "Persetujuan" && persetujuanRes.rows.length === 0) {
+        const adminUsers = await pool.query(
+            `SELECT id FROM users WHERE LOWER(role) = 'admin' ORDER BY id ASC`
+        );
+        if (adminUsers.rows.length > 0) {
+            for (const adm of adminUsers.rows) {
+                await pool.query(
+                    `INSERT INTO draft_peraturan_persetujuan (draft_id, user_id, status, created_at, updated_at)
+                     VALUES ($1, $2, 'Menunggu', NOW(), NOW())`,
+                    [id, adm.id]
+                );
+            }
+            await pool.query(
+                `UPDATE draft_peraturan SET status_penunjukan_pejabat = 'Disimpan', updated_at = NOW() WHERE id = $1`,
+                [id]
+            );
+            draft.status_penunjukan_pejabat = "Disimpan";
+            persetujuanRes = await pool.query(persetujuanQuery, [id]);
+        }
+    }
 
     return {
         ...draft,

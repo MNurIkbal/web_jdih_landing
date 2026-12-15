@@ -328,9 +328,9 @@ export default function AsistenAIContent() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-">
+    <div className="h-full min-h-0 flex flex-col overflow-hidden bg-background">
       <div
-        className="w-full flex justify-center border-b mb-3"
+        className="w-full shrink-0 flex justify-center border-b"
         style={{ background: "none" }}
       >
         <div className="w-full max-w-[900px] h-16 flex items-center justify-between px-4">
@@ -360,11 +360,11 @@ export default function AsistenAIContent() {
           </Button>
         </div>
       </div>
-      <div className="flex-1 flex justify-center overflow-hidden">
-        {/* CONTAINER CHAT (FIX WIDTH 400px) */}
-        <div className="w-full max-w-[900px] flex flex-col h-full">
+      <div className="flex-1 min-h-0 flex justify-center overflow-hidden">
+        {/* CONTAINER CHAT */}
+        <div className="w-full max-w-[900px] flex flex-col h-full min-h-0">
           {/* CHAT AREA */}
-          <div className="relative flex-1 overflow-hidden">
+          <div className="relative flex-1 min-h-0 overflow-hidden">
             <div
               ref={containerRef}
               onScroll={handleScroll}

@@ -21,6 +21,7 @@ export default function AdminSidebar({
   const { menuMode, activeModule, setActiveModule, isSwitchingModule, switchingTarget } = useAdminLayout();
   const sessionHooks = SessionHook();
   const userRole = sessionHooks?.data?.data?.role || "superadmin";
+  const isSuperadmin = userRole.toLowerCase() === "superadmin";
 
   // Jika mode "navbar" aktif, sidebar disembunyikan/ditiadakan
   if (menuMode === "navbar") {
@@ -109,8 +110,9 @@ export default function AdminSidebar({
           </button>
         </div>
 
-        {/* MODUL SWITCHER (HDH vs JDIH) DI ATAS MENU NAVIGATION */}
-        <div className="px-4 pt-4 pb-2">
+        {/* MODUL SWITCHER (HDH vs JDIH) DI ATAS MENU NAVIGATION (Disembunyikan untuk Superadmin) */}
+        {!isSuperadmin && (
+          <div className="px-4 pt-4 pb-2">
           <div className="relative rounded-xl border border-white/15 bg-white/5 p-1 backdrop-blur-md overflow-hidden">
             {/* Background pill glider */}
             <div
@@ -161,7 +163,8 @@ export default function AdminSidebar({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        )}
 
         <nav
           className={`mt-2 flex-1 overflow-y-auto px-3.5 pb-6 custom-scrollbar transition-all duration-300 ${

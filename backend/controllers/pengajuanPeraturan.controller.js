@@ -37,6 +37,7 @@ const getAll = async (req, res) => {
         const result = await pengajuanService.getAll({
             search: req.query.search || "",
             tahapan: req.query.tahapan || "",
+            status: req.query.status || "",
             role: userRole,
             page: parseInt(req.query.page, 10) || 1,
             size: parseInt(req.query.size, 10) || 10,

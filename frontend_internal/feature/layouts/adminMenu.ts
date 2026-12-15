@@ -41,19 +41,19 @@ export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
     module: "JDIH",
     roles: ["admin", "pengguna"],
   },
-  {
-    label: "Monitoring Progres",
-    href: "/admin/monitoring-progres",
-    icon: Activity,
-    module: "JDIH",
-    roles: ["superadmin", "admin", "pengguna"],
-  },
+  // {
+  //   label: "Monitoring Progres",
+  //   href: "/admin/monitoring-progres",
+  //   icon: Activity,
+  //   module: "JDIH",
+  //   roles: ["superadmin", "admin", "pengguna"],
+  // },
   {
     label: "Dokumen Hukum",
     href: "/admin/dokumen-hukum",
     icon: FileText,
     module: "JDIH",
-    roles: ["superadmin", "admin", "pengguna"],
+    roles: ["admin", "pengguna"],
   },
   {
     label: "Berita",
@@ -120,14 +120,14 @@ export const HDH_MENU_ITEMS: AdminMenuItem[] = [
     href: "/admin/dashboard",
     icon: LayoutDashboard,
     module: "HDH",
-    roles: ["superadmin", "admin", "pengguna"],
+    roles: ["admin", "pengguna"],
   },
   {
     label: "Harmonisasi Peraturan",
     href: "/admin/pengajuan-peraturan",
     icon: Scale,
     module: "HDH",
-    roles: ["superadmin", "admin", "pengguna"],
+    roles: ["admin", "pengguna"],
   },
 ];
 

@@ -55,6 +55,13 @@ import { z } from "zod";
 import { useState } from 'react';
 
 const PengajuanDraftSchema = DokumenHukumSchema.safeExtend({
+  jenis: z.string().optional().default(""),
+  nomor: z.string().optional().default(""),
+  tahun: z.string().optional().default(""),
+  bidang: z.string().optional().default(""),
+  tempat_penetapan: z.string().optional().default(""),
+  tipe_dokumen: z.string().optional().default(""),
+  dasar_hukum: z.string().optional().default(""),
   tanggal_penetapan: z.string().optional().default(""),
   tanggal_pengundangan: z.string().optional().default(""),
   tanggal_berlaku: z.string().optional().default(""),
@@ -86,6 +93,13 @@ export default function DokumenHukumForm({
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
+
+  const [fileMemorandum, setFileMemorandum] = useState<File | string | null>(
+    () => ((data as any)?.file_memorandum ? (data as any).file_memorandum : null)
+  );
+  const [jenisInput, setJenisInput] = useState<string>(
+    () => ((data as any)?.jenis ? String((data as any).jenis) : "")
+  );
 
   const createDokumenHukum = useCreateDokumenHukum();
   const createPengajuan = useCreatePengajuan();
@@ -350,6 +364,7 @@ export default function DokumenHukumForm({
         const pengajuanFormData = new FormData();
         pengajuanFormData.append("judul", values.judul.trim());
         pengajuanFormData.append("kategori", values.kategori);
+        pengajuanFormData.append("jenis", jenisInput.trim());
         pengajuanFormData.append("bidang", values.bidang || "");
         pengajuanFormData.append("tipe_dokumen", values.tipe_dokumen || "");
         pengajuanFormData.append("status_dokumen", values.status || "Berlaku");
@@ -550,8 +565,9 @@ export default function DokumenHukumForm({
     value,
     error,
     required,
+    onFileChange,
   }: {
-    name: "file_abstrak" | "file_dokumen";
+    name: "file_abstrak" | "file_dokumen" | "file_memorandum";
 
     label: string;
 
@@ -560,6 +576,8 @@ export default function DokumenHukumForm({
     error?: string;
 
     required?: boolean;
+
+    onFileChange?: (file: File | null) => void;
   }) => {
     return (
       <div className="space-y-2.5">
@@ -622,11 +640,15 @@ export default function DokumenHukumForm({
             onChange={(e) => {
               const file = e.target.files?.[0] ?? null;
 
-              setValue(name, file, {
+              if (onFileChange) {
+                onFileChange(file);
+              } else {
+                setValue(name as "file_abstrak" | "file_dokumen", file, {
                 shouldValidate: true,
                 shouldDirty: true,
                 shouldTouch: true,
               });
+              }
             }}
           />
 
@@ -691,11 +713,15 @@ export default function DokumenHukumForm({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    setValue(name, null, {
+                    if (onFileChange) {
+                    onFileChange(null);
+                  } else {
+                    setValue(name as "file_abstrak" | "file_dokumen", null, {
                       shouldValidate: true,
                       shouldDirty: true,
                       shouldTouch: true,
                     });
+                  }
                   }}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 transition cursor-pointer"
                 >
@@ -875,117 +901,97 @@ export default function DokumenHukumForm({
             disabled={isSubmitting}
           />
 
-          {/* TIPE DOKUMEN */}
-          <FormSelectSearch
-            label="Tipe Dokumen"
-            value={watch("tipe_dokumen") || ""}
-            onChange={(val) => {
-              setValue("tipe_dokumen", val, { shouldValidate: true, shouldDirty: true });
-            }}
-            options={apiTipeDokumen && apiTipeDokumen.length > 0 ? apiTipeDokumen : tipeDokumenOptions.filter((o) => o.value).map((o) => ({ value: o.value, label: o.label }))}
-            onSearchApi={(q) => fetchMasterOptions("tipe_dokumen", q)}
-            placeholder="Pilih tipe dokumen..."
-            searchPlaceholder="Cari tipe dokumen..."
-            error={errors.tipe_dokumen?.message}
-            disabled={isSubmitting}
-          />
-
-          {/* NOMOR */}
-          <FormInput
-            type="text"
-            label="Nomor"
-            required
-            placeholder="Masukkan nomor dokumen"
-            {...register("nomor")}
-            error={errors.nomor?.message}
-            disabled={isSubmitting}
-          />
-
-          {/* TAHUN */}
-          <FormSelectSearch
-            label="Tahun"
-            required
-            value={watch("tahun") ? String(watch("tahun")) : ""}
-            onChange={(val) => {
-              setValue("tahun", val, { shouldValidate: true, shouldDirty: true });
-            }}
-            options={apiTahun && apiTahun.length > 0 ? apiTahun : tahunOptions.filter((o) => o.value).map((o) => ({ value: o.value, label: o.label }))}
-            onSearchApi={(q) => fetchMasterOptions("tahun", q)}
-            placeholder="Pilih tahun..."
-            searchPlaceholder="Cari tahun..."
-            error={errors.tahun?.message}
-            disabled={isSubmitting}
-          />
-
-          {/* BIDANG */}
-          <FormSelectSearch
-            label="Bidang"
-            required
-            value={watch("bidang")}
-            onChange={(val) => {
-              setValue("bidang", val, { shouldValidate: true, shouldDirty: true });
-            }}
-            options={apiBidang && apiBidang.length > 0 ? apiBidang : bidangOptions.filter((o) => o.value).map((o) => ({ value: o.value, label: o.label }))}
-            onSearchApi={(q) => fetchMasterOptions("bidang", q)}
-            placeholder="Pilih bidang..."
-            searchPlaceholder="Cari bidang..."
-            error={errors.bidang?.message}
-            disabled={isSubmitting}
-          />
-
-          <FormInput
-            type="text"
-            label="Tempat Penetapan"
-            required
-            placeholder="Contoh Jakarta,Surabaya"
-            {...register("tempat_penetapan")}
-            error={errors.tempat_penetapan?.message}
-            disabled={isSubmitting}
-          />
-
-          {targetApi === "pengajuan-peraturan" && (
+          {targetApi === "pengajuan-peraturan" ? (
             <>
               <FormInput
                 type="text"
-                label="Unit Kerja / Eselon Pemrakarsa"
+                label="Jenis"
+                required
+                placeholder="Contoh: Peraturan Kepala, Keputusan, Instruksi..."
+                value={jenisInput}
+                onChange={(e) => setJenisInput(e.target.value)}
+                disabled={isSubmitting}
+              />
+
+              <FormInput
+                type="text"
+                label="Unit Kerja"
+                required
                 placeholder="Contoh: Direktorat Regulasi / Biro Hukum"
                 {...register("pemrakarsa")}
                 error={errors.pemrakarsa?.message}
                 disabled={isSubmitting}
               />
-
-              <FormInput
-                type="text"
-                label="Penanggung Jawab Substansi"
-                placeholder="Contoh: Tim Pokja Regulasi / Nama Pejabat Terkait"
-                {...register("penanggung_jawab")}
-                error={errors.penanggung_jawab?.message}
+            </>
+          ) : (
+            <>
+              {/* TIPE DOKUMEN */}
+              <FormSelectSearch
+                label="Tipe Dokumen"
+                value={watch("tipe_dokumen") || ""}
+                onChange={(val) => {
+                  setValue("tipe_dokumen", val, { shouldValidate: true, shouldDirty: true });
+                }}
+                options={apiTipeDokumen && apiTipeDokumen.length > 0 ? apiTipeDokumen : tipeDokumenOptions.filter((o) => o.value).map((o) => ({ value: o.value, label: o.label }))}
+                onSearchApi={(q) => fetchMasterOptions("tipe_dokumen", q)}
+                placeholder="Pilih tipe dokumen..."
+                searchPlaceholder="Cari tipe dokumen..."
+                error={errors.tipe_dokumen?.message}
                 disabled={isSubmitting}
               />
 
-              <div className="md:col-span-2">
-                <FormInput
-                  type="text"
-                  label="Dasar Kewenangan Pembentukan Peraturan"
-                  placeholder="Contoh: UU No. 12 Tahun 2011, Permen/Keputusan Mandat..."
-                  {...register("dasar_hukum")}
-                  error={errors.dasar_hukum?.message}
-                  disabled={isSubmitting}
-                />
-              </div>
+              {/* NOMOR */}
+              <FormInput
+                type="text"
+                label="Nomor"
+                required
+                placeholder="Masukkan nomor dokumen"
+                {...register("nomor")}
+                error={errors.nomor?.message}
+                disabled={isSubmitting}
+              />
 
-              <div className="md:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Urgensi & Latar Belakang Perumusan Regulasi
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Uraikan urgensi kebutuhan pembentukan peraturan, isu strategis, dan dampak regulasi..."
-                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none placeholder:text-slate-400"
-                  {...register("urgensi")}
-                  disabled={isSubmitting}
-                />
-              </div>
+              {/* TAHUN */}
+              <FormSelectSearch
+                label="Tahun"
+                required
+                value={watch("tahun") ? String(watch("tahun")) : ""}
+                onChange={(val) => {
+                  setValue("tahun", val, { shouldValidate: true, shouldDirty: true });
+                }}
+                options={apiTahun && apiTahun.length > 0 ? apiTahun : tahunOptions.filter((o) => o.value).map((o) => ({ value: o.value, label: o.label }))}
+                onSearchApi={(q) => fetchMasterOptions("tahun", q)}
+                placeholder="Pilih tahun..."
+                searchPlaceholder="Cari tahun..."
+                error={errors.tahun?.message}
+                disabled={isSubmitting}
+              />
+
+              {/* BIDANG */}
+              <FormSelectSearch
+                label="Bidang"
+                required
+                value={watch("bidang")}
+                onChange={(val) => {
+                  setValue("bidang", val, { shouldValidate: true, shouldDirty: true });
+                }}
+                options={apiBidang && apiBidang.length > 0 ? apiBidang : bidangOptions.filter((o) => o.value).map((o) => ({ value: o.value, label: o.label }))}
+                onSearchApi={(q) => fetchMasterOptions("bidang", q)}
+                placeholder="Pilih bidang..."
+                searchPlaceholder="Cari bidang..."
+                error={errors.bidang?.message}
+                disabled={isSubmitting}
+              />
+
+              <FormInput
+                type="text"
+                label="Tempat Penetapan"
+                required
+                placeholder="Contoh Jakarta,Surabaya"
+                {...register("tempat_penetapan")}
+                error={errors.tempat_penetapan?.message}
+                disabled={isSubmitting}
+              />
             </>
           )}
         </div>
@@ -1241,28 +1247,55 @@ export default function DokumenHukumForm({
         </div>
 
         <div
-          className="
-          grid
-          grid-cols-1
-          gap-6
-          md:grid-cols-2
-        "
+          className={`grid grid-cols-1 gap-6 ${
+            targetApi === "pengajuan-peraturan" ? "md:grid-cols-3" : "md:grid-cols-2"
+          }`}
         >
-          <FileUpload
-            name="file_abstrak"
-            label="File Abstrak"
-            value={fileAbstrak}
-            error={errors.file_abstrak?.message}
-            required={!isEdit}
-          />
+          {targetApi === "pengajuan-peraturan" ? (
+            <>
+              <FileUpload
+                name="file_memorandum"
+                label="Memorandum Pimpinan"
+                value={fileMemorandum}
+                onFileChange={(file) => setFileMemorandum(file)}
+                required={false}
+              />
 
-          <FileUpload
-            name="file_dokumen"
-            label="File Dokumen Peraturan"
-            value={fileDokumen}
-            error={errors.file_dokumen?.message}
-            required={!isEdit}
-          />
+              <FileUpload
+                name="file_dokumen"
+                label="Rancangan Peraturan dan Keputusan"
+                value={fileDokumen}
+                error={errors.file_dokumen?.message}
+                required={!isEdit}
+              />
+
+              <FileUpload
+                name="file_abstrak"
+                label="Naskah Urgensi dan Akademik"
+                value={fileAbstrak}
+                error={errors.file_abstrak?.message}
+                required={false}
+              />
+            </>
+          ) : (
+            <>
+              <FileUpload
+                name="file_abstrak"
+                label="File Abstrak"
+                value={fileAbstrak}
+                error={errors.file_abstrak?.message}
+                required={!isEdit}
+              />
+
+              <FileUpload
+                name="file_dokumen"
+                label="File Dokumen Peraturan"
+                value={fileDokumen}
+                error={errors.file_dokumen?.message}
+                required={!isEdit}
+              />
+            </>
+          )}
         </div>
       </div>
 

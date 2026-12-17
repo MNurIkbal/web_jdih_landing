@@ -175,6 +175,7 @@ const createDraft = async (data) => {
     const {
         judul,
         kategori,
+        jenis,
         bidang,
         tipe_dokumen,
         status_dokumen,
@@ -196,6 +197,7 @@ const createDraft = async (data) => {
         catatan_revisi,
         file_draft,
         file_naskah_akademik,
+        file_memorandum,
     } = data;
 
     const [
@@ -214,20 +216,20 @@ const createDraft = async (data) => {
 
     const query = `
         INSERT INTO draft_peraturan (
-            judul, kategori_id, bidang_id, tipe_dokumen_id, status_dokumen_id, tempat_penetapan,
+            judul, kategori_id, jenis, bidang_id, tipe_dokumen_id, status_dokumen_id, tempat_penetapan,
             tanggal_penetapan, tanggal_pengundangan, tanggal_berlaku,
             subjek_id, sumber, urgensi, dasar_hukum, nomor_rancangan, tahun,
             pemrakarsa, penanggung_jawab, tahapan, status,
             tanggal_pengajuan, target_penetapan, ringkasan,
-            catatan_revisi, file_draft, file_naskah_akademik,
+            catatan_revisi, file_draft, file_naskah_akademik, file_memorandum,
             dilihat, download, created_at, updated_at
         ) VALUES (
-            $1, $2, $3, $4, $5, $6,
-            $7, $8, $9,
-            $10, $11, $12, $13, $14, $15,
-            $16, $17, 'Pengajuan', 'Draft',
-            $18, $19, $20,
-            $21, $22, $23,
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, $9, $10,
+            $11, $12, $13, $14, $15, $16,
+            $17, $18, 'Pengajuan', 'Draft',
+            $19, $20, $21,
+            $22, $23, $24, $25,
             0, 0, NOW(), NOW()
         ) RETURNING id;
     `;
@@ -235,6 +237,7 @@ const createDraft = async (data) => {
     const values = [
         judul,
         resolvedKategoriId,
+        jenis || null,
         resolvedBidangId,
         resolvedTipeId,
         resolvedStatusDokId,
@@ -256,6 +259,7 @@ const createDraft = async (data) => {
         catatan_revisi || null,
         file_draft || null,
         file_naskah_akademik || null,
+        file_memorandum || null,
     ];
 
     const res = await pool.query(query, values);
@@ -267,6 +271,7 @@ const updateDraft = async (id, data) => {
     const {
         judul,
         kategori,
+        jenis,
         bidang,
         tipe_dokumen,
         status_dokumen,
@@ -289,6 +294,7 @@ const updateDraft = async (id, data) => {
         tahapan,
         file_draft,
         file_naskah_akademik,
+        file_memorandum,
     } = data;
 
     const [
@@ -310,28 +316,30 @@ const updateDraft = async (id, data) => {
         SET
             judul = COALESCE($2, judul),
             kategori_id = COALESCE($3, kategori_id),
-            bidang_id = COALESCE($4, bidang_id),
-            tipe_dokumen_id = COALESCE($5, tipe_dokumen_id),
-            status_dokumen_id = COALESCE($6, status_dokumen_id),
-            tempat_penetapan = COALESCE($7, tempat_penetapan),
-            tanggal_penetapan = COALESCE($8, tanggal_penetapan),
-            tanggal_pengundangan = COALESCE($9, tanggal_pengundangan),
-            tanggal_berlaku = COALESCE($10, tanggal_berlaku),
-            subjek_id = COALESCE($11, subjek_id),
-            sumber = COALESCE($12, sumber),
-            urgensi = COALESCE($13, urgensi),
-            dasar_hukum = COALESCE($14, dasar_hukum),
-            nomor_rancangan = COALESCE($15, nomor_rancangan),
-            tahun = COALESCE($16, tahun),
-            pemrakarsa = COALESCE($17, pemrakarsa),
-            penanggung_jawab = COALESCE($18, penanggung_jawab),
-            tanggal_pengajuan = COALESCE($19, tanggal_pengajuan),
-            target_penetapan = COALESCE($20, target_penetapan),
-            ringkasan = COALESCE($21, ringkasan),
-            status = COALESCE($22, status),
-            tahapan = COALESCE($23, tahapan),
-            file_draft = COALESCE($24, file_draft),
-            file_naskah_akademik = COALESCE($25, file_naskah_akademik),
+            jenis = COALESCE($4, jenis),
+            bidang_id = COALESCE($5, bidang_id),
+            tipe_dokumen_id = COALESCE($6, tipe_dokumen_id),
+            status_dokumen_id = COALESCE($7, status_dokumen_id),
+            tempat_penetapan = COALESCE($8, tempat_penetapan),
+            tanggal_penetapan = COALESCE($9, tanggal_penetapan),
+            tanggal_pengundangan = COALESCE($10, tanggal_pengundangan),
+            tanggal_berlaku = COALESCE($11, tanggal_berlaku),
+            subjek_id = COALESCE($12, subjek_id),
+            sumber = COALESCE($13, sumber),
+            urgensi = COALESCE($14, urgensi),
+            dasar_hukum = COALESCE($15, dasar_hukum),
+            nomor_rancangan = COALESCE($16, nomor_rancangan),
+            tahun = COALESCE($17, tahun),
+            pemrakarsa = COALESCE($18, pemrakarsa),
+            penanggung_jawab = COALESCE($19, penanggung_jawab),
+            tanggal_pengajuan = COALESCE($20, tanggal_pengajuan),
+            target_penetapan = COALESCE($21, target_penetapan),
+            ringkasan = COALESCE($22, ringkasan),
+            status = COALESCE($23, status),
+            tahapan = COALESCE($24, tahapan),
+            file_draft = COALESCE($25, file_draft),
+            file_naskah_akademik = COALESCE($26, file_naskah_akademik),
+            file_memorandum = COALESCE($27, file_memorandum),
             updated_at = NOW()
         WHERE id = $1 AND deleted_at IS NULL
         RETURNING id;
@@ -341,6 +349,7 @@ const updateDraft = async (id, data) => {
         id,
         judul || null,
         resolvedKategoriId,
+        jenis || null,
         resolvedBidangId,
         resolvedTipeId,
         resolvedStatusDokId,
@@ -363,6 +372,7 @@ const updateDraft = async (id, data) => {
         tahapan || null,
         file_draft || null,
         file_naskah_akademik || null,
+        file_memorandum || null,
     ];
 
     const res = await pool.query(query, values);

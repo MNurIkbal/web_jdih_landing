@@ -5,7 +5,7 @@ import { Shield, Award, HeartHandshake } from "lucide-react";
 export function TaglineBerakhlakTajam() {
   const berakhlakItems = [
     {
-      letter: "Ber",
+      letter: "B",
       title: "Berorientasi Pelayanan",
       desc: "Komitmen memberikan pelayanan hukum prima demi kepuasan publik.",
     },

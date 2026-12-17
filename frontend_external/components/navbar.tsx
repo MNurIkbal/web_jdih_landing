@@ -986,10 +986,6 @@ const NAV_ITEMS: NavItem[] = [
     href: "/kontak",
     label: "Kontak",
   },
-  {
-    href: "/chat",
-    label: "LARAS",
-  },
 ];
 
 function isPathActive(pathname: string, href: string) {

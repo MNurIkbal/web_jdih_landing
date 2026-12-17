@@ -918,6 +918,7 @@ import {
   Landmark,
   ArrowRight,
   Sparkles,
+  Bot,
 } from "lucide-react";
 
 type NavChild = {
@@ -1083,15 +1084,17 @@ export function Navbar() {
   }
 
   return (
-    <header
-      className={[
-        "sticky top-0 z-50 w-full border-b",
-        "transition-all duration-300",
-        scrolled
-          ? "border-white/10 bg-gradient-to-r from-[#0d3b73]/95 via-[#134887]/95 to-[#b38600]/90 shadow-lg shadow-black/15 backdrop-blur-md"
-          : "border-transparent bg-gradient-to-r from-[#0d3b73] via-[#124580] to-[#b38600]",
-      ].join(" ")}
-    >
+    <>
+      {scrolled && <div className="h-16 w-full shrink-0" aria-hidden="true" />}
+      <header
+        className={[
+          "z-50 w-full border-b",
+          "transition-all duration-300",
+          scrolled
+            ? "fixed top-0 inset-x-0 border-white/10 bg-gradient-to-r from-[#0d3b73]/95 via-[#134887]/95 to-[#b38600]/90 shadow-lg shadow-black/15 backdrop-blur-md"
+            : "sticky top-0 border-transparent bg-gradient-to-r from-[#0d3b73] via-[#124580] to-[#b38600]",
+        ].join(" ")}
+      >
       <div
         className={[
           "relative mx-auto flex w-full max-w-7xl",
@@ -1188,6 +1191,47 @@ export function Navbar() {
                       : "text-primary-foreground/65 hover:bg-white/5 hover:text-primary-foreground",
                   ].join(" ")}
                 >
+                  {item.label === "LARAS" && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="relative z-10 h-4 w-4 shrink-0 text-amber-300"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 2.5v2.2"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="12" cy="2.2" r="1.2" fill="currentColor" />
+                      <rect
+                        x="4"
+                        y="5.5"
+                        width="16"
+                        height="13"
+                        rx="4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        fill="currentColor"
+                        fillOpacity="0.14"
+                      />
+                      <circle cx="9.2" cy="11.5" r="1.35" fill="currentColor" />
+                      <circle cx="14.8" cy="11.5" r="1.35" fill="currentColor" />
+                      <path
+                        d="M9.5 15c.7.6 1.6.9 2.5.9s1.8-.3 2.5-.9"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M2.2 10.5v3M21.8 10.5v3"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  )}
                   <span className="relative z-10">{item.label}</span>
 
                   {hasChildren && (
@@ -1335,6 +1379,14 @@ export function Navbar() {
               </div>
             );
           })}
+
+          <Link
+            href="/auth"
+            className="ml-3 self-center inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-4 text-xs font-bold text-white shadow-md shadow-emerald-950/25 ring-1 ring-emerald-300/40 transition-all duration-200 hover:from-emerald-400 hover:to-teal-500 hover:scale-[1.03] active:scale-[0.98]"
+          >
+            <Scale className="h-3.5 w-3.5 text-emerald-100" />
+            <span>E-Harmonisasi</span>
+          </Link>
         </nav>
 
         <div className="relative z-20 ml-auto flex shrink-0 items-center gap-2 lg:hidden">
@@ -1398,7 +1450,10 @@ export function Navbar() {
                       : "text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground",
                   ].join(" ")}
                 >
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-2">
+                    {item.label === "LARAS" && <Bot className="h-4 w-4 shrink-0" />}
+                    <span>{item.label}</span>
+                  </span>
 
                   {hasChildren && (
                     <ChevronDown
@@ -1504,8 +1559,20 @@ export function Navbar() {
               </div>
             );
           })}
+
+          <div className="pt-2">
+            <Link
+              href="/auth"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-950/25 ring-1 ring-emerald-300/40 transition hover:from-emerald-400 hover:to-teal-500"
+            >
+              <Scale className="h-4 w-4 text-emerald-100" />
+              <span>E-Harmonisasi</span>
+            </Link>
+          </div>
         </div>
       </nav>
     </header>
+    </>
   );
 }

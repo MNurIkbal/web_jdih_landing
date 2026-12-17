@@ -71,7 +71,7 @@ export function HeroSlider() {
   if (isLoading) {
     return (
       <section className="relative overflow-hidden w-full">
-        <div className="relative h-[650px] sm:h-[750px] lg:h-[820px] xl:h-[860px] animate-pulse bg-slate-900" />
+        <div className="relative h-[720px] sm:h-[820px] lg:h-[900px] xl:h-[960px] animate-pulse bg-slate-900" />
       </section>
     );
   }
@@ -81,7 +81,7 @@ export function HeroSlider() {
   return (
     <section className="group/slider relative overflow-hidden w-full select-none">
       {/* Container Slider Gambar */}
-      <div className="relative h-[650px] sm:h-[750px] lg:h-[820px] xl:h-[860px] w-full">
+      <div className="relative h-[720px] sm:h-[820px] lg:h-[900px] xl:h-[960px] w-full">
         {/* ================= GAMBAR SLIDER ================= */}
         {sliders.map((slider: any, index: number) => {
           const isCurrent = index === active;

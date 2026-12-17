@@ -43,7 +43,12 @@ export default function RootLayout({
       <body className="antialiased flex min-h-screen flex-col">
         <QueryProvider>
           <div className="flex-1">{children}</div>
-          <Toaster position="top-right" richColors closeButton duration={2000} />
+          <Toaster
+            position="top-right"
+            closeButton
+            expand
+            duration={3000}
+          />
           <SurveyPopup />
           <SurveyDokumenPopup />
         </QueryProvider>

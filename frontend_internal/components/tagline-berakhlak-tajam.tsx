@@ -1,11 +1,9 @@
 "use client";
-
 import { Shield, Award, HeartHandshake } from "lucide-react";
-
 export function TaglineBerakhlakTajam() {
   const berakhlakItems = [
     {
-      letter: "Ber",
+      letter: "B",
       title: "Berorientasi Pelayanan",
       desc: "Komitmen memberikan pelayanan hukum prima demi kepuasan publik.",
     },
@@ -84,18 +82,13 @@ export function TaglineBerakhlakTajam() {
             <div className="h-1.5 w-1.5 rounded-full bg-amber-500" />
             <div className="h-0.5 w-12 bg-gradient-to-l from-transparent to-amber-500" />
           </div>
-
           <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
             Sinergi Core Values Aparatur Sipil Negara Republik Indonesia dipadukan dengan Doktrin Intelijen Kehormatan Badan Intelijen Negara dalam melayani dan menjaga kedaulatan bangsa.
           </p>
         </div>
-
-        {/* 2 Big Feature Cards: BerAKHLAK & TAJAM */}
         <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-8 shadow-lg shadow-black/[0.03] transition-all duration-300 hover:border-amber-400 sm:p-10">
-            {/* Top decorative stripe */}
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-red-600 via-amber-500 to-yellow-400" />
-
             <div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -111,17 +104,13 @@ export function TaglineBerakhlakTajam() {
                     </h3>
                   </div>
                 </div>
-
                 <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-700">
                   Bangga Melayani Bangsa
                 </span>
               </div>
-
               <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
                 Panduan perilaku dan standar etika moralitas bagi seluruh insan aparatur negara dalam melaksanakan tugas kedinasan dan pelayanan masyarakat:
               </p>
-
-              {/* Grid 7 Values BerAKHLAK */}
               <div className="mt-6 space-y-3">
                 {berakhlakItems.map((item, idx) => (
                   <div
@@ -143,18 +132,13 @@ export function TaglineBerakhlakTajam() {
                 ))}
               </div>
             </div>
-
             <div className="mt-8 border-t border-border pt-4 flex items-center justify-between text-xs text-muted-foreground">
               <span>Berdasarkan SE MenPANRB No. 20 Tahun 2021</span>
               <span className="text-amber-700 font-medium">Etika Pelayanan Prima</span>
             </div>
           </div>
-
-          {/* ================= CARD 2: TAJAM ================= */}
           <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card p-8 shadow-lg shadow-black/[0.03] transition-all duration-300 hover:border-primary/40 sm:p-10">
-            {/* Top decorative stripe */}
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary via-blue-500 to-cyan-400" />
-
             <div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -170,17 +154,13 @@ export function TaglineBerakhlakTajam() {
                     </h3>
                   </div>
                 </div>
-
                 <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary">
                   Velox et Exactus
                 </span>
               </div>
-
               <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
                 Pilar kehormatan dan keunggulan profesionalitas personel Badan Intelijen Negara dalam menjaga keamanan dan kedaulatan Negara Kesatuan Republik Indonesia:
               </p>
-
-              {/* 5 Pillars TAJAM */}
               <div className="mt-6 space-y-4">
                 {tajamPillars.map((pillar, idx) => (
                   <div
@@ -206,15 +186,12 @@ export function TaglineBerakhlakTajam() {
                 ))}
               </div>
             </div>
-
             <div className="mt-8 border-t border-border pt-4 flex items-center justify-between text-xs text-muted-foreground">
               <span>Semboyan Kehormatan Intelijen Negara</span>
               <span className="text-primary font-medium">Setia Waspada</span>
             </div>
           </div>
         </div>
-
-        {/* Bottom Banner Kehormatan BIN */}
         <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
           <div className="flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-4">
             <Award className="h-5 w-5 text-primary" />

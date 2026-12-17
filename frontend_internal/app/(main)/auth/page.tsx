@@ -19,6 +19,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -74,7 +75,17 @@ interface CursorPos {
 interface FormErrors {
   email?: string;
   password?: string;
+  captcha?: string;
   general?: string;
+}
+
+function generateCaptchaCode(length = 5): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < length; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
 }
 
 export default function LoginPage() {
@@ -89,6 +100,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+
+  const [captchaCode, setCaptchaCode] = useState(() => generateCaptchaCode());
+  const [captchaInput, setCaptchaInput] = useState("");
+  const [captchaFocused, setCaptchaFocused] = useState(false);
 
   const [errors, setErrors] = useState<FormErrors>({});
 
@@ -149,6 +164,12 @@ export default function LoginPage() {
     setPos({ x, y });
   }, []);
 
+  const refreshCaptcha = () => {
+    setCaptchaCode(generateCaptchaCode());
+    setCaptchaInput("");
+    setErrors((prev) => ({ ...prev, captcha: undefined }));
+  };
+
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
     const cleanEmail = email.trim();
@@ -164,6 +185,12 @@ export default function LoginPage() {
 
     if (!password) {
       newErrors.password = "Password wajib diisi";
+    }
+
+    if (!captchaInput.trim()) {
+      newErrors.captcha = "Kode captcha wajib diisi";
+    } else if (captchaInput.trim().toUpperCase() !== captchaCode) {
+      newErrors.captcha = "Kode captcha tidak sesuai";
     }
 
     setErrors(newErrors);
@@ -337,46 +364,43 @@ export default function LoginPage() {
         }
       `}</style>
 
-      {/* LEFT SIDE: Immersive 3D Illustration Slider & Branding Showcase */}
+      {/* LEFT SIDE: Full-Bleed 3D Illustration Slider */}
       <section
         ref={leftPanelRef}
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setIsSliderPaused(true)}
         onMouseLeave={() => setIsSliderPaused(false)}
-        className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#071529] via-[#091D38] to-[#061224] px-10 py-9 text-white lg:flex xl:px-16 xl:py-11"
+        className="relative hidden flex-col justify-between overflow-hidden bg-[#061224] px-10 py-9 text-white lg:flex xl:px-14 xl:py-11"
       >
-        {/* Ambient Lighting & Subtle Grid */}
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          aria-hidden="true"
-        >
-          <div
-            className="absolute -left-24 -top-24 h-[460px] w-[460px] rounded-full blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(29,112,216,0.22), transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute -bottom-32 right-8 h-[420px] w-[420px] rounded-full blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(201,161,90,0.14), transparent 70%)",
-            }}
-          />
+        {/* Full-bleed Background 3D Images */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {LOGIN_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeSlide;
+            return (
+              <div
+                key={slide.image}
+                className={`absolute inset-0 transition-all duration-1000 ease-out ${
+                  isActive ? "scale-100 opacity-100" : "scale-105 opacity-0"
+                }`}
+              >
+                <Image
+                  src={slide.image}
+                  alt={slide.alt}
+                  fill
+                  priority={idx === 0}
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  className="object-cover object-center"
+                />
+              </div>
+            );
+          })}
+          {/* Gradient Overlays for readability */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#061224]/75 via-[#061224]/25 to-[#061224]/92" />
           <div
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(520px circle at ${pos.x}% ${pos.y}%, rgba(56,189,248,0.08), transparent 65%)`,
+              background: `radial-gradient(560px circle at ${pos.x}% ${pos.y}%, rgba(56,189,248,0.10), transparent 65%)`,
               transition: "background 0.3s ease-out",
-            }}
-          />
-          <div
-            className="absolute inset-0 opacity-[0.18]"
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(148,163,184,0.45) 1px, transparent 1px)",
-              backgroundSize: "26px 26px",
             }}
           />
         </div>
@@ -413,73 +437,25 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Center 3D Illustration Slider + Caption */}
-        <div className="relative z-10 my-auto flex flex-col items-center text-center">
-          {/* 3D Slider Stage */}
-          <div
-            className="jdih-in relative w-full max-w-[540px]"
-            style={{ animationDelay: "0.12s" }}
-          >
-            {/* Soft Glow Behind 3D Render */}
-            <div
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(37,99,235,0.3) 0%, rgba(201,161,90,0.12) 55%, transparent 75%)",
-              }}
-            />
-
-            <div className="jdih-float-3d relative mx-auto aspect-[4/3] w-full overflow-hidden">
-              {LOGIN_SLIDES.map((slide, idx) => {
-                const isActive = idx === activeSlide;
-                return (
-                  <div
-                    key={slide.image}
-                    aria-hidden={!isActive}
-                    className={`absolute inset-0 transition-all duration-700 ease-out ${
-                      isActive
-                        ? "scale-100 opacity-100"
-                        : "pointer-events-none scale-95 opacity-0"
-                    }`}
-                  >
-                    <Image
-                      src={slide.image}
-                      alt={slide.alt}
-                      fill
-                      priority={idx === 0}
-                      sizes="(min-width: 1280px) 540px, 46vw"
-                      className="object-contain"
-                      style={{
-                        maskImage:
-                          "radial-gradient(ellipse 76% 74% at 50% 50%, black 48%, transparent 95%)",
-                        WebkitMaskImage:
-                          "radial-gradient(ellipse 76% 74% at 50% 50%, black 48%, transparent 95%)",
-                      }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Slide Badge & Copywriting */}
+        {/* Bottom-Anchored Copywriting & Slider Controls */}
+        <div className="relative z-10 mt-auto flex flex-col items-start text-left pb-4">
           <div
             key={activeSlide}
-            className="jdih-in mt-3 max-w-xl"
+            className="jdih-in max-w-xl"
             style={{ animationDelay: "0.02s" }}
           >
-            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-300/95 backdrop-blur-md">
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-amber-300 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
               {currentSlide.badge}
             </div>
 
-            <h2 className="jdih-heading text-3xl font-extrabold leading-[1.18] tracking-tight text-white xl:text-[38px]">
+            <h2 className="jdih-heading text-3xl font-extrabold leading-[1.16] tracking-tight text-white xl:text-[42px] drop-shadow-sm">
               {currentSlide.titlePrefix}{" "}
               <span className="bg-gradient-to-r from-sky-300 via-blue-200 to-amber-300 bg-clip-text text-transparent">
                 {currentSlide.titleHighlight}
               </span>
             </h2>
-            <p className="jdih-sans mx-auto mt-3 min-h-[46px] max-w-lg text-[14px] leading-relaxed text-slate-300/85">
+            <p className="jdih-sans mt-3 max-w-lg text-[14.5px] leading-relaxed text-slate-200/90">
               {currentSlide.description}
             </p>
           </div>
@@ -551,8 +527,22 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* RIGHT SIDE: Flush-Right Full-Height Login Card */}
-      <aside className="relative z-20 flex min-h-screen w-full flex-col justify-between bg-white px-6 py-8 shadow-[-24px_0_60px_rgba(2,8,23,0.38)] sm:px-12 lg:rounded-l-[32px] lg:px-11 lg:py-10 xl:px-14">
+      {/* RIGHT SIDE: Crisp Solid White Full-Height Login Card with Subtle Decorations */}
+      <aside className="relative z-20 flex min-h-screen w-full flex-col justify-between overflow-hidden bg-white px-6 py-8 shadow-[-28px_0_70px_rgba(2,8,23,0.45)] sm:px-12 lg:rounded-l-[36px] lg:px-11 lg:py-10 xl:px-14">
+
+        {/* Subtle Decorative Background Elements */}
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-blue-50/90 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-amber-50/80 blur-3xl" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.35]"
+          aria-hidden="true"
+          style={{
+            backgroundImage: "radial-gradient(#CBD5E1 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+            maskImage: "radial-gradient(circle at 85% 15%, black 0%, transparent 55%)",
+            WebkitMaskImage: "radial-gradient(circle at 85% 15%, black 0%, transparent 55%)",
+          }}
+        />
         {/* Mobile Brand Header */}
         <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-5 lg:hidden">
           <div className="flex items-center gap-3">
@@ -582,7 +572,7 @@ export default function LoginPage() {
         </div>
 
         {/* Desktop Subtle Top Indicator */}
-        <div className="hidden items-center justify-end lg:flex">
+        <div className="relative z-10 hidden items-center justify-end lg:flex">
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             Portal Admin Internal
@@ -831,20 +821,104 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Remember Me */}
+            {/* Captcha Verification */}
+            <div
+              className="jdih-in mb-4"
+              style={{ animationDelay: "0.22s" }}
+            >
+              <label
+                htmlFor="login-captcha"
+                className="jdih-sans mb-2 block text-xs font-semibold"
+                style={{ color: TEXT }}
+              >
+                Verifikasi Captcha
+              </label>
+
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="relative flex h-[48px] min-w-[140px] select-none items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-slate-900 via-[#0D3B73] to-slate-800 px-3.5 shadow-inner"
+                  aria-label="Kode captcha"
+                >
+                  <span
+                    className="pointer-events-none absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 1px, transparent 8px)",
+                    }}
+                  />
+                  <span className="relative font-mono text-lg font-black tracking-[0.28em] text-amber-300 drop-shadow">
+                    {captchaCode}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={refreshCaptcha}
+                  title="Muat ulang captcha"
+                  aria-label="Muat ulang captcha"
+                  className="flex h-[48px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
+                >
+                  <RefreshCw size={16} />
+                </button>
+
+                <div
+                  className="flex h-[48px] flex-1 items-center rounded-xl border px-3.5 transition-all duration-200"
+                  style={fieldWrap(captchaFocused, !!errors.captcha)}
+                >
+                  <input
+                    id="login-captcha"
+                    type="text"
+                    maxLength={6}
+                    className="jdih-input uppercase tracking-widest"
+                    value={captchaInput}
+                    onChange={(e) => {
+                      setCaptchaInput(e.target.value.toUpperCase());
+                      if (errors.captcha) {
+                        setErrors((prev) => ({ ...prev, captcha: undefined }));
+                      }
+                    }}
+                    onFocus={() => setCaptchaFocused(true)}
+                    onBlur={() => setCaptchaFocused(false)}
+                    placeholder="Ketik kode"
+                    autoComplete="off"
+                    disabled={loginMutation.isPending}
+                  />
+                </div>
+              </div>
+
+              {errors.captcha && (
+                <p
+                  className="jdih-sans mt-1.5 text-xs font-medium"
+                  style={{ color: ERROR }}
+                >
+                  {errors.captcha}
+                </p>
+              )}
+            </div>
+
+            {/* Custom Styled Checkbox: Ingat sesi saya */}
             <div
               className="jdih-in mb-6 flex items-center justify-between"
               style={{ animationDelay: "0.24s" }}
             >
-              <label className="inline-flex cursor-pointer items-center gap-2.5 select-none">
+              <label className="group inline-flex cursor-pointer items-center gap-2.5 select-none">
                 <input
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
                   disabled={loginMutation.isPending}
-                  className="h-4 w-4 rounded border-slate-300 text-[#1358A8] focus:ring-[#1358A8]"
+                  className="sr-only"
                 />
-                <span className="jdih-sans text-xs font-medium text-slate-600">
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-md border transition-all duration-200 ${
+                    remember
+                      ? "border-[#1358A8] bg-gradient-to-br from-[#0D3B73] to-[#1358A8] text-white shadow-sm shadow-blue-900/20"
+                      : "border-slate-300 bg-white group-hover:border-blue-400"
+                  }`}
+                >
+                  {remember && <Check size={13} strokeWidth={3} />}
+                </span>
+                <span className="jdih-sans text-xs font-semibold text-slate-600 transition-colors group-hover:text-slate-900">
                   Ingat sesi saya
                 </span>
               </label>

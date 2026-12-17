@@ -207,18 +207,23 @@ export default function PengajuanPeraturanComponent({
     () => [
       {
         key: "tanggal_pengajuan",
-        label: "Tanggal & Nomor",
-        width: "180px",
-        render: (_val, row) => (
-          <div className="py-1">
-            <div className="text-xs font-semibold text-slate-800">
-              {formatTanggalIndo(row.tanggal_pengajuan || (row as any).created_at)}
+        label: "Tanggal Pengajuan",
+        width: "160px",
+        render: (_val, row) => {
+          const nomor = row.nomor_penetapan || row.nomor_rancangan;
+          return (
+            <div className="py-1">
+              <div className="text-xs font-semibold text-slate-800">
+                {formatTanggalIndo(row.tanggal_pengajuan || (row as any).created_at)}
+              </div>
+              {nomor && (
+                <div className="mt-0.5 text-xs text-slate-500">
+                  Nomor: <span className="font-medium text-slate-700">{nomor}</span>
+                </div>
+              )}
             </div>
-            <div className="mt-0.5 text-xs text-slate-500">
-              Nomor: <span className="font-medium text-slate-700">{row.nomor_rancangan || "-"}</span>
-            </div>
-          </div>
-        ),
+          );
+        },
       },
       {
         key: "judul",
@@ -244,12 +249,17 @@ export default function PengajuanPeraturanComponent({
         ),
       },
       {
-        key: "bidang",
-        label: "Bidang",
-        width: "160px",
+        key: "jenis",
+        label: "Jenis & Unit Kerja",
+        width: "190px",
         render: (_val, row) => (
-          <div className="text-xs font-medium text-slate-700">
-            {row.bidang || (row as any).bidang_hukum || "-"}
+          <div className="py-1">
+            <div className="text-xs font-semibold text-slate-800">
+              {(row as any).jenis || "-"}
+            </div>
+            <div className="mt-0.5 text-[11px] text-slate-500">
+              {row.pemrakarsa || "-"}
+            </div>
           </div>
         ),
       },
@@ -1071,6 +1081,8 @@ function ReadonlyDetailModal({
     };
   }, []);
 
+  const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
+
   if (!mounted) return null;
 
   const formatDate = (val?: string | null) => {
@@ -1156,73 +1168,19 @@ function ReadonlyDetailModal({
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Tipe Dokumen
+                  Jenis
                 </span>
                 <p className="text-xs font-semibold text-slate-800">
-                  {draft.tipe_dokumen || "-"}
+                  {(draft as any).jenis || "-"}
                 </p>
               </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Nomor Rancangan
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {draft.nomor_rancangan || "-"}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Tahun
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {draft.tahun || "-"}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Bidang Hukum
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {draft.bidang || "-"}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Tempat Penetapan
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {draft.tempat_penetapan || "-"}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Unit Kerja / Eselon Pemrakarsa
+                  Unit Kerja
                 </span>
                 <p className="text-xs font-semibold text-slate-800">
                   {draft.pemrakarsa || "-"}
-                </p>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Penanggung Jawab Substansi (PIC)
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {draft.penanggung_jawab || "-"}
-                </p>
-              </div>
-
-              <div className="md:col-span-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Dasar Kewenangan Pembentukan Peraturan
-                </span>
-                <p className="text-xs font-medium text-slate-700 leading-relaxed bg-slate-50/70 p-3.5 rounded-xl border border-slate-100">
-                  {(draft as any).dasar_hukum || "-"}
                 </p>
               </div>
 
@@ -1309,7 +1267,7 @@ function ReadonlyDetailModal({
           {/* Card 03: Berkas Dokumen */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-emerald-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-xs">
                 03
               </div>
               <div>
@@ -1318,26 +1276,63 @@ function ReadonlyDetailModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
                     <FileText size={20} />
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-800">File Draft Rancangan</p>
-                    <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                      {draft.file_draft || "Belum ada file draft"}
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-800">Memorandum Pimpinan</p>
+                    <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                      {(draft as any).file_memorandum || "Belum ada file"}
+                    </p>
+                  </div>
+                </div>
+                {(draft as any).file_memorandum && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = `${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`;
+                        setPreviewModal({ url, title: "Pratinjau Memorandum Pimpinan" });
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    >
+                      <Eye size={12} />
+                      Preview
+                    </button>
+                    <a
+                      href={`${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`}
+                      download
+                      className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs"
+                    >
+                      <Download size={12} />
+                      Download
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                    <FileText size={20} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-800">Rancangan Peraturan dan Keputusan</p>
+                    <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                      {draft.file_draft || "Belum ada file"}
                     </p>
                   </div>
                 </div>
                 {draft.file_draft && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_draft}`;
-                        window.open(url, "_blank");
+                        setPreviewModal({ url, title: "Pratinjau Rancangan Peraturan dan Keputusan" });
                       }}
                       className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                     >
@@ -1355,25 +1350,25 @@ function ReadonlyDetailModal({
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
                     <BookOpen size={20} />
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-800">Berkas Pendukung / Naskah Akademik</p>
-                    <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                      {draft.file_naskah_akademik || "Belum ada berkas pendukung"}
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-800">Naskah Urgensi dan Akademik</p>
+                    <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                      {draft.file_naskah_akademik || "Belum ada file"}
                     </p>
                   </div>
                 </div>
                 {draft.file_naskah_akademik && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_naskah_akademik}`;
-                        window.open(url, "_blank");
+                        setPreviewModal({ url, title: "Pratinjau Naskah Urgensi dan Akademik" });
                       }}
                       className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                     >
@@ -1394,6 +1389,45 @@ function ReadonlyDetailModal({
           </div>
         </div>
       </div>
+
+      {/* Modal Large Preview Dokumen PDF */}
+      {previewModal && (
+        <div
+          className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setPreviewModal(null)}
+        >
+          <div
+            className="flex h-[88vh] w-[92vw] max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <FileText size={16} />
+                </div>
+                <h4 className="truncate text-sm font-bold text-slate-800">
+                  {previewModal.title}
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewModal(null)}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                aria-label="Tutup Pratinjau"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex-1 bg-slate-100">
+              <iframe
+                src={previewModal.url}
+                title={previewModal.title}
+                className="h-full w-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>,
     document.body
   );
@@ -1836,66 +1870,16 @@ function TabPengajuan({
               <p className="mt-1 font-semibold text-slate-800">{draft.judul}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Nomor Rancangan</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.nomor_rancangan || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Tahun</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.tahun || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Kategori</p>
               <p className="mt-1 font-semibold text-slate-800">{draft.kategori || "-"}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Tipe Dokumen</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.tipe_dokumen || "-"}</p>
+              <p className="text-xs text-slate-400">Jenis</p>
+              <p className="mt-1 font-semibold text-slate-800">{(draft as any).jenis || "-"}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Bidang Hukum</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.bidang || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Status Dokumen (Label)</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.status_dokumen || "Berlaku"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Subject</p>
-              <p className="mt-1 font-semibold text-slate-800">{(draft as any).subject || (draft as any).subjek || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Unit Eselon / Pemrakarsa</p>
+              <p className="text-xs text-slate-400">Unit Kerja</p>
               <p className="mt-1 font-semibold text-slate-800">{draft.pemrakarsa || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Penanggung Jawab Substansi (PIC)</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.penanggung_jawab || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Tanggal Penetapan</p>
-              <p className="mt-1 font-semibold text-slate-800">
-                {formatTanggalIndo(draft.tanggal_penetapan || draft.target_penetapan)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Tanggal Pengundangan</p>
-              <p className="mt-1 font-semibold text-slate-800">
-                {formatTanggalIndo(draft.tanggal_pengundangan || draft.tanggal_pengajuan)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Tanggal Berlaku</p>
-              <p className="mt-1 font-semibold text-slate-800">
-                {formatTanggalIndo(draft.tanggal_berlaku || draft.target_penetapan)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Tempat Penetapan</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.tempat_penetapan || "-"}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Sumber</p>
-              <p className="mt-1 font-semibold text-slate-800">{(draft as any).sumber || "-"}</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Status</p>
@@ -1903,33 +1887,54 @@ function TabPengajuan({
             </div>
           </div>
 
-          {((draft as any).dasar_hukum || (draft as any).urgensi || draft.ringkasan) && (
-            <div className="space-y-4">
-              {(draft as any).dasar_hukum && (
-                <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-                  <p className="text-xs text-slate-400">Dasar Kewenangan Pembentukan Peraturan</p>
-                  <p className="mt-1 text-xs text-slate-700 leading-relaxed font-medium">{(draft as any).dasar_hukum}</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <FileText size={20} />
                 </div>
-              )}
-              {((draft as any).urgensi || draft.ringkasan) && (
-                <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-                  <p className="text-xs text-slate-400">Urgensi & Latar Belakang Perumusan Regulasi</p>
-                  <p className="mt-1 text-xs text-slate-700 whitespace-pre-line leading-relaxed">{(draft as any).urgensi || draft.ringkasan}</p>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-800">Memorandum Pimpinan</p>
+                  <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                    {(draft as any).file_memorandum || "Belum ada file"}
+                  </p>
+                </div>
+              </div>
+              {(draft as any).file_memorandum && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`;
+                      window.open(url, "_blank");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    title="Pratinjau Dokumen"
+                  >
+                    <Eye size={12} />
+                    <span>Preview</span>
+                  </button>
+                  <a
+                    href={`${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`}
+                    download
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs"
+                  >
+                    <Download size={12} />
+                    <span>Download</span>
+                  </a>
                 </div>
               )}
             </div>
-          )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                   <FileText size={20} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">File Draft Rancangan</p>
-                  <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                    {draft.file_draft || "Belum ada file draft"}
+                  <p className="text-xs font-semibold text-slate-800">Rancangan Peraturan dan Keputusan</p>
+                  <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                    {draft.file_draft || "Belum ada file"}
                   </p>
                 </div>
               </div>

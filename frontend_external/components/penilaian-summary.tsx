@@ -32,11 +32,10 @@ function StarRating({ score, max = 5 }: { score: number; max?: number }) {
           return (
             <Star
               key={i}
-              className={`h-4.5 w-4.5 ${
-                filled
+              className={`h-4.5 w-4.5 ${filled
                   ? "fill-amber-400 text-amber-500 drop-shadow-[0_0_4px_rgba(245,158,11,0.4)]"
                   : "fill-slate-200 text-slate-300"
-              }`}
+                }`}
             />
           );
         })}
@@ -190,15 +189,11 @@ export function PenilaianSummarySection() {
                     <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
                     {persentaseKepuasanWeb}% Puas
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    Realtime Feedback
-                  </span>
                 </div>
               </div>
 
-              <p className="mt-5 text-sm text-slate-600 leading-relaxed">
-                Tolak ukur kepuasan pengguna terhadap kemudahan antarmuka (UI/UX), kecepatan respons server, kehandalan fitur pencarian cerdas, dan interaksi Asisten AI JDIH.
-              </p>
+              <p className="mt-5 text-sm text-slate-600 leading-relaxed text-justify">
+                Tingkat kepuasan pengguna terhadap kemudahan navigasi, kenyamanan penggunaan, kecepatan akses, stabilitas sistem, serta efektivitas penyajian informasi.</p>
 
               {/* Skor Banner */}
               <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -277,16 +272,10 @@ export function PenilaianSummarySection() {
                 )}
               </div>
             </div>
-
           </div>
-
-          {/* ================= KOLOM KANAN: SUMMARY PENILAIAN DOKUMEN HUKUM ================= */}
           <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-50/50 p-8 shadow-xl shadow-slate-200/40 backdrop-blur-xl transition-all duration-300 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/10 sm:p-10">
-            {/* Top gradient neon bar */}
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600" />
-
             <div>
-              {/* Header Card */}
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 ring-1 ring-amber-200 shadow-sm">
@@ -301,19 +290,15 @@ export function PenilaianSummarySection() {
                     </h3>
                   </div>
                 </div>
-
                 <div className="flex flex-col items-end gap-1">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 shadow-sm">
                     <Sparkles className="h-3.5 w-3.5 text-amber-600" />
                     {predikatTextDokumen}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    Standar Kemenkumham
-                  </span>
                 </div>
               </div>
 
-              <p className="mt-5 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-5 text-sm text-slate-600 leading-relaxed  text-justify">
                 Penilaian komprehensif atas orisinalitas naskah regulasi, kejelasan intisari abstrak hukum, kelengkapan metadata resmi, dan keterpaduan dokumen BIN.
               </p>
 

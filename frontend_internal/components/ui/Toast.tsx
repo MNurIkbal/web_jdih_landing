@@ -40,21 +40,27 @@ export default function Toast({
   const config = {
     success: {
       icon: CheckCircle2,
-      iconClass: "text-emerald-500",
-      bgClass: "bg-emerald-50",
-      titleClass: "text-emerald-700",
+      iconClass: "text-emerald-600",
+      bgClass: "bg-emerald-100/80 ring-1 ring-emerald-200",
+      titleClass: "text-emerald-900",
+      borderClass: "border-emerald-200/90",
+      accentClass: "bg-emerald-500",
     },
     error: {
       icon: XCircle,
-      iconClass: "text-red-500",
-      bgClass: "bg-red-50",
-      titleClass: "text-red-700",
+      iconClass: "text-rose-600",
+      bgClass: "bg-rose-100/80 ring-1 ring-rose-200",
+      titleClass: "text-rose-900",
+      borderClass: "border-rose-200/90",
+      accentClass: "bg-rose-500",
     },
     info: {
       icon: Info,
-      iconClass: "text-blue-500",
-      bgClass: "bg-blue-50",
-      titleClass: "text-blue-700",
+      iconClass: "text-blue-600",
+      bgClass: "bg-blue-100/80 ring-1 ring-blue-200",
+      titleClass: "text-blue-900",
+      borderClass: "border-blue-200/90",
+      accentClass: "bg-blue-500",
     },
   };
 
@@ -76,18 +82,9 @@ export default function Toast({
       "
     >
       <div
-        className="
-          flex
-          items-start
-          gap-3
-          rounded-2xl
-          border
-          border-slate-200
-          bg-white
-          p-4
-          shadow-[0_15px_50px_rgba(15,23,42,0.15)]
-        "
+        className={`relative overflow-hidden flex items-start gap-3.5 rounded-2xl border ${current.borderClass} bg-white/95 backdrop-blur-md p-4 shadow-[0_18px_45px_rgba(15,23,42,0.16)]`}
       >
+        <span className={`absolute left-0 top-0 bottom-0 w-1 ${current.accentClass}`} />
         <div
           className={`
             flex

@@ -24,6 +24,7 @@ router.post(
         { name: "file_dokumen", maxCount: 1 },
         { name: "file_naskah_akademik", maxCount: 1 },
         { name: "file_abstrak", maxCount: 1 },
+        { name: "file_memorandum", maxCount: 1 },
     ]),
     pengajuanController.create
 );
@@ -37,6 +38,7 @@ router.put(
         { name: "file_dokumen", maxCount: 1 },
         { name: "file_naskah_akademik", maxCount: 1 },
         { name: "file_abstrak", maxCount: 1 },
+        { name: "file_memorandum", maxCount: 1 },
     ]),
     pengajuanController.update
 );
@@ -44,14 +46,14 @@ router.put(
 // Update tahapan langsung jika dibutuhkan
 router.put("/:id/tahapan", pengajuanController.updateTahapan);
 
-// Tahap 2: Pembahasan (upload hasil rapat - Dibatasi hanya untuk pengguna/pemohon)
+// Tahap 3: Pembahasan (upload hasil rapat - Khusus role admin)
 router.post(
     "/:id/pembahasan",
-    requireRole("pengguna"),
+    requireRole("admin"),
     upload.single("file_notulensi"),
     pengajuanController.addPembahasan
 );
-router.delete("/pembahasan/:pembahasanId", requireRole("pengguna"), pengajuanController.deletePembahasan);
+router.delete("/pembahasan/:pembahasanId", requireRole("admin"), pengajuanController.deletePembahasan);
 
 // Tahap 3: Harmonisasi (Khusus pengguna/pemohon)
 router.post(

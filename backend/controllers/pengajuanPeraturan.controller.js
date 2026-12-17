@@ -115,10 +115,12 @@ const create = async (req, res) => {
 
         const fileDraft = req.files?.file_draft?.[0]?.filename || req.files?.file_dokumen?.[0]?.filename || null;
         const fileNaskahAkademik = req.files?.file_naskah_akademik?.[0]?.filename || req.files?.file_abstrak?.[0]?.filename || null;
+        const fileMemorandum = req.files?.file_memorandum?.[0]?.filename || null;
 
         const result = await pengajuanService.create({
             judul,
             kategori,
+            jenis: req.body.jenis || null,
             bidang,
             tipe_dokumen,
             status_dokumen,
@@ -140,6 +142,7 @@ const create = async (req, res) => {
             catatan_revisi,
             file_draft: fileDraft,
             file_naskah_akademik: fileNaskahAkademik,
+            file_memorandum: fileMemorandum,
         });
 
         // Invalidate Redis cache setelah create
@@ -189,10 +192,12 @@ const update = async (req, res) => {
 
         const fileDraft = req.files?.file_draft?.[0]?.filename || req.files?.file_dokumen?.[0]?.filename || null;
         const fileNaskahAkademik = req.files?.file_naskah_akademik?.[0]?.filename || req.files?.file_abstrak?.[0]?.filename || null;
+        const fileMemorandum = req.files?.file_memorandum?.[0]?.filename || null;
 
         const result = await pengajuanService.update(id, {
             judul,
             kategori,
+            jenis: req.body.jenis || null,
             bidang,
             tipe_dokumen,
             status_dokumen,
@@ -215,6 +220,7 @@ const update = async (req, res) => {
             tahapan,
             file_draft: fileDraft,
             file_naskah_akademik: fileNaskahAkademik,
+            file_memorandum: fileMemorandum,
         });
 
         // Invalidate Redis cache

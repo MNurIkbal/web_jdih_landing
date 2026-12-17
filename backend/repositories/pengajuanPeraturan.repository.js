@@ -57,7 +57,7 @@ const ensureDraftColumns = async () => {
     }
 };
 
-const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", status = "", role = "" }) => {
+const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", status = "", role = "", userId = null }) => {
     await ensureDraftColumns();
     const offset = (page - 1) * size;
     let conditions = ["d.deleted_at IS NULL"];
@@ -67,9 +67,16 @@ const findAll = async ({ search = "", page = 1, size = 10, tahapan = "", status 
     // Sembunyikan draft dengan status Ditetapkan dan Selesai (sudah terbit ke dokumen hukum)
     conditions.push(`d.status NOT IN ('Ditetapkan', 'Selesai')`);
 
-    // Jika role adalah admin / verifikator, sembunyikan juga status: Draft, Ditolak, Revisi
+    // Jika role adalah admin / verifikator, sembunyikan status: Draft, Revisi
     if (role === "admin") {
-        conditions.push(`d.status NOT IN ('Draft', 'Ditolak', 'Revisi')`);
+        conditions.push(`d.status NOT IN ('Draft', 'Revisi')`);
+    }
+
+    // Jika role adalah pengguna (Unit Kerja), pengajuan bersifat private per user
+    if (role === "pengguna" && userId) {
+        conditions.push(`d.created_by = $${idx}`);
+        values.push(userId);
+        idx++;
     }
 
     if (search) {
@@ -198,6 +205,7 @@ const createDraft = async (data) => {
         file_draft,
         file_naskah_akademik,
         file_memorandum,
+        created_by,
     } = data;
 
     const [
@@ -221,7 +229,7 @@ const createDraft = async (data) => {
             subjek_id, sumber, urgensi, dasar_hukum, nomor_rancangan, tahun,
             pemrakarsa, penanggung_jawab, tahapan, status,
             tanggal_pengajuan, target_penetapan, ringkasan,
-            catatan_revisi, file_draft, file_naskah_akademik, file_memorandum,
+            catatan_revisi, file_draft, file_naskah_akademik, file_memorandum, created_by,
             dilihat, download, created_at, updated_at
         ) VALUES (
             $1, $2, $3, $4, $5, $6, $7,
@@ -229,7 +237,7 @@ const createDraft = async (data) => {
             $11, $12, $13, $14, $15, $16,
             $17, $18, 'Pengajuan', 'Draft',
             $19, $20, $21,
-            $22, $23, $24, $25,
+            $22, $23, $24, $25, $26,
             0, 0, NOW(), NOW()
         ) RETURNING id;
     `;
@@ -260,6 +268,7 @@ const createDraft = async (data) => {
         file_draft || null,
         file_naskah_akademik || null,
         file_memorandum || null,
+        created_by || null,
     ];
 
     const res = await pool.query(query, values);
@@ -295,6 +304,7 @@ const updateDraft = async (id, data) => {
         file_draft,
         file_naskah_akademik,
         file_memorandum,
+        created_by,
     } = data;
 
     const [
@@ -373,6 +383,7 @@ const updateDraft = async (id, data) => {
         file_draft || null,
         file_naskah_akademik || null,
         file_memorandum || null,
+        created_by || null,
     ];
 
     const res = await pool.query(query, values);
@@ -543,20 +554,16 @@ const updatePersetujuanStatus = async (persetujuanId, data) => {
 
         await pool.query(
             `UPDATE draft_peraturan 
-             SET tahapan = 'Harmonisasi', 
-                 status = 'Perlu Perbaikan Harmonisasi',
-                 status_harmonisasi = 'Perlu Perbaikan Harmonisasi',
-                 status_penunjukan_pejabat = 'Draft',
+             SET tahapan = 'Persetujuan', 
+                 status = 'Ditolak',
                  riwayat_penolakan_persetujuan = $2::jsonb,
-                 catatan_harmonisasi = CONCAT(COALESCE(catatan_harmonisasi, ''), E'\n\n[Ditolak pada Tahap Persetujuan oleh ', $3::text, ' (', $4::text, ')]: ', $5::text),
+                 catatan_verifikasi = $3::text,
                  updated_at = NOW() 
              WHERE id = $1`,
             [
                 updatedItem.draft_id,
                 JSON.stringify(snapshotPenolakan),
-                updatedItem.nama_pejabat || 'Pejabat',
-                updatedItem.jabatan || 'Pejabat Penyetuju',
-                catatan || 'Dokumen draf peraturan ditolak dan dikembalikan untuk dilakukan harmonisasi ulang.'
+                catatan || 'Dokumen draf peraturan ditolak pada Tahap Persetujuan Admin.'
             ]
         );
     }

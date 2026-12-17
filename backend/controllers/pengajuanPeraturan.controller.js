@@ -25,11 +25,13 @@ const getOptions = async (req, res) => {
 const getAll = async (req, res) => {
     try {
         let userRole = "";
+        let userId = null;
         try {
             const token = req.cookies?.access_token || req.headers?.authorization?.replace("Bearer ", "");
             if (token) {
                 const decoded = jwt.decode(token);
                 userRole = (decoded?.role || "").toLowerCase();
+                userId = decoded?.id ? Number(decoded.id) : null;
             }
         } catch (e) {
         }
@@ -39,6 +41,7 @@ const getAll = async (req, res) => {
             tahapan: req.query.tahapan || "",
             status: req.query.status || "",
             role: userRole,
+            userId,
             page: parseInt(req.query.page, 10) || 1,
             size: parseInt(req.query.size, 10) || 10,
         });
@@ -117,10 +120,20 @@ const create = async (req, res) => {
         const fileNaskahAkademik = req.files?.file_naskah_akademik?.[0]?.filename || req.files?.file_abstrak?.[0]?.filename || null;
         const fileMemorandum = req.files?.file_memorandum?.[0]?.filename || null;
 
+        let createdBy = null;
+        try {
+            const token = req.cookies?.access_token || req.headers?.authorization?.replace("Bearer ", "");
+            if (token) {
+                const decoded = jwt.decode(token);
+                createdBy = decoded?.id ? Number(decoded.id) : null;
+            }
+        } catch (e) {}
+
         const result = await pengajuanService.create({
             judul,
             kategori,
             jenis: req.body.jenis || null,
+            created_by: createdBy,
             bidang,
             tipe_dokumen,
             status_dokumen,

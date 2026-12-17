@@ -139,12 +139,12 @@ function AdminLayoutInner({ children }: AdminLayoutWrapperProps) {
 
       {/* Konten Utama: jika mode 'sidebar', ada padding kiri 275px; jika 'navbar', full width (pl-0) */}
       <div
-        className={`w-full overflow-x-hidden transition-all duration-300 ${
+        className={`flex min-h-screen w-full flex-col overflow-x-hidden transition-all duration-300 ${
           menuMode === "sidebar" ? "lg:pl-[275px]" : "pl-0"
         } ${isSwitchingModule ? "opacity-50" : "opacity-100"}`}
       >
         <AdminNavbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="w-full overflow-x-hidden">{children}</main>
+        <main className="w-full flex-1 overflow-x-hidden">{children}</main>
         <AdminFooter />
       </div>
     </div>

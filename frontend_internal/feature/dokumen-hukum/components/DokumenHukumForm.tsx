@@ -397,10 +397,12 @@ export default function DokumenHukumForm({
           pengajuanFormData.append("file_naskah_akademik", values.file_abstrak);
           pengajuanFormData.append("file_abstrak", values.file_abstrak);
         }
+        if (fileMemorandum instanceof File) {
+          pengajuanFormData.append("file_memorandum", fileMemorandum);
+        }
 
         createPengajuan.mutate(pengajuanFormData, {
-          onSuccess: (response: any) => {
-            toast.success(response?.message ?? "Pengajuan peraturan berhasil disimpan");
+          onSuccess: () => {
             reset(getDefaultValues());
             onSuccess?.();
           },

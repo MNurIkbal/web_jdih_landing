@@ -104,11 +104,11 @@ const FormCKEditorClient = dynamic(
 );
 
 const TAHAPAN_STEPS: { stage: TahapanPeraturan; number: number; label: string; desc: string }[] = [
-  { stage: "Pengajuan", number: 1, label: "Pengajuan", desc: "Drafting & Naskah Akademik" },
-  { stage: "Harmonisasi", number: 2, label: "Harmonisasi", desc: "Penyelarasan Hukum" },
-  { stage: "Pembahasan", number: 3, label: "Pembahasan", desc: "Rapat & Notulensi" },
-  { stage: "Persetujuan", number: 4, label: "Persetujuan", desc: "Persetujuan Admin" },
-  { stage: "Penetapan", number: 5, label: "Penetapan", desc: "Pengundangan & Publikasi" },
+  { stage: "Pengajuan", number: 1, label: "Pengajuan", desc: "Input Data & Dokumen Usulan" },
+  { stage: "Persetujuan", number: 2, label: "Persetujuan", desc: "Keputusan Persetujuan Admin" },
+  { stage: "Pembahasan", number: 3, label: "Daftar Prosun & Non-Prosun", desc: "Klasifikasi & Pengelompokan" },
+  { stage: "Harmonisasi", number: 4, label: "Pembahasan & Harmonisasi", desc: "Rapat & Penyelarasan Norma" },
+  { stage: "Penetapan", number: 5, label: "Penetapan", desc: "Pengundangan & Publikasi Resmi" },
 ];
 
 const formatTanggalIndo = (val?: string | null) => {
@@ -350,8 +350,8 @@ export default function PengajuanPeraturanComponent({
         width: "90px",
         align: "center",
         render: (_val, row) => {
-          // Status yang mengizinkan edit/hapus bagi pengguna: Draft atau Revisi/Ditolak
-          const isEditableByPengguna = row.status === "Draft" || row.status === "Revisi" || row.status === "Ditolak";
+          // Status yang mengizinkan edit/hapus bagi Unit Kerja: Draft atau Revisi (jika Ditolak tidak boleh edit/hapus)
+          const isEditableByPengguna = row.status === "Draft" || row.status === "Revisi";
           // HANYA role 'pengguna' yang boleh edit atau hapus pengajuan peraturan (superadmin & admin hanya lihat/proses)
           const canEditOrDelete = userRole === "pengguna" && isEditableByPengguna;
           // Superadmin tidak boleh proses pengajuan
@@ -872,14 +872,12 @@ export default function PengajuanPeraturanComponent({
                 className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50 cursor-pointer"
               >
                 <option value="">Semua Status</option>
-                {userRole !== "admin" && <option value="Draft">Draft</option>}
-                <option value="Submit Dokumen">Submit Dokumen</option>
-                <option value="Harmonisasi">Harmonisasi</option>
-                <option value="Perlu Perbaikan Harmonisasi">Perlu Perbaikan Harmonisasi</option>
-                <option value="Pembahasan">Pembahasan</option>
+                {userRole !== "admin" && <option value="Draft">Pengajuan (Draft)</option>}
                 <option value="Persetujuan">Persetujuan</option>
+                <option value="Pembahasan">Daftar Prosun & Non-Prosun</option>
+                <option value="Harmonisasi">Pembahasan & Harmonisasi</option>
                 <option value="Penetapan">Penetapan</option>
-                {userRole !== "admin" && <option value="Ditolak">Ditolak</option>}
+                <option value="Ditolak">Ditolak</option>
               </select>
               {statusFilter && (
                 <button
@@ -1183,19 +1181,11 @@ function ReadonlyDetailModal({
                   {draft.pemrakarsa || "-"}
                 </p>
               </div>
-
-              <div className="md:col-span-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Urgensi & Latar Belakang Perumusan Regulasi
-                </span>
-                <div className="text-xs font-medium text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/70 p-4 rounded-xl border border-slate-100">
-                  {(draft as any).urgensi || draft.ringkasan || "-"}
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Card 02: Detail Penetapan */}
+          {/* Card 02: Detail Penetapan (Hanya muncul jika sudah masuk tahap Penetapan) */}
+          {(draft.tahapan === "Penetapan" || draft.status === "Ditetapkan") && (
           <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
@@ -1263,6 +1253,7 @@ function ReadonlyDetailModal({
               </div>
             </div>
           </div>
+          )}
 
           {/* Card 03: Berkas Dokumen */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -1602,46 +1593,17 @@ function DetailTahapanModal({
               // - Modul JDIH: Tab Harmonisasi selalu di-disable.
               // - Tab Persetujuan tetap dapat diakses (isPast || isActive) agar pengguna/admin dapat meninjau rincian penolakan, pesan catatan, dan berkas lampiran yang diunggah oleh pejabat yang menolak.
               let isStepAccessible = false;
-              if (step.stage === "Harmonisasi") {
-                if (activeModule === "HDH") {
-                  isStepAccessible = isPengguna;
-                } else {
-                  isStepAccessible = isPast || isActive;
-                }
-              } else if (activeModule === "HDH") {
-                isStepAccessible = false;
+              if (isPengguna) {
+                // Unit Kerja hanya dapat mengakses Tahap 1 (Pengajuan)
+                isStepAccessible = step.stage === "Pengajuan";
               } else {
-                if (step.stage === "Pembahasan" && (draft.tahapan === "Pengajuan" || draft.tahapan === "Harmonisasi" || draft.status === "Perlu Perbaikan Harmonisasi" || draft.status_harmonisasi === "Perlu Perbaikan Harmonisasi")) {
-                  isStepAccessible = false;
-                } else if (step.stage === "Penetapan" && (draft.tahapan === "Harmonisasi" || draft.status === "Perlu Perbaikan Harmonisasi")) {
-                  isStepAccessible = false;
-                } else if (step.stage === "Persetujuan") {
-                  // Jika dokumen sedang berada dalam status penolakan / perlu perbaikan harmonisasi, Tab Persetujuan dinonaktifkan (disable) total
-                  if (draft.tahapan === "Harmonisasi" || draft.status === "Perlu Perbaikan Harmonisasi" || draft.status_harmonisasi === "Perlu Perbaikan Harmonisasi") {
-                    isStepAccessible = false;
-                  } else {
-                    isStepAccessible = isPast || isActive;
-                  }
-                } else {
-                  isStepAccessible = isPast || isActive;
-                }
+                isStepAccessible = isPast || isActive;
               }
 
               const getDisabledTitle = () => {
-                if (step.stage === "Harmonisasi") {
-                  if (!isPengguna) return "Tahap Harmonisasi hanya dapat dibuka dan diproses oleh akun Pengguna";
-                  if (activeModule === "JDIH") return "Tahap Harmonisasi khusus dikelola melalui Modul HDH (Harmonisasi Dokumen Hukum)";
+                if (isPengguna && step.stage !== "Pengajuan") {
+                  return "Tahap ini hanya dapat diproses oleh Admin";
                 }
-                if (step.stage === "Pembahasan" && (draft.tahapan === "Pengajuan" || draft.tahapan === "Harmonisasi" || draft.status === "Perlu Perbaikan Harmonisasi" || draft.status_harmonisasi === "Perlu Perbaikan Harmonisasi")) {
-                  return "Tahap Pembahasan belum dapat diakses. Selesaikan dan lanjutkan dari Tahap 2 Harmonisasi terlebih dahulu.";
-                }
-                if (step.stage === "Persetujuan" && (draft.tahapan === "Harmonisasi" || draft.status === "Perlu Perbaikan Harmonisasi" || draft.status_harmonisasi === "Perlu Perbaikan Harmonisasi")) {
-                  return "Tahap Persetujuan dinonaktifkan karena draf ditolak dan harus diselesaikan perbaikannya pada Tahap Harmonisasi terlebih dahulu.";
-                }
-                if (step.stage === "Penetapan" && (draft.tahapan === "Harmonisasi" || draft.status === "Perlu Perbaikan Harmonisasi")) {
-                  return "Tahap Penetapan dinonaktifkan karena dokumen masih perlu diselaraskan kembali pada Tahap Harmonisasi.";
-                }
-                if (activeModule === "HDH") return "Tahapan ini dikelola di Modul JDIH";
                 return undefined;
               };
 
@@ -1718,7 +1680,7 @@ function DetailTahapanModal({
             {activeTab === "Persetujuan" && (
               <TabPersetujuan
                 draft={draft}
-                onNext={() => setActiveTab("Penetapan")}
+                onNext={() => setActiveTab("Pembahasan")}
                 onBackToHarmonisasi={() => setActiveTab("Harmonisasi")}
               />
             )}
@@ -1747,20 +1709,21 @@ function TabPengajuan({
   const isVerifikator = userRole === "admin" || userRole === "superadmin";
 
   const { mutate: updateTahap, isPending } = useUpdateTahapanPengajuan();
+  const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
 
   const handleKirimKeVerifikator = () => {
     updateTahap(
       {
         id: draft.id,
         payload: {
-          tahapan: "Harmonisasi",
-          status: "Harmonisasi",
+          tahapan: "Persetujuan",
+          status: "Persetujuan",
         },
       },
       {
         onSuccess: () => {
           toast.success(
-            "Rancangan peraturan berhasil disubmit & dilanjutkan ke Tahap 2 Harmonisasi!"
+            "Rancangan peraturan berhasil disubmit & dilanjutkan ke Tahap 2 Persetujuan!"
           );
           if (onNext) onNext();
         },
@@ -1906,7 +1869,7 @@ function TabPengajuan({
                     type="button"
                     onClick={() => {
                       const url = `${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`;
-                      window.open(url, "_blank");
+                      setPreviewModal({ url, title: "Pratinjau Memorandum Pimpinan" });
                     }}
                     className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                     title="Pratinjau Dokumen"
@@ -1944,7 +1907,7 @@ function TabPengajuan({
                     type="button"
                     onClick={() => {
                       const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_draft}`;
-                      window.open(url, "_blank");
+                      setPreviewModal({ url, title: "Pratinjau Rancangan Peraturan dan Keputusan" });
                     }}
                     className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                     title="Pratinjau Dokumen"
@@ -1982,7 +1945,7 @@ function TabPengajuan({
                     type="button"
                     onClick={() => {
                       const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_naskah_akademik}`;
-                      window.open(url, "_blank");
+                      setPreviewModal({ url, title: "Pratinjau Naskah Urgensi dan Akademik" });
                     }}
                     className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                     title="Pratinjau Dokumen"
@@ -2003,6 +1966,44 @@ function TabPengajuan({
             </div>
           </div>
         </div>
+
+      {previewModal && (
+        <div
+          className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setPreviewModal(null)}
+        >
+          <div
+            className="flex h-[88vh] w-[92vw] max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <FileText size={16} />
+                </div>
+                <h4 className="truncate text-sm font-bold text-slate-800">
+                  {previewModal.title}
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewModal(null)}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                aria-label="Tutup Pratinjau"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex-1 bg-slate-100">
+              <iframe
+                src={previewModal.url}
+                title={previewModal.title}
+                className="h-full w-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -2024,6 +2025,7 @@ function TabPembahasan({
   const { mutate: updateTahap, isPending: isUpdatingTahap } = useUpdateTahapanPengajuan();
 
   const [judulRapat, setJudulRapat] = useState("");
+  const [metodeRapat, setMetodeRapat] = useState<"Offline" | "Online">("Offline");
   const [tanggalRapat, setTanggalRapat] = useState(
     new Date().toISOString().split("T")[0]
   );
@@ -2231,85 +2233,149 @@ function TabPembahasan({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Lokasi / Tempat Rapat
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {metodeRapat === "Online" ? "Link Meeting / Zoom" : "Lokasi / Tempat Rapat"}
+                </label>
+                <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setMetodeRapat("Offline")}
+                    className={`rounded-lg px-3.5 py-1.5 transition cursor-pointer ${
+                      metodeRapat === "Offline"
+                        ? "bg-white text-blue-700 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    Offline
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMetodeRapat("Online")}
+                    className={`rounded-lg px-3.5 py-1.5 transition cursor-pointer ${
+                      metodeRapat === "Online"
+                        ? "bg-white text-blue-700 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    Online
+                  </button>
+                </div>
+              </div>
               <input
                 type="text"
                 value={lokasi}
                 onChange={(e) => setLokasi(e.target.value)}
-                placeholder="Contoh: Ruang Rapat Biro Hukum / Zoom Meeting"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs focus:border-blue-500 focus:outline-none"
+                placeholder={
+                  metodeRapat === "Online"
+                    ? "Contoh: https://zoom.us/j/... (Online)"
+                    : "Contoh: Ruang Rapat Biro Hukum"
+                }
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs focus:border-blue-500 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="mt-4">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
               Keterangan & Catatan Rapat
             </label>
-            <textarea
-              rows={2}
-              value={keterangan}
-              onChange={(e) => setKeterangan(e.target.value)}
-              placeholder="Tuliskan poin-poin kesepakatan atau arahan hasil rapat..."
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3 text-xs focus:border-blue-500 focus:outline-none"
-            />
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <FormCKEditorClient
+                value={keterangan}
+                onChange={(val: string) => setKeterangan(val)}
+              />
+            </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-slate-100 pt-4">
+          <div className="mt-5 space-y-4 border-t border-slate-100 pt-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
                 Upload File Notulensi / Berita Acara <span className="text-rose-500">*</span>
               </label>
-              <p className="text-[11px] text-slate-400 mb-1.5">
-                Format: PDF • Ukuran Maksimal 30 MB
-              </p>
-              <input
-                type="file"
-                accept="application/pdf"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] || null;
-                  if (file && file.size > 30 * 1024 * 1024) {
-                    toast.error("Ukuran file tidak boleh melebihi 30 MB");
-                    e.target.value = "";
-                    return;
-                  }
-                  setFileNotulensi(file);
-                  if (pembahasanErrors.file_notulensi) {
-                    setPembahasanErrors((prev) => ({ ...prev, file_notulensi: undefined }));
-                  }
-                }}
-                className="block text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
-              />
+
+              <label
+                className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition cursor-pointer ${
+                  pembahasanErrors.file_notulensi
+                    ? "border-rose-300 bg-rose-50/40"
+                    : "border-slate-300 bg-slate-50/60 hover:border-blue-400 hover:bg-blue-50/30"
+                }`}
+              >
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    if (file && file.size > 30 * 1024 * 1024) {
+                      toast.error("Ukuran file tidak boleh melebihi 30 MB");
+                      e.target.value = "";
+                      return;
+                    }
+                    setFileNotulensi(file);
+                    if (pembahasanErrors.file_notulensi) {
+                      setPembahasanErrors((prev) => ({ ...prev, file_notulensi: undefined }));
+                    }
+                  }}
+                />
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs border border-slate-200 mb-2">
+                  <Upload size={20} />
+                </div>
+                {fileNotulensi ? (
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-slate-800">{fileNotulensi.name}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {(fileNotulensi.size / 1024 / 1024).toFixed(2)} MB • Klik untuk ganti file
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-bold text-slate-700">Pilih file PDF</p>
+                    <p className="text-[11px] text-slate-400">
+                      Klik untuk memilih file • PDF Maksimal 30 MB
+                    </p>
+                  </div>
+                )}
+              </label>
+
               {pembahasanErrors.file_notulensi && (
-                <p className="mt-1 text-xs font-medium text-rose-500 flex items-center gap-1">
+                <p className="mt-1.5 text-xs font-medium text-rose-500 flex items-center gap-1">
                   <AlertTriangle size={12} />
                   <span>{pembahasanErrors.file_notulensi}</span>
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
               {fileNotulensi && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const url = URL.createObjectURL(fileNotulensi);
-                    setPreviewPdfUrl(url);
-                    setPreviewPdfTitle(`Pratinjau File: ${fileNotulensi.name}`);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer transition"
-                >
-                  <Eye size={13} />
-                  <span>Preview PDF</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = URL.createObjectURL(fileNotulensi);
+                      setPreviewPdfUrl(url);
+                      setPreviewPdfTitle(`Pratinjau File: ${fileNotulensi.name}`);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer transition"
+                  >
+                    <Eye size={13} />
+                    <span>Preview PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFileNotulensi(null)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-100 cursor-pointer transition"
+                  >
+                    <Trash2 size={13} />
+                    <span>Hapus</span>
+                  </button>
+                </>
               )}
 
               <button
                 type="submit"
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
               >
                 <Upload size={14} />
                 {isPending ? "Mengunggah..." : "Simpan Hasil Rapat"}
@@ -2425,6 +2491,18 @@ function TabPembahasan({
   );
 }
 
+const activeHarmonisasiMap = new Map<number, boolean>();
+const harmonisasiListeners = new Set<() => void>();
+
+function setGlobalHarmonisasiLoading(draftId: number, loading: boolean) {
+  if (loading) {
+    activeHarmonisasiMap.set(draftId, true);
+  } else {
+    activeHarmonisasiMap.delete(draftId);
+  }
+  harmonisasiListeners.forEach((cb) => cb());
+}
+
 function TabHarmonisasi({
   draft,
   onNext,
@@ -2529,7 +2607,22 @@ function TabHarmonisasi({
     return [];
   });
   const [inputPrompt, setInputPrompt] = useState("");
-  const [isAiLoading, setIsAiLoading] = useState(false);
+  const [isAiLoading, setIsAiLoadingState] = useState<boolean>(
+    () => activeHarmonisasiMap.get(draft.id) || false
+  );
+
+  useEffect(() => {
+    const sync = () => setIsAiLoadingState(activeHarmonisasiMap.get(draft.id) || false);
+    harmonisasiListeners.add(sync);
+    sync();
+    return () => {
+      harmonisasiListeners.delete(sync);
+    };
+  }, [draft.id]);
+
+  const setIsAiLoading = (loading: boolean) => {
+    setGlobalHarmonisasiLoading(draft.id, loading);
+  };
   const chatBottomRef = React.useRef<HTMLDivElement>(null);
 
   // Helper untuk generate / update preview PDF
@@ -3902,18 +3995,18 @@ function TabPersetujuan({
     );
   };
 
-  const handleLanjutKePenetapan = () => {
+  const handleLanjutKeProsun = () => {
     updateTahap(
       {
         id: draft.id,
         payload: {
-          tahapan: "Penetapan",
-          status: "Penetapan",
+          tahapan: "Pembahasan",
+          status: "Pembahasan",
         },
       },
       {
         onSuccess: () => {
-          toast.success("Rancangan peraturan berhasil diajukan ke Tahap Penetapan!");
+          toast.success("Rancangan peraturan berhasil dilanjutkan ke Tahap 3: Daftar Prosun & Non-Prosun!");
           if (onNext) onNext();
         },
       }
@@ -3950,10 +4043,6 @@ function TabPersetujuan({
           setTargetRejectItem(null);
           setAlasanPenolakan("");
           setFileLampiranPenolakan(null);
-          toast.warning("Dokumen peraturan telah ditolak dan otomatis dikembalikan ke Tahap Harmonisasi untuk perbaikan!");
-          if (onBackToHarmonisasi) {
-            onBackToHarmonisasi();
-          }
         },
       }
     );
@@ -3964,25 +4053,25 @@ function TabPersetujuan({
       <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h4 className="text-sm font-bold text-blue-900">
-            Tahap 4: Persetujuan Admin
+            Tahap 2: Persetujuan Admin
           </h4>
           <p className="mt-1 text-xs text-blue-700">
-            Permohonan persetujuan otomatis ditujukan ke seluruh akun ber-role <strong>Admin</strong>. Cukup salah satu Admin menyetujui untuk melanjutkan ke Tahap Penetapan, atau menolak untuk mengembalikan draf ke Tahap 2 Harmonisasi.
+            Permohonan persetujuan ditujukan ke Admin. Jika disetujui, pengajuan dilanjutkan ke tahap berikutnya; jika ditolak, pengajuan dihentikan dan tidak dapat diedit atau dihapus.
           </p>
         </div>
         <div>
           <button
             type="button"
-            onClick={handleLanjutKePenetapan}
+            onClick={handleLanjutKeProsun}
             disabled={!isSudahDisetujui || isUpdatingTahap || draft.tahapan === "Penetapan"}
             className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition"
             title={
               !isSudahDisetujui
-                ? "Menunggu salah satu Admin menyetujui dokumen terlebih dahulu"
-                : "Lanjut ke Tahap 5 Penetapan"
+                ? "Menunggu Admin menyetujui dokumen terlebih dahulu"
+                : "Lanjut ke Tahap 3: Daftar Prosun & Non-Prosun"
             }
           >
-            <span>Lanjut ke Penetapan</span>
+            <span>Lanjut ke Daftar Prosun & Non-Prosun</span>
             <ChevronRight size={15} />
           </button>
         </div>
@@ -3993,7 +4082,7 @@ function TabPersetujuan({
           <div className="flex items-center gap-2.5 text-xs text-emerald-900 font-semibold">
             <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
             <span>
-              Dokumen telah disetujui oleh Admin. Silakan klik tombol <strong>Lanjut ke Penetapan</strong> untuk melanjutkan ke Tahap 5.
+              Dokumen telah disetujui oleh Admin. Silakan klik tombol <strong>Lanjut ke Daftar Prosun & Non-Prosun</strong> untuk melanjutkan ke Tahap 3.
             </span>
           </div>
           <span className="rounded-full bg-emerald-200/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 shrink-0">
@@ -4002,13 +4091,12 @@ function TabPersetujuan({
         </div>
       )}
 
-      {/* Checklist Table (1 baris Persetujuan Admin tanpa nama individu) */}
+      {/* Checklist Table (1 baris Persetujuan Admin tanpa nama & tanpa file lampiran) */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white scrollbar-thin">
-        <table className="w-full text-left text-xs text-slate-600 min-w-[540px]">
+        <table className="w-full text-left text-xs text-slate-600 min-w-[440px]">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Pesan / Alasan Catatan</th>
-              <th className="px-4 py-3">File Lampiran</th>
               <th className="px-4 py-3 text-center">Keputusan</th>
             </tr>
           </thead>
@@ -4028,7 +4116,7 @@ function TabPersetujuan({
               if (!activeItem) {
                 return (
                   <tr>
-                    <td colSpan={3} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={2} className="px-4 py-8 text-center text-slate-400">
                       Belum ada akun ber-role Admin yang terdaftar di sistem.
                     </td>
                   </tr>
@@ -4042,21 +4130,6 @@ function TabPersetujuan({
                       <p className="line-clamp-2 text-xs" title={activeItem.catatan}>
                         {activeItem.catatan}
                       </p>
-                    ) : (
-                      <span className="text-slate-400">-</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    {activeItem.file_lampiran ? (
-                      <a
-                        href={`${backendUrl}/uploads/pengajuan-peraturan/${activeItem.file_lampiran}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-semibold text-xs"
-                      >
-                        <Download size={13} />
-                        <span className="truncate max-w-[140px]">Lampiran</span>
-                      </a>
                     ) : (
                       <span className="text-slate-400">-</span>
                     )}
@@ -4075,17 +4148,10 @@ function TabPersetujuan({
                         <button
                           type="button"
                           onClick={() =>
-                            updateStatus(
-                              {
-                                persetujuanId: activeItem.id,
-                                payload: { status: "Disetujui" },
-                              },
-                              {
-                                onSuccess: () => {
-                                  toast.success("Dokumen disetujui! Silakan lanjutkan ke Tahap Penetapan.");
-                                },
-                              }
-                            )
+                            updateStatus({
+                              persetujuanId: activeItem.id,
+                              payload: { status: "Disetujui" },
+                            })
                           }
                           disabled={isUpdatingStatus}
                           className="rounded-lg bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer disabled:opacity-50"
@@ -4133,7 +4199,7 @@ function TabPersetujuan({
             </div>
 
             <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-xs text-rose-900 leading-relaxed">
-              Penolakan dokumen oleh <strong>{targetRejectItem.nama_pejabat}</strong> akan secara otomatis mengembalikan dokumen ini ke <strong>Tahap 2 Harmonisasi</strong>.
+              Penolakan pada tahap <strong>Persetujuan</strong> akan menghentikan proses pengajuan ini. Dokumen yang ditolak tidak dapat diedit, dihapus, atau dilanjutkan.
             </div>
 
             <form onSubmit={handleSubmitPenolakan} className="space-y-3.5">
@@ -4146,24 +4212,9 @@ function TabPersetujuan({
                   rows={4}
                   value={alasanPenolakan}
                   onChange={(e) => setAlasanPenolakan(e.target.value)}
-                  placeholder="Tuliskan alasan penolakan, pasal atau klausul yang perlu direvisi/diselaraskan kembali..."
+                  placeholder="Tuliskan alasan atau catatan penolakan..."
                   className="w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed focus:border-rose-500 focus:outline-none bg-slate-50/50 custom-scrollbar"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Unggah File Lampiran Catatan Revisi (Opsional, PDF/Word)
-                </label>
-                <input
-                  type="file"
-                  accept=".pdf,.doc,.docx"
-                  onChange={(e) => setFileLampiranPenolakan(e.target.files?.[0] || null)}
-                  className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-rose-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-rose-700 hover:file:bg-rose-100 border border-slate-200 rounded-xl p-1 bg-slate-50/50"
-                />
-                <p className="mt-1 text-[11px] text-slate-400">
-                  Unggah berkas lembar catatan revisi yang dapat diunduh pemohon/admin di tahap harmonisasi.
-                </p>
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -4180,7 +4231,7 @@ function TabPersetujuan({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition cursor-pointer disabled:opacity-50"
                 >
                   <AlertTriangle size={14} />
-                  <span>{isUpdatingStatus ? "Menolak..." : "Tolak & Kembalikan ke Harmonisasi"}</span>
+                  <span>{isUpdatingStatus ? "Menolak..." : "Tolak Pengajuan"}</span>
                 </button>
               </div>
             </form>

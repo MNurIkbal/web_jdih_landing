@@ -299,7 +299,7 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                     {nama}
                   </div>
                   <div className="text-[10.5px] font-medium capitalize text-slate-400">
-                    {role || "Administrator"}
+                    {role?.toLowerCase() === "pengguna" ? "Unit Kerja" : role || "Administrator"}
                   </div>
                 </div>
               </button>
@@ -337,7 +337,7 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold text-slate-800">{nama}</p>
                         <p className="truncate text-[11px] font-semibold capitalize text-blue-600">
-                          {role || "Administrator"}
+                          {role?.toLowerCase() === "pengguna" ? "Unit Kerja" : role || "Administrator"}
                         </p>
                       </div>
                     </div>

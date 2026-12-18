@@ -24,7 +24,7 @@ export interface AdminMenuItem {
 
 // Menu Navigasi Modul JDIH
 // superadmin: semua menu
-// admin (verifikator): semua menu KECUALI Pengguna dan Pengaturan
+// admin (verifikator): Dashboard, Pengajuan Peraturan, dan Dokumen Hukum
 // pengguna: Pengajuan Peraturan & Dokumen Hukum
 export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
   {
@@ -60,35 +60,35 @@ export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
     href: "/admin/berita",
     icon: Newspaper,
     module: "JDIH",
-    roles: ["superadmin", "admin"],
+    roles: ["superadmin"],
   },
   {
     label: "Slider",
     href: "/admin/slider",
     icon: Images,
     module: "JDIH",
-    roles: ["superadmin", "admin"],
+    roles: ["superadmin"],
   },
   {
     label: "Galeri",
     href: "/admin/galeri",
     icon: Images,
     module: "JDIH",
-    roles: ["superadmin", "admin"],
+    roles: ["superadmin"],
   },
   {
     label: "Survey Layanan",
     href: "/admin/survey",
     icon: ClipboardList,
     module: "JDIH",
-    roles: ["superadmin", "admin"],
+    roles: ["superadmin"],
   },
   {
     label: "Survey Dokumen",
     href: "/admin/survey-dokumen",
     icon: FileCheck2,
     module: "JDIH",
-    roles: ["superadmin", "admin"],
+    roles: ["superadmin"],
   },
   {
     label: "Pengguna",
@@ -102,7 +102,7 @@ export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
     href: "/admin/kontak",
     icon: MessageSquare,
     module: "JDIH",
-    roles: ["superadmin", "admin"],
+    roles: ["superadmin"],
   },
   {
     label: "Pengaturan",

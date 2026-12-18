@@ -55,10 +55,10 @@ router.post(
 );
 router.delete("/pembahasan/:pembahasanId", requireRole("admin"), pengajuanController.deletePembahasan);
 
-// Tahap 3: Harmonisasi (Khusus pengguna/pemohon)
+// Tahap 4: Pembahasan & Harmonisasi (Admin & Pengguna)
 router.post(
     "/:id/harmonisasi",
-    requireRole("pengguna"),
+    requireRole("admin", "pengguna"),
     upload.single("file_harmonisasi"),
     pengajuanController.submitHarmonisasi
 );

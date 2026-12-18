@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
       httpOnly: true,
       secure: true,
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 1, // 1 hari
+      maxAge: 60 * 60 * 24 * 1, 
     })
 
     return response

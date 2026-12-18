@@ -172,7 +172,7 @@ export function TaglineBerakhlakTajam() {
                 </div>
 
                 <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary">
-                  Velox et Exactus
+                  Cepat dan Tepat
                 </span>
               </div>
 

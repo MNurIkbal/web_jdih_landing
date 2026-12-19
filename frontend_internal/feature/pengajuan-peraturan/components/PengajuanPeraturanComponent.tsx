@@ -43,6 +43,8 @@ import {
   ArrowDown,
 } from "lucide-react";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
+import PenetapanCelebrationModal from "./PenetapanCelebrationModal";
+import TabProsunView from "./TabProsunView";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import { sendChatMessage, getOrCreateConversationId } from "@/services/chat-service";
 import ReactMarkdown from "react-markdown";
@@ -103,7 +105,8 @@ const FormCKEditorClient = dynamic(
     loading: () => (
       <div className="flex h-64 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-400">
         Memuat CKEditor...
-      </div>
+
+    </div>
     ),
   }
 );
@@ -237,13 +240,16 @@ export default function PengajuanPeraturanComponent({
             <div className="py-1">
               <div className="text-xs font-semibold text-slate-800">
                 {formatTanggalIndo(row.tanggal_pengajuan || (row as any).created_at)}
-              </div>
+
+    </div>
               {nomor && (
                 <div className="mt-0.5 text-xs text-slate-500">
                   Nomor: <span className="font-medium text-slate-700">{nomor}</span>
-                </div>
+
+    </div>
               )}
-            </div>
+
+    </div>
           );
         },
       },
@@ -256,8 +262,10 @@ export default function PengajuanPeraturanComponent({
           <div className="py-1 max-w-[320px]">
             <div className="font-semibold text-slate-900 line-clamp-2 hover:text-blue-700 transition">
               {row.judul}
-            </div>
-          </div>
+
+    </div>
+
+    </div>
         ),
       },
       {
@@ -267,7 +275,8 @@ export default function PengajuanPeraturanComponent({
         render: (_val, row) => (
           <div className="text-xs font-medium text-slate-700">
             {row.kategori || "-"}
-          </div>
+
+    </div>
         ),
       },
       {
@@ -278,11 +287,14 @@ export default function PengajuanPeraturanComponent({
           <div className="py-1">
             <div className="text-xs font-semibold text-slate-800">
               {(row as any).jenis || "-"}
-            </div>
+
+    </div>
             <div className="mt-0.5 text-[11px] text-slate-500">
               {row.pemrakarsa || "-"}
-            </div>
-          </div>
+
+    </div>
+
+    </div>
         ),
       },
       {
@@ -454,10 +466,12 @@ export default function PengajuanPeraturanComponent({
                         </button>
                       </>
                     )}
-                  </div>
+
+    </div>
                 </>
               )}
-            </div>
+
+    </div>
           );
         },
       },
@@ -477,32 +491,39 @@ export default function PengajuanPeraturanComponent({
                 <div className="inline-flex items-center gap-2 rounded-full bg-blue-100/80 px-3 py-1 text-xs font-bold text-blue-800">
                   <Activity size={14} className="text-blue-600 animate-pulse" />
                   <span>Real-time Timeline Tracking</span>
-                </div>
+
+    </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                   Monitoring Progres & Alur 5 Tahapan Regulasi
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
                   Pantau pergerakan rancangan produk hukum dari perumusan awal, notulensi pembahasan, harmonisasi keselarasan norma, persetujuan pejabat, hingga pengundangan resmi.
                 </p>
-              </div>
+
+    </div>
 
               {/* Total Card Counter */}
               <div className="flex items-center gap-3 shrink-0">
                 <div className="rounded-2xl border border-white bg-white/80 backdrop-blur-md px-5 py-3.5 shadow-sm text-center min-w-[110px]">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Total Draf</span>
                   <span className="text-2xl font-black text-blue-700">{totalElements}</span>
-                </div>
+
+    </div>
                 <div className="rounded-2xl border border-white bg-white/80 backdrop-blur-md px-5 py-3.5 shadow-sm text-center min-w-[110px]">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Halaman</span>
                   <span className="text-2xl font-black text-slate-800">{page} <span className="text-sm font-semibold text-slate-400">/ {totalPages}</span></span>
-                </div>
-              </div>
-            </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
             {/* Background Decorative Blur */}
             <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-blue-400/10 blur-2xl pointer-events-none" />
             <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-indigo-400/10 blur-2xl pointer-events-none" />
-          </div>
+
+    </div>
 
           {/* Filter Bar: Pencarian, Filter Tahapan, & Sort */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs space-y-3">
@@ -532,7 +553,8 @@ export default function PengajuanPeraturanComponent({
                     <X size={14} />
                   </button>
                 )}
-              </div>
+
+    </div>
 
               {/* Action Buttons: Refresh & Pilihan Page Size */}
               <div className="flex items-center gap-2 shrink-0">
@@ -561,9 +583,12 @@ export default function PengajuanPeraturanComponent({
                     <option value={10}>10 per halaman</option>
                     <option value={20}>20 per halaman</option>
                   </select>
-                </div>
-              </div>
-            </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
             {/* Quick Filter Chips Tahapan */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin pt-1 border-t border-slate-100">
@@ -607,8 +632,10 @@ export default function PengajuanPeraturanComponent({
                   </button>
                 );
               })}
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           {/* List Card Progres Modern */}
           {isLoading || isFetching ? (
@@ -616,12 +643,14 @@ export default function PengajuanPeraturanComponent({
               <div className="inline-flex h-10 w-10 animate-spin items-center justify-center rounded-full border-2 border-blue-600 border-t-transparent text-blue-600 mb-3" />
               <p className="text-xs font-bold text-slate-700">Memuat data monitoring progres...</p>
               <p className="text-[11px] text-slate-400 mt-1">Menghubungkan ke basis data dokumen hukum</p>
-            </div>
+
+    </div>
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
                 <FileText size={26} />
-              </div>
+
+    </div>
               <h4 className="text-sm font-bold text-slate-800">Tidak Ada Data Dokumen Ditemukan</h4>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                 {search
@@ -638,7 +667,8 @@ export default function PengajuanPeraturanComponent({
                   <span>Reset Pencarian</span>
                 </button>
               )}
-            </div>
+
+    </div>
           ) : (
             <div className="space-y-4">
               {items.map((row) => {
@@ -678,12 +708,14 @@ export default function PengajuanPeraturanComponent({
                               </span>
                             </>
                           )}
-                        </div>
+
+    </div>
 
                         <h4 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-blue-700 transition leading-snug">
                           {row.judul}
                         </h4>
-                      </div>
+
+    </div>
 
                       {/* Tombol Aksi Detail & Kelola Tahapan */}
                       <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
@@ -704,8 +736,10 @@ export default function PengajuanPeraturanComponent({
                           <span>Kelola Tahapan</span>
                           <ArrowRight size={14} />
                         </button>
-                      </div>
-                    </div>
+
+    </div>
+
+    </div>
 
                     {/* Progress Bar & Status Badges */}
                     <div className="mt-4 pt-1">
@@ -716,7 +750,8 @@ export default function PengajuanPeraturanComponent({
                             Tahap {currentStepIdx + 1}: {row.tahapan}
                           </span>
                           <span className="text-xs text-slate-400 font-medium">({progressPercentage}% Selesai)</span>
-                        </div>
+
+    </div>
 
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-slate-500">Status Dokumen:</span>
@@ -733,8 +768,10 @@ export default function PengajuanPeraturanComponent({
                           >
                             {row.status}
                           </span>
-                        </div>
-                      </div>
+
+    </div>
+
+    </div>
 
                       {/* Line Progress Bar Visual */}
                       <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
@@ -746,7 +783,8 @@ export default function PengajuanPeraturanComponent({
                           }`}
                           style={{ width: `${progressPercentage}%` }}
                         />
-                      </div>
+
+    </div>
 
                       {/* Visual 5 Stages Stepper Cards */}
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
@@ -794,18 +832,24 @@ export default function PengajuanPeraturanComponent({
                                 ) : (
                                   <span className="text-[10px] font-medium text-slate-400">Menunggu</span>
                                 )}
-                              </div>
+
+    </div>
                               <p className="truncate text-xs font-bold leading-tight mt-1">{s.label}</p>
                               <p className="truncate text-[10px] text-slate-400 mt-0.5">{s.desc}</p>
-                            </div>
+
+    </div>
                           );
                         })}
-                      </div>
-                    </div>
-                  </div>
+
+    </div>
+
+    </div>
+
+    </div>
                 );
               })}
-            </div>
+
+    </div>
           )}
 
           {/* Pagination Controls Modern (Non-Table) */}
@@ -815,7 +859,8 @@ export default function PengajuanPeraturanComponent({
                 Menampilkan <strong className="text-slate-800">{(page - 1) * size + 1}</strong> -{" "}
                 <strong className="text-slate-800">{Math.min(page * size, totalElements)}</strong> dari{" "}
                 <strong className="text-slate-800">{totalElements}</strong> draf regulasi
-              </div>
+
+    </div>
 
               <div className="flex items-center gap-1.5">
                 <button
@@ -861,7 +906,8 @@ export default function PengajuanPeraturanComponent({
                     }
                     return null;
                   })}
-                </div>
+
+    </div>
 
                 <button
                   type="button"
@@ -872,10 +918,13 @@ export default function PengajuanPeraturanComponent({
                   <span>Berikutnya</span>
                   <ChevronRight size={14} />
                 </button>
-              </div>
-            </div>
+
+    </div>
+
+    </div>
           )}
-        </div>
+
+    </div>
       ) : (
         <>
       {/* 5 Card Filter Status */}
@@ -911,17 +960,20 @@ export default function PengajuanPeraturanComponent({
               <div className="flex items-center justify-between mb-2">
                 <div className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${isSelected ? "bg-blue-600 text-white shadow-xs" : card.badge}`}>
                   <IconComp size={15} />
-                </div>
+
+    </div>
                 <span className="text-lg font-black text-slate-800">
                   {allItemsForCount.filter((r: any) => r.tahapan === card.value || (card.value === "Draft" && r.tahapan === "Pengajuan")).length}
                 </span>
-              </div>
+
+    </div>
               <p className="text-xs font-bold text-slate-800 truncate">{card.label}</p>
               <p className="text-[10px] text-slate-400 mt-0.5 truncate">{card.desc}</p>
             </button>
           );
         })}
-      </div>
+
+    </div>
         <DataTable
           data={items}
           columns={columns}
@@ -1054,7 +1106,8 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
             <FileText size={24} />
-          </div>
+
+    </div>
           <div>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
               Pengajuan Dokumen Hukum Baru
@@ -1062,8 +1115,10 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
             <p className="text-xs text-slate-500">
               Lengkapi formulir standar Dokumen Hukum untuk mengajukan rancangan peraturan baru.
             </p>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
         <button
           type="button"
           onClick={onClose}
@@ -1071,7 +1126,8 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
         >
           <X size={20} />
         </button>
-      </div>
+
+    </div>
 
       {/* Form Body Menggunakan DokumenHukumForm Asli */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-6 sm:p-10 lg:p-12">
@@ -1083,8 +1139,10 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
               onClose();
             }}
           />
-        </div>
-      </div>
+
+    </div>
+
+    </div>
     </div>,
     document.body
   );
@@ -1145,7 +1203,8 @@ function ReadonlyDetailModal({
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
             <Eye size={24} />
-          </div>
+
+    </div>
           <div>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
               Detail Dokumen Pengajuan
@@ -1153,8 +1212,10 @@ function ReadonlyDetailModal({
             <p className="text-xs text-slate-500">
               Rincian lengkap rancangan peraturan: {draft.judul}
             </p>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
         <button
           type="button"
           onClick={onClose}
@@ -1162,7 +1223,8 @@ function ReadonlyDetailModal({
         >
           <X size={20} />
         </button>
-      </div>
+
+    </div>
 
       <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-6 sm:p-10 lg:p-12">
         <div className="w-full space-y-8">
@@ -1171,12 +1233,15 @@ function ReadonlyDetailModal({
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white shadow-xs">
                 01
-              </div>
+
+    </div>
               <div>
                 <h3 className="font-extrabold text-slate-900 text-base">Informasi Dokumen</h3>
                 <p className="text-xs text-slate-400">Informasi dasar dokumen hukum</p>
-              </div>
-            </div>
+
+    </div>
+
+    </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
@@ -1186,7 +1251,8 @@ function ReadonlyDetailModal({
                 <p className="text-sm font-extrabold text-slate-900 leading-relaxed">
                   {draft.judul}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1195,7 +1261,8 @@ function ReadonlyDetailModal({
                 <span className="inline-block px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">
                   {draft.kategori || "-"}
                 </span>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1204,7 +1271,8 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {(draft as any).jenis || "-"}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1213,9 +1281,12 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {draft.pemrakarsa || "-"}
                 </p>
-              </div>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
           {/* Card 02: Detail Penetapan (Hanya muncul jika sudah masuk tahap Penetapan) */}
           {(draft.tahapan === "Penetapan" || draft.status === "Ditetapkan") && (
@@ -1223,12 +1294,15 @@ function ReadonlyDetailModal({
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
                 02
-              </div>
+
+    </div>
               <div>
                 <h3 className="font-extrabold text-slate-900 text-base">Detail Penetapan</h3>
                 <p className="text-xs text-slate-400">Informasi tanggal dan klasifikasi dokumen</p>
-              </div>
-            </div>
+
+    </div>
+
+    </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -1238,7 +1312,8 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {formatDate(draft.tanggal_penetapan || draft.target_penetapan || draft.tanggal_pengajuan)}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1247,7 +1322,8 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {formatDate(draft.tanggal_pengundangan || draft.tanggal_pengajuan)}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1256,7 +1332,8 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {formatDate(draft.tanggal_berlaku || draft.target_penetapan || draft.tanggal_pengajuan)}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1265,7 +1342,8 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {(draft as any).sumber || "-"}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1274,7 +1352,8 @@ function ReadonlyDetailModal({
                 <p className="text-xs font-semibold text-slate-800">
                   {(draft as any).subject || (draft as any).subjek || "-"}
                 </p>
-              </div>
+
+    </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1283,9 +1362,12 @@ function ReadonlyDetailModal({
                 <span className="inline-block px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
                   {draft.status_dokumen || "Berlaku"}
                 </span>
-              </div>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
+
+    </div>
           )}
 
           {/* Card 03: Berkas Dokumen */}
@@ -1293,26 +1375,32 @@ function ReadonlyDetailModal({
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-xs">
                 03
-              </div>
+
+    </div>
               <div>
                 <h3 className="font-bold text-slate-900">Berkas Dokumen</h3>
                 <p className="text-xs text-slate-400">Dokumen draft dan naskah akademik yang diunggah</p>
-              </div>
-            </div>
+
+    </div>
+
+    </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
                     <FileText size={20} />
-                  </div>
+
+    </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800">Memorandum Pimpinan</p>
                     <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                       {(draft as any).file_memorandum || "Belum ada file"}
                     </p>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
                 {(draft as any).file_memorandum && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
@@ -1334,22 +1422,27 @@ function ReadonlyDetailModal({
                       <Download size={12} />
                       Download
                     </a>
-                  </div>
+
+    </div>
                 )}
-              </div>
+
+    </div>
 
               <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                     <FileText size={20} />
-                  </div>
+
+    </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800">Rancangan Peraturan dan Keputusan</p>
                     <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                       {draft.file_draft || "Belum ada file"}
                     </p>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
                 {draft.file_draft && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
@@ -1370,22 +1463,27 @@ function ReadonlyDetailModal({
                       <Download size={12} />
                       Download
                     </a>
-                  </div>
+
+    </div>
                 )}
-              </div>
+
+    </div>
 
               <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
                     <BookOpen size={20} />
-                  </div>
+
+    </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800">Naskah Urgensi dan Akademik</p>
                     <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                       {draft.file_naskah_akademik || "Belum ada file"}
                     </p>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
                 {draft.file_naskah_akademik && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
@@ -1406,13 +1504,19 @@ function ReadonlyDetailModal({
                       <Download size={12} />
                       Download
                     </a>
-                  </div>
+
+    </div>
                 )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
       {/* Modal Large Preview Dokumen PDF */}
       {previewModal && (
@@ -1428,11 +1532,13 @@ function ReadonlyDetailModal({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                   <FileText size={16} />
-                </div>
+
+    </div>
                 <h4 className="truncate text-sm font-bold text-slate-800">
                   {previewModal.title}
                 </h4>
-              </div>
+
+    </div>
               <button
                 type="button"
                 onClick={() => setPreviewModal(null)}
@@ -1441,16 +1547,20 @@ function ReadonlyDetailModal({
               >
                 <X size={16} />
               </button>
-            </div>
+
+    </div>
             <div className="flex-1 bg-slate-100">
               <iframe
                 src={previewModal.url}
                 title={previewModal.title}
                 className="h-full w-full border-0"
               />
-            </div>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
+
+    </div>
       )}
     </div>,
     document.body
@@ -1487,7 +1597,8 @@ function EditPengajuanModal({
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-600 text-white shadow-md shadow-amber-500/20">
             <Pencil size={24} />
-          </div>
+
+    </div>
           <div>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
               Edit Pengajuan Peraturan
@@ -1495,8 +1606,10 @@ function EditPengajuanModal({
             <p className="text-xs text-slate-500">
               Perbarui rincian informasi dan berkas pengajuan peraturan: {currentData.judul}
             </p>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
         <button
           type="button"
           onClick={onClose}
@@ -1504,7 +1617,8 @@ function EditPengajuanModal({
         >
           <X size={20} />
         </button>
-      </div>
+
+    </div>
 
       {/* Form Body Menggunakan DokumenHukumForm Mode Edit */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-6 sm:p-10 lg:p-12">
@@ -1512,7 +1626,8 @@ function EditPengajuanModal({
           {isLoading ? (
             <div className="flex items-center justify-center p-12 text-sm font-semibold text-slate-500">
               Memuat data lengkap pengajuan...
-            </div>
+
+    </div>
           ) : (
             <DokumenHukumForm
               mode="edit"
@@ -1523,8 +1638,10 @@ function EditPengajuanModal({
               }}
             />
           )}
-        </div>
-      </div>
+
+    </div>
+
+    </div>
     </div>,
     document.body
   );
@@ -1583,8 +1700,10 @@ function DetailTahapanModal({
       <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
         <div className="rounded-2xl bg-white p-8 text-center text-sm font-semibold text-slate-600 shadow-xl">
           Memuat data pengajuan peraturan...
-        </div>
-      </div>,
+
+    </div>
+
+    </div>,
       document.body
     );
   }
@@ -1601,7 +1720,8 @@ function DetailTahapanModal({
             <h2 className="truncate text-base sm:text-lg lg:text-xl font-extrabold text-slate-900">
               {draft.judul}
             </h2>
-          </div>
+
+    </div>
           <button
             onClick={onClose}
             className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 shadow-sm cursor-pointer"
@@ -1609,7 +1729,8 @@ function DetailTahapanModal({
           >
             <X size={18} className="sm:w-5 sm:h-5" />
           </button>
-        </div>
+
+    </div>
 
         {/* Stepper Navigation */}
         <div className="border-b border-slate-200 bg-white px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 shadow-xs">
@@ -1672,7 +1793,8 @@ function DetailTahapanModal({
                     ) : (
                       step.number
                     )}
-                  </div>
+
+    </div>
                   <div className="min-w-0">
                     <p className="truncate text-xs font-bold leading-tight">
                       {step.label}
@@ -1680,12 +1802,15 @@ function DetailTahapanModal({
                     <p className="truncate text-[10px] text-slate-400 hidden xs:block sm:block">
                       {step.desc}
                     </p>
-                  </div>
+
+    </div>
                 </button>
               );
             })}
-          </div>
-        </div>
+
+    </div>
+
+    </div>
 
         {/* Stage Content Area Fullscreen - Full width & scrollbar di pojok kanan layar */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar">
@@ -1705,7 +1830,7 @@ function DetailTahapanModal({
               />
             )}
             {activeTab === "Pembahasan" && (
-              <TabPembahasan
+              <TabProsunView
                 draft={draft}
                 onNext={() => setActiveTab("Harmonisasi")}
               />
@@ -1718,9 +1843,12 @@ function DetailTahapanModal({
               />
             )}
             {activeTab === "Penetapan" && <TabPenetapan draft={draft} onClose={onClose} />}
-          </div>
-        </div>
-      </div>
+
+    </div>
+
+    </div>
+
+    </div>
     </div>,
     document.body
   );
@@ -1781,7 +1909,8 @@ function TabPengajuan({
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
               <AlertTriangle size={18} />
-            </div>
+
+    </div>
             <div>
               <h4 className="text-sm font-bold text-rose-900">
                 Catatan Penolakan dari Verifikator:
@@ -1789,9 +1918,12 @@ function TabPengajuan({
               <p className="mt-1 text-xs text-rose-700 whitespace-pre-line leading-relaxed font-medium">
                 {(draft as any).catatan_verifikasi || (draft as any).catatan_revisi}
               </p>
-            </div>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
+
+    </div>
       )}
 
       {/* Action Header Card */}
@@ -1818,7 +1950,8 @@ function TabPengajuan({
             {isMenungguVerifikasi && " — Berada dalam pemeriksaan Admin / Verifikator."}
             {isSudahLanjut && ` — Telah diverifikasi dan berada pada Tahap ${draft.tahapan}.`}
           </p>
-        </div>
+
+    </div>
 
         {/* Tombol Aksi Verifikator vs Pengguna */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
@@ -1855,8 +1988,10 @@ function TabPengajuan({
               Disetujui ke Tahap {draft.tahapan}
             </span>
           )}
-        </div>
-      </div>
+
+    </div>
+
+    </div>
 
       {/* Rincian Lengkap Data Pengajuan */}
       <div className="space-y-6">
@@ -1864,38 +1999,47 @@ function TabPengajuan({
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Judul Rancangan</p>
               <p className="mt-1 font-semibold text-slate-800">{draft.judul}</p>
-            </div>
+
+    </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Kategori</p>
               <p className="mt-1 font-semibold text-slate-800">{draft.kategori || "-"}</p>
-            </div>
+
+    </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Jenis</p>
               <p className="mt-1 font-semibold text-slate-800">{(draft as any).jenis || "-"}</p>
-            </div>
+
+    </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Unit Kerja</p>
               <p className="mt-1 font-semibold text-slate-800">{draft.pemrakarsa || "-"}</p>
-            </div>
+
+    </div>
             <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <p className="text-xs text-slate-400">Status</p>
               <p className="mt-1 font-semibold text-slate-800">{draft.status} ({draft.tahapan})</p>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                   <FileText size={20} />
-                </div>
+
+    </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-800">Memorandum Pimpinan</p>
                   <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                     {(draft as any).file_memorandum || "Belum ada file"}
                   </p>
-                </div>
-              </div>
+
+    </div>
+
+    </div>
               {(draft as any).file_memorandum && (
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -1918,22 +2062,27 @@ function TabPengajuan({
                     <Download size={12} />
                     <span>Download</span>
                   </a>
-                </div>
+
+    </div>
               )}
-            </div>
+
+    </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                   <FileText size={20} />
-                </div>
+
+    </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-800">Rancangan Peraturan dan Keputusan</p>
                   <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                     {draft.file_draft || "Belum ada file"}
                   </p>
-                </div>
-              </div>
+
+    </div>
+
+    </div>
               {draft.file_draft && (
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -1956,22 +2105,27 @@ function TabPengajuan({
                     <Download size={12} />
                     <span>Download</span>
                   </a>
-                </div>
+
+    </div>
               )}
-            </div>
+
+    </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                   <BookOpen size={20} />
-                </div>
+
+    </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-800">Berkas / Dokumen Pendukung</p>
                   <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
                     {draft.file_naskah_akademik || "Belum ada berkas pendukung"}
                   </p>
-                </div>
-              </div>
+
+    </div>
+
+    </div>
               {draft.file_naskah_akademik && (
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -1994,11 +2148,15 @@ function TabPengajuan({
                     <Download size={12} />
                     <span>Download</span>
                   </a>
-                </div>
+
+    </div>
               )}
-            </div>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
       {previewModal && (
         <div
@@ -2013,11 +2171,13 @@ function TabPengajuan({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                   <FileText size={16} />
-                </div>
+
+    </div>
                 <h4 className="truncate text-sm font-bold text-slate-800">
                   {previewModal.title}
                 </h4>
-              </div>
+
+    </div>
               <button
                 type="button"
                 onClick={() => setPreviewModal(null)}
@@ -2026,16 +2186,20 @@ function TabPengajuan({
               >
                 <X size={16} />
               </button>
-            </div>
+
+    </div>
             <div className="flex-1 bg-slate-100">
               <iframe
                 src={previewModal.url}
                 title={previewModal.title}
                 className="h-full w-full border-0"
               />
-            </div>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
+
+    </div>
       )}
     </div>
   );
@@ -2108,7 +2272,8 @@ function TabPembahasan({
           <p className="mt-1 text-xs text-blue-700">
             Pilih klasifikasi rancangan peraturan (Program Penyusunan atau Non-Program Penyusunan) untuk melanjutkan ke Tahap 4: Pembahasan &amp; Harmonisasi.
           </p>
-        </div>
+
+    </div>
 
         {isBelumMasukProsun ? (
           <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100 px-3.5 py-2 text-xs font-bold text-amber-800 border border-amber-200 shrink-0">
@@ -2139,7 +2304,8 @@ function TabPembahasan({
             <ArrowRight size={14} />
           </button>
         )}
-      </div>
+
+    </div>
 
       {isBelumMasukProsun && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-900">
@@ -2149,8 +2315,10 @@ function TabPembahasan({
             <p className="mt-0.5 text-amber-800">
               Dokumen belum disetujui pada <strong>Tahap 2: Persetujuan</strong>. Selesaikan persetujuan admin terlebih dahulu.
             </p>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -2177,14 +2345,16 @@ function TabPembahasan({
               }`}
             >
               <Scale size={22} />
-            </div>
+
+    </div>
             {selectedKategori === "Prosun" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-3 py-1 text-[11px] font-bold text-white">
                 <CheckCircle2 size={13} />
                 Dipilih
               </span>
             )}
-          </div>
+
+    </div>
           <h5 className="text-base font-bold text-slate-900">
             Program Penyusunan
           </h5>
@@ -2216,14 +2386,16 @@ function TabPembahasan({
               }`}
             >
               <Sparkles size={22} />
-            </div>
+
+    </div>
             {selectedKategori === "Non-Prosun" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white">
                 <CheckCircle2 size={13} />
                 Dipilih
               </span>
             )}
-          </div>
+
+    </div>
           <h5 className="text-base font-bold text-slate-900">
             Non-Program Penyusunan
           </h5>
@@ -2231,7 +2403,8 @@ function TabPembahasan({
             Rancangan peraturan di luar daftar Program Penyusunan yang diajukan berdasarkan kebutuhan mendesak atau usulan insidental.
           </p>
         </button>
-      </div>
+
+    </div>
     </div>
   );
 }
@@ -3430,7 +3603,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
         <div className="flex items-start gap-3 rounded-2xl border border-rose-300 bg-rose-50/95 p-4 shadow-sm animate-in fade-in duration-200">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
             <AlertTriangle size={18} />
-          </div>
+
+    </div>
           <div className="flex-1 text-xs">
             <h5 className="font-bold text-rose-900 text-sm flex items-center gap-2">
               <span>Dokumen Dikembalikan dari Tahap Persetujuan</span>
@@ -3448,7 +3622,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 <p className="whitespace-pre-line text-xs font-semibold">
                   {rejectedPersetujuan?.catatan || draft.catatan_harmonisasi}
                 </p>
-              </div>
+
+    </div>
             )}
             {rejectedPersetujuan?.file_lampiran && (
               <div className="mt-2.5 flex items-center gap-2">
@@ -3461,10 +3636,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <Download size={13} />
                   <span>Unduh File Lampiran Catatan Revisi</span>
                 </a>
-              </div>
+
+    </div>
             )}
-          </div>
-        </div>
+
+    </div>
+
+    </div>
       )}
 
       <div
@@ -3475,18 +3653,22 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
           <div className="flex items-start gap-3 sm:gap-3.5">
             <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white shadow-md shadow-amber-600/20">
               <Scale size={20} className="sm:w-[22px] sm:h-[22px]" />
-            </div>
+
+    </div>
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
                   Tahap 4: Pembahasan &amp; Harmonisasi
                 </h4>
-              </div>
+
+    </div>
               <p className="mt-1 text-xs text-slate-600 max-w-2xl leading-relaxed">
                 Pengujian keselarasan norma draf rancangan terhadap seluruh peraturan hukum yang telah terpublikasi. Sistem memvalidasi agar tidak ada aturan yang tumpang tindih, bertentangan, atau bentrok wewenang.
               </p>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {isHarmonisasiOpen && !isSudahPenetapan && (
@@ -3560,9 +3742,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 className={`transition-transform ${isHarmonisasiOpen ? "rotate-90" : ""}`}
               />
             </button>
-          </div>
-        </div>
-      </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
       {isHarmonisasiOpen && (
         <>
@@ -3571,7 +3756,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
         <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 p-3.5 sm:p-4 shadow-sm animate-in fade-in duration-200">
           <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
             <ShieldAlert size={18} className="sm:w-5 sm:h-5" />
-          </div>
+
+    </div>
           <div className="flex-1 text-xs">
             <h5 className="font-bold text-amber-900 text-xs sm:text-sm flex items-center gap-1.5">
               <span>Peringatan Harmonisasi: Potensi Tumpang Tindih / Benturan Norma Terdeteksi!</span>
@@ -3591,8 +3777,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 <Upload size={12} />
                 <span>Buka Tab Perbaikan Dokumen</span>
               </button>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
           <button
             type="button"
             onClick={() => setAiWarningAlert(null)}
@@ -3600,7 +3788,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
           >
             <X size={16} />
           </button>
-        </div>
+
+    </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
@@ -3609,16 +3798,20 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
             <div className="flex items-center gap-2 sm:gap-2.5">
               <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white shadow-xs">
                 <Scale size={16} className="sm:w-[18px] sm:h-[18px]" />
-              </div>
+
+    </div>
               <div className="min-w-0">
                 <h5 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 truncate">
                   <span>Asisten Chat </span>
                   <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 </h5>
                 <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Komparasi draf terhadap dokumen hukum yang telah terbit</p>
-              </div>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
           {/* Chat Message List */}
           <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 custom-scrollbar bg-slate-50/30">
@@ -3636,7 +3829,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       }`}
                   >
                     {isUser ? <User size={15} className="sm:w-4 sm:h-4 text-white" /> : <Scale size={14} className="sm:w-4 sm:h-4" />}
-                  </div>
+
+    </div>
                   <div
                     className={`group relative max-w-[92%] sm:max-w-[85%] rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs leading-relaxed shadow-2xs ${isUser
                         ? "bg-blue-600 text-white rounded-tr-xs"
@@ -3653,8 +3847,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                         </span>
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[10px] text-slate-400">{msg.time}</span>
-                        </div>
-                      </div>
+
+    </div>
+
+    </div>
                     )}
                     <div className={`prose prose-xs max-w-none text-xs break-words overflow-x-auto leading-relaxed ${isUser ? "text-white" : "text-slate-800"}`}>
                       <ReactMarkdown
@@ -3665,7 +3861,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                               <table className="w-full text-left text-xs border-collapse">
                                 {children}
                               </table>
-                            </div>
+
+    </div>
                           ),
                           thead: ({ children }) => (
                             <thead className="border-b border-slate-200 bg-amber-50/70 text-slate-900 font-bold">
@@ -3708,9 +3905,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       >
                         {msg.text}
                       </ReactMarkdown>
-                    </div>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
+
+    </div>
               );
             })}
 
@@ -3718,23 +3918,29 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               <div className="flex items-start gap-2.5">
                 <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs animate-pulse">
                   <Scale size={16} />
-                </div>
+
+    </div>
                 <div className="rounded-2xl rounded-tl-xs border border-slate-200 bg-white px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs">
                   <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
                     <span className="inline-block h-2 w-2 rounded-full bg-amber-600 animate-ping" />
                     <span>Masih Memproses Pertanyaan Anda...</span>
-                  </div>
-                </div>
-              </div>
+
+    </div>
+
+    </div>
+
+    </div>
             )}
             <div ref={chatBottomRef} />
-          </div>
+
+    </div>
           {/* Chat Input */}
           <div className="border-t border-slate-200 bg-white p-2.5 sm:p-3">
             {isSudahLanjutPembahasan ? (
               <div className="flex items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs">
                 <span>Dokumen telah diajukan ke tahap persetujuan. Sesi chat harmonisasi dinonaktifkan.</span>
-              </div>
+
+    </div>
             ) : (
               <form
                 onSubmit={(e) => {
@@ -3759,8 +3965,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 </button>
               </form>
             )}
-          </div>
-        </div>
+
+    </div>
+
+    </div>
 
         {/* Kolom Kanan: Pratinjau Dokumen dengan Coretan Background / Form Editor Perbaikan / Simpan Hasil */}
         <div className="lg:col-span-7 xl:col-span-7 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-[620px] sm:h-[700px] lg:h-[780px]">
@@ -3783,8 +3991,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   </span>
                 )}
               </button>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           {/* Konten Tab Kanan */}
           <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar bg-slate-50/40">
@@ -3797,7 +4007,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       <div className="flex items-center gap-2">
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-white shadow-xs">
                           <AlertTriangle size={15} />
-                        </div>
+
+    </div>
                         <div>
                           <h5 className="font-extrabold text-amber-950 text-xs sm:text-sm">
                             Daftar Catatan & Petunjuk Perbaikan Draf ({conflictFindings.length} Klausul)
@@ -3805,8 +4016,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                           <p className="text-[11px] text-amber-800">
                             Klik salah satu kartu di bawah ini untuk mengarahkan pratinjau PDF ke klausul bertanda kuning stabilo.
                           </p>
-                        </div>
-                      </div>
+
+    </div>
+
+    </div>
                       <button
                         type="button"
                         onClick={() => setActiveRightTab("editor")}
@@ -3815,7 +4028,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                         <Upload size={13} />
                         <span>Upload File Perbaikan</span>
                       </button>
-                    </div>
+
+    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {paginatedConflicts.map((cf, idx) => {
@@ -3849,11 +4063,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                 <span className="text-[10px] font-bold text-amber-900 bg-amber-200/90 px-2 py-0.5 rounded-md shrink-0">
                                   Hal. {cf.pageNumber || 1}
                                 </span>
-                              </div>
+
+    </div>
 
                               <div className="inline-block rounded-md bg-rose-100 text-rose-800 border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold mb-1.5">
                                 {cf.kategoriBenturan}
-                              </div>
+
+    </div>
 
                               <p className="text-[11px] text-slate-700 leading-snug">
                                 <strong className="text-slate-900">Acuan:</strong> {cf.regulasiAcuan}
@@ -3861,8 +4077,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                               <div className="mt-1.5 rounded-lg bg-yellow-100/90 border border-yellow-300/80 p-2 text-[11px] text-amber-950 font-semibold">
                                 <span className="text-rose-700 font-bold block mb-0.5">Petunjuk Perbaikan:</span>
                                 {cf.rekomendasiRevisi}
-                              </div>
-                            </div>
+
+    </div>
+
+    </div>
 
                             <div className="mt-2 pt-2 border-t border-amber-200/60 flex items-center justify-between text-[10px]">
                               <span className="text-amber-800 font-semibold flex items-center gap-1">
@@ -3873,11 +4091,14 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   <CheckCircle2 size={12} /> Sedang Ditinjau
                                 </span>
                               )}
-                            </div>
-                          </div>
+
+    </div>
+
+    </div>
                         );
                       })}
-                    </div>
+
+    </div>
 
                     {totalConflictPages > 1 && (
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/80 pt-3 text-[11px]">
@@ -3917,10 +4138,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                           >
                             Berikutnya
                           </button>
-                        </div>
-                      </div>
+
+    </div>
+
+    </div>
                     )}
-                  </div>
+
+    </div>
                 )}
 
                 <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
@@ -3934,13 +4158,15 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                           Penanda Background Kuning Stabilo ({conflictFindings.length} Petunjuk Perbaikan)
                         </span>
                       )}
-                    </div>
+
+    </div>
                     {conflictFindings.length > 0 && selectedPdfPage && (
                       <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300">
                         Menampilkan Halaman {selectedPdfPage}
                       </span>
                     )}
-                  </div>
+
+    </div>
 
                   <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
                     {draftFileUrl || pdfPreviewUrl ? (
@@ -3954,11 +4180,15 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       <div className="flex flex-col items-center justify-center text-slate-400 gap-2 py-12">
                         <FileText size={32} className="animate-pulse text-slate-300" />
                         <p className="text-xs font-medium">Sedang menyiapkan viewer PDF...</p>
-                      </div>
+
+    </div>
                     )}
-                  </div>
-                </div>
-              </div>
+
+    </div>
+
+    </div>
+
+    </div>
             )}
 
             {activeRightTab === "editor" && (
@@ -3968,7 +4198,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
                       <Upload size={18} />
-                    </div>
+
+    </div>
                     <div>
                       <h4 className="text-sm font-bold text-slate-900">
                         Upload Perbaikan Dokumen (PDF)
@@ -3976,8 +4207,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       <p className="text-xs text-slate-500">
                         Unggah berkas PDF naskah draf yang telah diselaraskan / diperbaiki. Berkas ini akan langsung memperbarui pratinjau lembar draf resmi.
                       </p>
-                    </div>
-                  </div>
+
+    </div>
+
+    </div>
 
                   <div
                     onClick={() => revisedFileInputRef.current?.click()}
@@ -3986,17 +4219,20 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition">
                         <FileText size={24} />
-                      </div>
+
+    </div>
                       <div className="text-xs">
                         <span className="font-bold text-emerald-700 group-hover:text-emerald-800 group-hover:underline">
                           Klik untuk memilih berkas PDF
                         </span>{" "}
                         <span className="text-slate-500">atau tarik dan lepas file di sini</span>
-                      </div>
+
+    </div>
                       <p className="text-[11px] text-slate-400">
                         Hanya format naskah PDF (.pdf), maksimal 30 MB
                       </p>
-                    </div>
+
+    </div>
 
                     <input
                       ref={revisedFileInputRef}
@@ -4024,8 +4260,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             <p className="text-[10px] text-emerald-700 font-medium">
                               {(selectedRevisedFile.size / 1024 / 1024).toFixed(2)} MB • Berkas siap disimpan
                             </p>
-                          </div>
-                        </div>
+
+    </div>
+
+    </div>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -4039,9 +4277,11 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                         >
                           <X size={16} />
                         </button>
-                      </div>
+
+    </div>
                     )}
-                  </div>
+
+    </div>
 
                   <div className="flex justify-end pt-1">
                     <button
@@ -4053,8 +4293,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       <CheckCircle2 size={15} />
                       <span>{isUploadingPdf ? "Menyimpan Berkas..." : "Simpan Dokumen Perbaikan"}</span>
                     </button>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
 
                 {/* Pratinjau Berkas PDF: Hanya Muncul Ketika File Berhasil Dipilih/Diupload */}
                 {revisedFilePreviewUrl && (
@@ -4063,11 +4305,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
                         <FileText size={15} className="text-blue-600" />
                         <span>Pratinjau Berkas PDF yang Dipilih</span>
-                      </div>
+
+    </div>
                       <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
                         Siap Disimpan
                       </span>
-                    </div>
+
+    </div>
 
                     <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
                       <iframe
@@ -4075,14 +4319,20 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                         title="Pratinjau PDF Perbaikan"
                         className="w-full h-[520px] sm:h-[600px] rounded-lg border border-slate-200 shadow-inner bg-white"
                       />
-                    </div>
-                  </div>
+
+    </div>
+
+    </div>
                 )}
-              </div>
+
+    </div>
             )}
-          </div>
-        </div>
-      </div>
+
+    </div>
+
+    </div>
+
+    </div>
 
         </>
       )}
@@ -4100,7 +4350,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               <span>Tambah Pembahasan</span>
             </button>
           )}
-        </div>
+
+    </div>
 
         {/* Modal Form Tambah Pembahasan */}
         {isPembahasanModalOpen &&
@@ -4118,11 +4369,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
                       <Upload size={16} />
-                    </div>
+
+    </div>
                     <h5 className="text-sm font-bold text-slate-800">
                       Tambah Pembahasan &amp; Notulensi Rapat
                     </h5>
-                  </div>
+
+    </div>
                   <button
                     type="button"
                     onClick={() => setIsPembahasanModalOpen(false)}
@@ -4130,7 +4383,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   >
                     <X size={18} />
                   </button>
-                </div>
+
+    </div>
                 <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
                   <form
                     onSubmit={handleUploadRapat}
@@ -4162,13 +4416,15 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             }`}
                           >
                             <MapPin size={17} />
-                          </div>
+
+    </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-slate-900">Rapat Offline</p>
                             <p className="text-[11px] text-slate-500 truncate">
                               Pertemuan tatap muka di ruang rapat
                             </p>
-                          </div>
+
+    </div>
                           {metodeRapat === "Offline" && (
                             <CheckCircle2 size={16} className="text-blue-600 shrink-0" />
                           )}
@@ -4194,19 +4450,23 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             }`}
                           >
                             <ExternalLink size={17} />
-                          </div>
+
+    </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-slate-900">Rapat Online</p>
                             <p className="text-[11px] text-slate-500 truncate">
                               Pertemuan daring melalui Zoom / Google Meet
                             </p>
-                          </div>
+
+    </div>
                           {metodeRapat === "Online" && (
                             <CheckCircle2 size={16} className="text-indigo-600 shrink-0" />
                           )}
                         </button>
-                      </div>
-                    </div>
+
+    </div>
+
+    </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
@@ -4233,7 +4493,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <AlertCircle size={12} /> {pembahasanErrors.judul_rapat}
                 </p>
               )}
-            </div>
+
+    </div>
 
             <div className="relative z-[9999]">
               <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -4307,12 +4568,14 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                               >
                                 <ChevronRight size={14} />
                               </button>
-                            </div>
+
+    </div>
                             <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
                               {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d) => (
                                 <div key={d}>{d}</div>
                               ))}
-                            </div>
+
+    </div>
                             <div className="grid grid-cols-7 gap-1 text-center">
                               {Array.from({ length: firstDay }).map((_, idx) => (
                                 <div key={`empty-${idx}`} />
@@ -4343,16 +4606,20 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   );
                                 }
                               )}
-                            </div>
-                          </div>
+
+    </div>
+
+    </div>
                         );
                       })()}
-                    </div>
+
+    </div>
                     <div className="flex flex-col border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-3">
                       <div className="grid grid-cols-2 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                         <span>Jam</span>
                         <span>Menit</span>
-                      </div>
+
+    </div>
                       <div className="flex gap-1.5">
                       <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
                         {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0")).map(
@@ -4381,7 +4648,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             );
                           }
                         )}
-                      </div>
+
+    </div>
                       <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
                         {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0")).map(
                           (m) => {
@@ -4410,9 +4678,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             );
                           }
                         )}
-                      </div>
-                    </div>
-                    </div>
+
+    </div>
+
+    </div>
+
+    </div>
                     <button
                       type="button"
                       onClick={() => setIsDateTimeOpen(false)}
@@ -4420,16 +4691,19 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     >
                       Selesai
                     </button>
-                  </div>
+
+    </div>
                   </>
                 )}
-              </div>
+
+    </div>
               {pembahasanErrors.tanggal_rapat && (
                 <p className="mt-1 text-[11px] font-medium text-rose-600 flex items-center gap-1">
                   <AlertCircle size={12} /> {pembahasanErrors.tanggal_rapat}
                 </p>
               )}
-            </div>
+
+    </div>
 
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-700">
@@ -4446,7 +4720,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 }
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10"
               />
-            </div>
+
+    </div>
 
             <div className="md:col-span-3">
               <label className="mb-1.5 block text-xs font-bold text-slate-700">
@@ -4463,7 +4738,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     Bisa pilih lebih dari 1 file • JPG, PNG, atau PDF
                   </p>
-                </div>
+
+    </div>
                 <input
                   type="file"
                   multiple
@@ -4523,11 +4799,14 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       >
                         <X size={13} />
                       </button>
-                    </div>
+
+    </div>
                   ))}
-                </div>
+
+    </div>
               )}
-            </div>
+
+    </div>
 
             <div className="md:col-span-3">
               <label className="mb-1.5 block text-xs font-bold text-slate-700">
@@ -4538,8 +4817,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   value={keterangan}
                   onChange={(val: string) => setKeterangan(val)}
                 />
-              </div>
-            </div>
+
+    </div>
+
+    </div>
 
             <div className="md:col-span-3">
               <label className="mb-1.5 block text-xs font-bold text-slate-700">
@@ -4554,14 +4835,16 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 <div className="flex flex-col items-center justify-center text-center">
                   <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                     <Upload size={18} />
-                  </div>
+
+    </div>
                   <p className="text-xs font-bold text-slate-700">
                     {fileNotulensi ? fileNotulensi.name : "Pilih file PDF"}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-500">
                     Klik untuk memilih file • PDF Maksimal 30 MB
                   </p>
-                </div>
+
+    </div>
                 <input
                   type="file"
                   accept="application/pdf"
@@ -4580,7 +4863,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <div className="flex items-center gap-2 text-xs font-semibold text-blue-900 truncate">
                     <FileText size={15} className="text-blue-600 shrink-0" />
                     <span className="truncate">{fileNotulensi.name}</span>
-                  </div>
+
+    </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
@@ -4602,16 +4886,20 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     >
                       <X size={13} />
                     </button>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
               )}
               {pembahasanErrors.file_notulensi && (
                 <p className="mt-1.5 text-[11px] font-medium text-rose-600 flex items-center gap-1">
                   <AlertCircle size={12} /> {pembahasanErrors.file_notulensi}
                 </p>
               )}
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           <div className="mt-4 flex justify-end gap-2">
             <button
@@ -4629,11 +4917,15 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               <Plus size={14} />
               <span>{isAddingPembahasan ? "Menyimpan..." : "Simpan Hasil Rapat"}</span>
             </button>
-          </div>
+
+    </div>
         </form>
-                </div>
-              </div>
-            </div>,
+
+    </div>
+
+    </div>
+
+    </div>,
             document.body
           )}
 
@@ -4643,7 +4935,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
             <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Riwayat Rapat Pembahasan ({pembahasanList.length})
             </h5>
-          </div>
+
+    </div>
 
           {pembahasanList.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-10 text-center">
@@ -4654,7 +4947,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               <p className="mt-1 text-xs text-slate-400">
                 Silakan tambahkan hasil rapat dan notulensi pada formulir di atas.
               </p>
-            </div>
+
+    </div>
           ) : (
             <div className="grid grid-cols-1 gap-3">
               {pembahasanList.map((item) => {
@@ -4693,8 +4987,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                           <span className="flex items-center gap-1 text-[11px] text-slate-500 mt-0.5">
                             <Calendar size={11} /> {formatTanggalIndo(item.tanggal_rapat)}
                           </span>
-                        </div>
-                      </div>
+
+    </div>
+
+    </div>
                       <ChevronRight
                         size={16}
                         className={`text-slate-500 shrink-0 transition-transform ${isExpanded ? "rotate-90" : ""}`}
@@ -4714,7 +5010,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                 <Calendar size={13} className="text-blue-600" />
                                 {formatTanggalIndo(item.tanggal_rapat)}
                               </span>
-                            </div>
+
+    </div>
                             <div>
                               <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                 Lokasi / Link Rapat
@@ -4738,7 +5035,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   <span className="text-slate-400">-</span>
                                 )}
                               </span>
-                            </div>
+
+    </div>
                             {item.keterangan && (
                               <div className="sm:col-span-2 pt-1 border-t border-slate-100">
                                 <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
@@ -4748,9 +5046,11 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   className="prose prose-xs max-w-none text-xs text-slate-600"
                                   dangerouslySetInnerHTML={{ __html: item.keterangan }}
                                 />
-                              </div>
+
+    </div>
                             )}
-                          </div>
+
+    </div>
 
                           <div className="flex items-center gap-2 shrink-0 self-end lg:self-start">
                             {isAdmin && (
@@ -4768,8 +5068,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                 <Trash2 size={13} />
                               </button>
                             )}
-                          </div>
-                        </div>
+
+    </div>
+
+    </div>
 
                         {/* Tampilan Pembahasan & Harmonisasi (Asisten Chat + Pratinjau PDF) */}
                         {fileUrl && (
@@ -4779,7 +5081,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white">
                                     <Scale size={15} />
-                                  </div>
+
+    </div>
                                   <div className="min-w-0">
                                     <h6 className="text-xs font-bold text-slate-800">
                                       Asisten Chat
@@ -4787,8 +5090,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                     <p className="text-[10px] text-slate-500 truncate">
                                       Komparasi dokumen pembahasan: {item.judul_rapat}
                                     </p>
-                                  </div>
-                                </div>
+
+    </div>
+
+    </div>
                                 <button
                                   type="button"
                                   disabled={
@@ -4812,7 +5117,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                       : "Uji Harmonisasi"}
                                   </span>
                                 </button>
-                              </div>
+
+    </div>
                               <div className="flex-1 p-4 overflow-y-auto bg-slate-50/30 text-xs text-slate-600 space-y-3 custom-scrollbar">
                                 {(pembahasanChats[item.id] || []).length === 0 ? (
                                   <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
@@ -4822,7 +5128,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                     <p>
                                       Klik tombol <strong>Uji Harmonisasi Dokumen Ini</strong> di bawah atau ketik pertanyaan untuk menganalisis dokumen <strong>{item.judul_rapat}</strong>.
                                     </p>
-                                  </div>
+
+    </div>
                                 ) : (
                                   (pembahasanChats[item.id] || []).map((msg) => {
                                     const isUser = msg.role === "user";
@@ -4834,19 +5141,23 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                                 {msg.text}
                                               </ReactMarkdown>
-                                            </div>
+
+    </div>
                                             <span className="mt-1 block text-[10px] text-blue-100 text-right">
                                               {msg.time}
                                             </span>
-                                          </div>
-                                        </div>
+
+    </div>
+
+    </div>
                                       );
                                     }
                                     return (
                                       <div key={msg.id} className="flex items-start gap-2.5">
                                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs">
                                           <Scale size={15} />
-                                        </div>
+
+    </div>
                                         <div className="flex-1 min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">
                                           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-2.5">
                                             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700">
@@ -4856,7 +5167,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                             <span className="text-[10px] text-slate-400">
                                               {msg.time}
                                             </span>
-                                          </div>
+
+    </div>
                                           <div className="prose prose-xs max-w-none break-words text-slate-800 leading-relaxed">
                                             <ReactMarkdown
                                               remarkPlugins={[remarkGfm]}
@@ -4871,7 +5183,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                                 table: ({ node, ...props }) => (
                                                   <div className="my-2.5 overflow-x-auto rounded-xl border border-slate-200">
                                                     <table className="w-full border-collapse text-left text-[11px]" {...props} />
-                                                  </div>
+
+    </div>
                                                 ),
                                                 thead: ({ node, ...props }) => <thead className="bg-amber-50/80 text-slate-800" {...props} />,
                                                 th: ({ node, ...props }) => <th className="border-b border-r last:border-r-0 border-slate-200 px-2.5 py-2 font-bold" {...props} />,
@@ -4880,9 +5193,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                             >
                                               {msg.text}
                                             </ReactMarkdown>
-                                          </div>
-                                        </div>
-                                      </div>
+
+    </div>
+
+    </div>
+
+    </div>
                                     );
                                   })
                                 )}
@@ -4890,13 +5206,17 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   <div className="flex items-start gap-2.5">
                                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs">
                                       <Scale size={15} />
-                                    </div>
+
+    </div>
                                     <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs font-medium text-amber-800 shadow-2xs">
                                       Uji harmonisasi masih dalam proses, harap tunggu...
-                                    </div>
-                                  </div>
+
+    </div>
+
+    </div>
                                 )}
-                              </div>
+
+    </div>
                               <div className="border-t border-slate-100 bg-white p-3">
                                 <form
                                   onSubmit={(e) => {
@@ -4933,8 +5253,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                     <Send size={13} />
                                   </button>
                                 </form>
-                              </div>
-                            </div>
+
+    </div>
+
+    </div>
 
                             <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col h-[680px] overflow-hidden">
                               <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
@@ -4942,25 +5264,33 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   <FileText size={14} />
                                   Pratinjau Lembar Draf ({item.judul_rapat})
                                 </span>
-                              </div>
+
+    </div>
                               <div className="flex-1 bg-slate-100 p-2">
                                 <iframe
                                   src={`${fileUrl}#toolbar=1&navpanes=0&scrollbar=1`}
                                   title={`Pratinjau ${item.judul_rapat}`}
                                   className="h-full w-full rounded-lg border border-slate-200 bg-white"
                                 />
-                              </div>
-                            </div>
-                          </div>
+
+    </div>
+
+    </div>
+
+    </div>
                         )}
-                      </div>
+
+    </div>
                     )}
-                  </div>
+
+    </div>
                 );
               })}
-            </div>
+
+    </div>
           )}
-        </div>
+
+    </div>
 
         {/* Modal Konfirmasi Hapus Rapat Custom */}
         {deleteRapatTarget &&
@@ -4977,7 +5307,8 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
                     <Trash2 size={18} />
-                  </div>
+
+    </div>
                   <div>
                     <h5 className="text-sm font-bold text-slate-900">
                       Hapus Data Rapat Pembahasan?
@@ -4989,8 +5320,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       </strong>
                       ? Tindakan ini tidak dapat dibatalkan.
                     </p>
-                  </div>
-                </div>
+
+    </div>
+
+    </div>
                 <div className="mt-5 flex justify-end gap-2">
                   <button
                     type="button"
@@ -5012,9 +5345,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   >
                     Ya, Hapus
                   </button>
-                </div>
-              </div>
-            </div>,
+
+    </div>
+
+    </div>
+
+    </div>,
             document.body
           )}
 
@@ -5034,11 +5370,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
                       <FileText size={16} />
-                    </div>
+
+    </div>
                     <h5 className="text-sm font-bold text-slate-800">
                       {previewPdfTitle}
                     </h5>
-                  </div>
+
+    </div>
                   <button
                     type="button"
                     onClick={() => setPreviewPdfUrl(null)}
@@ -5046,19 +5384,24 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   >
                     <X size={18} />
                   </button>
-                </div>
+
+    </div>
                 <div className="flex-1 bg-slate-100 p-2 overflow-hidden">
                   <iframe
                     src={previewPdfUrl}
                     className="h-full w-full rounded-xl border border-slate-200 bg-white shadow-inner"
                     title="Preview PDF"
                   />
-                </div>
-              </div>
-            </div>,
+
+    </div>
+
+    </div>
+
+    </div>,
             document.body
           )}
-      </div>
+
+    </div>
     </div>
   );
 }
@@ -5299,7 +5642,8 @@ function TabPersetujuan({
           <p className="mt-1 text-xs text-blue-700">
             Permohonan persetujuan ditujukan ke Admin. Jika disetujui, pengajuan dilanjutkan ke tahap berikutnya; jika ditolak, pengajuan dihentikan dan tidak dapat diedit atau dihapus.
           </p>
-        </div>
+
+    </div>
         <div>
           {draft.tahapan === "Pembahasan" ||
           draft.tahapan === "Harmonisasi" ||
@@ -5324,8 +5668,10 @@ function TabPersetujuan({
               <ChevronRight size={15} />
             </button>
           )}
-        </div>
-      </div>
+
+    </div>
+
+    </div>
 
       {isSudahDisetujui && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-3">
@@ -5343,11 +5689,13 @@ function TabPersetujuan({
                 </>
               )}
             </span>
-          </div>
+
+    </div>
           <span className="rounded-full bg-emerald-200/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 shrink-0">
             Disetujui
           </span>
-        </div>
+
+    </div>
       )}
 
       {/* Checklist Table (1 baris Persetujuan Admin tanpa nama & tanpa file lampiran) */}
@@ -5402,7 +5750,7 @@ function TabPersetujuan({
                       <span className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
                         ✕ Ditolak
                       </span>
-                    ) : pembahasanList.length > 0 ? (
+                    ) : isAdmin ? (
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"
@@ -5425,7 +5773,8 @@ function TabPersetujuan({
                         >
                           Tolak
                         </button>
-                      </div>
+
+    </div>
                     ) : (
                       <span className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">
                         Menunggu Persetujuan Admin
@@ -5437,7 +5786,8 @@ function TabPersetujuan({
             })()}
           </tbody>
         </table>
-      </div>
+
+    </div>
 
       {/* Modal Dialog Form Penolakan Dokumen */}
       {rejectModalOpen && targetRejectItem && (
@@ -5447,7 +5797,8 @@ function TabPersetujuan({
               <div className="flex items-center gap-2 text-rose-700 font-bold text-sm sm:text-base">
                 <AlertTriangle size={18} />
                 <span>Form Penolakan Persetujuan Dokumen</span>
-              </div>
+
+    </div>
               <button
                 type="button"
                 onClick={() => setRejectModalOpen(false)}
@@ -5455,11 +5806,13 @@ function TabPersetujuan({
               >
                 <X size={18} />
               </button>
-            </div>
+
+    </div>
 
             <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-xs text-rose-900 leading-relaxed">
               Penolakan pada tahap <strong>Persetujuan</strong> akan menghentikan proses pengajuan ini. Dokumen yang ditolak tidak dapat diedit, dihapus, atau dilanjutkan.
-            </div>
+
+    </div>
 
             <form onSubmit={handleSubmitPenolakan} className="space-y-3.5">
               <div>
@@ -5474,7 +5827,8 @@ function TabPersetujuan({
                   placeholder="Tuliskan alasan atau catatan penolakan..."
                   className="w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed focus:border-rose-500 focus:outline-none bg-slate-50/50 custom-scrollbar"
                 />
-              </div>
+
+    </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button
@@ -5492,10 +5846,13 @@ function TabPersetujuan({
                   <AlertTriangle size={14} />
                   <span>{isUpdatingStatus ? "Menolak..." : "Tolak Pengajuan"}</span>
                 </button>
-              </div>
+
+    </div>
             </form>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
       )}
 
       {/* Modal Dialog Konfirmasi Hapus Pejabat Persetujuan */}
@@ -5524,6 +5881,7 @@ function TabPenetapan({
   onClose: () => void;
 }) {
   const { mutate: penetapanPublikasi, isPending } = useSubmitPenetapanPublikasi();
+  const [showCelebrationModal, setShowCelebrationModal] = useState(false);
   const { data: apiSubject } = useMasterOptions("subject");
   const { data: apiStatus } = useMasterOptions("status");
 
@@ -5601,7 +5959,7 @@ function TabPenetapan({
       { draftId: draft.id, formData: fd },
       {
         onSuccess: () => {
-          onClose();
+          setShowCelebrationModal(true);
         },
       }
     );
@@ -5616,13 +5974,15 @@ function TabPenetapan({
         <p className="mt-1 text-xs text-emerald-700">
           Setelah semua tahapan terpenuhi, lakukan penetapan resmi. Dokumen hukum secara otomatis dipublikasikan ke repositori <strong>Dokumen Hukum Internal</strong> menggunakan berkas draf final yang telah diselaraskan.
         </p>
-      </div>
+
+    </div>
 
       {isPublished ? (
         <div className="rounded-xl border border-emerald-200 bg-white p-6 text-center shadow-sm">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
             <CheckCircle2 size={24} />
-          </div>
+
+    </div>
           <h4 className="mt-3 text-base font-bold text-slate-800">
             Peraturan Ini Telah Ditetapkan & Dipublikasikan
           </h4>
@@ -5637,8 +5997,10 @@ function TabPenetapan({
               Lihat di Menu Dokumen Hukum
               <ArrowRight size={14} />
             </a>
-          </div>
-        </div>
+
+    </div>
+
+    </div>
       ) : (
         <form
           onSubmit={handlePenetapan}
@@ -5668,7 +6030,8 @@ function TabPenetapan({
                   {formErrors.nomor_penetapan}
                 </p>
               )}
-            </div>
+
+    </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
                 Tanggal Penetapan <span className="text-rose-500">*</span>
@@ -5691,8 +6054,10 @@ function TabPenetapan({
                   {formErrors.tanggal_penetapan}
                 </p>
               )}
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700">
@@ -5717,7 +6082,8 @@ function TabPenetapan({
                 {formErrors.tempat_penetapan}
               </p>
             )}
-          </div>
+
+    </div>
 
           {/* Detail Penetapan (Tanggal Berlaku, Sumber, Subject, Status Dokumen) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -5730,7 +6096,8 @@ function TabPenetapan({
                   onChange={(val: string) => setTanggalBerlaku(val)}
                   placeholder="Pilih tanggal berlaku..."
                 />
-              </div>
+
+    </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
@@ -5743,7 +6110,8 @@ function TabPenetapan({
                   placeholder="Masukkan sumber"
                   className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
-              </div>
+
+    </div>
 
               <div>
                 <FormSelectSearch
@@ -5754,7 +6122,8 @@ function TabPenetapan({
                   onSearchApi={(q) => fetchMasterOptions("subject", q)}
                   onChange={(val) => setSubject(val)}
                 />
-              </div>
+
+    </div>
 
               <div>
                 <FormSelectSearch
@@ -5774,9 +6143,10 @@ function TabPenetapan({
                   onSearchApi={(q) => fetchMasterOptions("status", q)}
                   onChange={(val) => setStatusDokumen(val)}
                 />
-              </div>
-            </div>
-          </div>
+
+    </div>
+
+    </div>
 
           <div className="flex justify-end pt-3">
             <button
@@ -5787,9 +6157,19 @@ function TabPenetapan({
               <FileCheck size={16} />
               {isPending ? "Memproses Penetapan..." : "Tetapkan & Publikasikan ke Internal"}
             </button>
-          </div>
+
+    </div>
         </form>
       )}
+      <PenetapanCelebrationModal
+        open={showCelebrationModal}
+        judul={draft.judul}
+        nomorResmi={draft.nomor_rancangan || "-"}
+        onClose={() => {
+          setShowCelebrationModal(false);
+          onClose();
+        }}
+      />
     </div>
   );
 }

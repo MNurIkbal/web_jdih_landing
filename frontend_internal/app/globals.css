@@ -669,3 +669,13 @@ html.dark .bg-amber-50\/50 {
   background-color: rgba(245, 158, 11, 0.14) !important;
   border-color: rgba(245, 158, 11, 0.35) !important;
 }
+
+/* ApexCharts Dark Mode Labels */
+html.dark .apexcharts-legend-text {
+  color: #e2e8f0 !important;
+}
+html.dark .apexcharts-xaxis-label,
+html.dark .apexcharts-yaxis-label,
+html.dark .apexcharts-text {
+  fill: #e2e8f0 !important;
+}

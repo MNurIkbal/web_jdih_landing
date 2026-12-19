@@ -893,7 +893,7 @@ function LineChart({
             </g>
           )}
           {months.map((month, index) => {
-            if (index !== 0) return null;
+            
             const x = xPosition(index);
             return (
               <text

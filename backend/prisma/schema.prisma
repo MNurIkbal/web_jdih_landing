@@ -1,0 +1,331 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ai_chat_sessions {
+  id           String    @id @db.VarChar(255)
+  user_id      Int
+  title        String    @db.VarChar(255)
+  conversation Json?     @default("[]")
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model berita {
+  berita_id              Int                     @id @default(autoincrement())
+  judul                  String                  @db.VarChar(255)
+  tanggal_berita         DateTime                @db.Date
+  penulis                String                  @db.VarChar(150)
+  gambar                 String?                 @db.VarChar(255)
+  isi_berita             String
+  created_at             DateTime?               @default(now()) @db.Timestamp(6)
+  updated_at             DateTime?               @default(now()) @db.Timestamp(6)
+  status                 Boolean                 @default(true)
+  views                  Int?
+  kategori_id            Int?
+  master_kategori_berita master_kategori_berita? @relation(fields: [kategori_id], references: [id])
+}
+
+model dokumen_external {
+  id               Int       @id @default(autoincrement())
+  source_id        String    @unique(map: "uq_dokumen_list_source_id") @db.VarChar(100)
+  jenis            String?   @db.VarChar(100)
+  judul            String?
+  nomor            String?   @db.VarChar(100)
+  tahun            String?   @db.VarChar(10)
+  status           String?   @db.VarChar(100)
+  url_detail       String?
+  url_dokumen      String?
+  url_dokumen_lain String?
+  raw_json         String?
+  scraped_at       DateTime? @default(now()) @db.Timestamp(6)
+
+  @@index([source_id], map: "ix_dokumen_external_source_id")
+}
+
+model dokumen_hukum {
+  id                      BigInt                   @id @default(autoincrement())
+  judul                   String
+  nomor                   String?                  @db.VarChar(100)
+  tahun                   Int
+  file_abstrak            String?
+  file_dokumen            String?
+  tempat_penetapan        String                   @db.VarChar(255)
+  tanggal_penetapan       DateTime?                @db.Date
+  tanggal_pengundangan    DateTime?                @db.Date
+  tanggal_berlaku         DateTime?                @db.Date
+  sumber                  String?
+  dilihat                 Int                      @default(0)
+  download                Int                      @default(0)
+  created_at              DateTime                 @default(now()) @db.Timestamp(6)
+  updated_at              DateTime                 @default(now()) @db.Timestamp(6)
+  deleted_at              DateTime?                @db.Timestamp(6)
+  pemrakarsa              String?                  @db.VarChar(255)
+  penanggung_jawab        String?                  @db.VarChar(255)
+  nomor_rancangan         String?                  @db.VarChar(255)
+  urgensi                 String?
+  dasar_hukum             String?
+  ringkasan               String?
+  draft_id                Int?
+  dokumen_terkait_id      Int?
+  catatan_status_relasi   String?
+  kategori_id             Int?
+  tipe_dokumen_id         Int?
+  bidang_id               Int?
+  subjek_id               Int?
+  status_id               Int?
+  master_bidang_hukum     master_bidang_hukum?     @relation(fields: [bidang_id], references: [id])
+
+
+  master_kategori_dokumen master_kategori_dokumen? @relation(fields: [kategori_id], references: [id])
+  master_status_dokumen   master_status_dokumen?   @relation(fields: [status_id], references: [id])
+  master_subjek_dokumen   master_subjek_dokumen?   @relation(fields: [subjek_id], references: [id])
+  master_tipe_dokumen     master_tipe_dokumen?     @relation(fields: [tipe_dokumen_id], references: [id])
+}
+
+model draft_peraturan {
+  id                            Int                           @id @default(autoincrement())
+  judul                         String                        @db.VarChar(500)
+  nomor_rancangan               String?                       @db.VarChar(100)
+  tahun                         Int
+  pemrakarsa                    String?                       @db.VarChar(255)
+  penanggung_jawab              String?                       @db.VarChar(255)
+  tahapan                       String                        @default("Penyusunan Draft Awal") @db.VarChar(100)
+  status                        String                        @default("Draft") @db.VarChar(50)
+  tanggal_pengajuan             DateTime?                     @db.Date
+  target_penetapan              DateTime?                     @db.Date
+  ringkasan                     String?
+  catatan_revisi                String?
+  file_draft                    String?                       @db.VarChar(255)
+  file_naskah_akademik          String?                       @db.VarChar(255)
+  dilihat                       Int?                          @default(0)
+  download                      Int?                          @default(0)
+  created_at                    DateTime?                     @default(now()) @db.Timestamp(6)
+  updated_at                    DateTime?                     @default(now()) @db.Timestamp(6)
+  deleted_at                    DateTime?                     @db.Timestamp(6)
+  catatan_harmonisasi           String?
+  status_harmonisasi            String?                       @default("Belum Diharmonisasi") @db.VarChar(50)
+  tanggal_harmonisasi           DateTime?                     @db.Timestamp(6)
+  file_harmonisasi              String?                       @db.VarChar(255)
+  nomor_penetapan               String?                       @db.VarChar(100)
+  tanggal_penetapan             DateTime?                     @db.Date
+  file_dokumen_final            String?                       @db.VarChar(255)
+  id_dokumen_hukum_terbit       Int?
+  tempat_penetapan              String?                       @db.VarChar(150)
+  sumber                        String?
+  urgensi                       String?
+  dasar_hukum                   String?
+  catatan_verifikasi            String?
+  tanggal_pengundangan          DateTime?                     @db.Date
+  tanggal_berlaku               DateTime?                     @db.Date
+  status_penunjukan_pejabat     String?                       @default("Draft") @db.VarChar(50)
+  harmonisasi_chat_history      Json?
+  harmonisasi_conflict_findings Json?
+  harmonisasi_warning_alert     String?
+  riwayat_penolakan_persetujuan Json?
+  kategori_id                   Int?
+  bidang_id                     Int?
+  tipe_dokumen_id               Int?
+  subjek_id                     Int?
+  status_dokumen_id             Int?
+  jenis                         String?                       @db.VarChar(255)
+  file_memorandum               String?                       @db.VarChar(255)
+  created_by                    Int?
+  master_bidang_hukum           master_bidang_hukum?          @relation(fields: [bidang_id], references: [id])
+
+  master_kategori_dokumen       master_kategori_dokumen?      @relation(fields: [kategori_id], references: [id])
+  master_status_dokumen         master_status_dokumen?        @relation(fields: [status_dokumen_id], references: [id])
+  master_subjek_dokumen         master_subjek_dokumen?        @relation(fields: [subjek_id], references: [id])
+  master_tipe_dokumen           master_tipe_dokumen?          @relation(fields: [tipe_dokumen_id], references: [id])
+  draft_peraturan_pembahasan    draft_peraturan_pembahasan[]
+  draft_peraturan_persetujuan   draft_peraturan_persetujuan[]
+
+  @@index([deleted_at], map: "idx_draft_peraturan_deleted_at")
+  @@index([status], map: "idx_draft_peraturan_status")
+  @@index([tahapan], map: "idx_draft_peraturan_tahapan")
+  @@index([tahun], map: "idx_draft_peraturan_tahun")
+}
+
+model draft_peraturan_pembahasan {
+  id              Int             @id @default(autoincrement())
+  draft_id        Int
+  judul_rapat     String          @db.VarChar(255)
+  tanggal_rapat   DateTime        @default(dbgenerated("CURRENT_DATE")) @db.Timestamp(6)
+  file_notulensi  String?         @db.VarChar(255)
+  keterangan      String?
+  created_at      DateTime?       @default(now()) @db.Timestamp(6)
+  updated_at      DateTime?       @default(now()) @db.Timestamp(6)
+  lokasi          String?         @db.VarChar(255)
+  draft_peraturan draft_peraturan @relation(fields: [draft_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model draft_peraturan_persetujuan {
+  id                  Int             @id @default(autoincrement())
+  draft_id            Int
+  status              String          @default("Menunggu") @db.VarChar(50)
+  catatan             String?
+  tanggal_persetujuan DateTime?       @db.Timestamp(6)
+  created_at          DateTime?       @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?       @default(now()) @db.Timestamp(6)
+  file_lampiran       String?         @db.VarChar(255)
+  user_id             BigInt?
+  draft_peraturan     draft_peraturan @relation(fields: [draft_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users               users?          @relation(fields: [user_id], references: [id], map: "fk_draft_persetujuan_user")
+}
+
+model galeri {
+  galeri_id  Int       @id @default(autoincrement())
+  judul      String?   @db.VarChar(255)
+  keterangan String?
+  media_url  String?
+  status     Boolean?  @default(true)
+  tanggal    DateTime? @default(dbgenerated("CURRENT_DATE")) @db.Date
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model kontak {
+  kontak_id  BigInt    @id @default(autoincrement())
+  nama       String    @db.VarChar(150)
+  email      String    @db.VarChar(150)
+  subject    String    @db.VarChar(255)
+  pesan      String
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model master_bidang_hukum {
+  id              Int               @id @default(autoincrement())
+  nama            String            @unique @db.VarChar(150)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  dokumen_hukum   dokumen_hukum[]
+
+}
+
+model master_kategori_berita {
+  id         Int       @id @default(autoincrement())
+  nama       String    @unique @db.VarChar(100)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  berita     berita[]
+}
+
+model master_kategori_dokumen {
+  id              Int               @id @default(autoincrement())
+  nama            String            @unique @db.VarChar(150)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  dokumen_hukum   dokumen_hukum[]
+
+}
+
+model master_status_dokumen {
+  id              Int               @id @default(autoincrement())
+  nama            String            @unique @db.VarChar(150)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  dokumen_hukum   dokumen_hukum[]
+
+}
+
+model master_subjek_dokumen {
+  id              Int               @id @default(autoincrement())
+  nama            String            @unique @db.VarChar(150)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  dokumen_hukum   dokumen_hukum[]
+
+}
+
+model master_tipe_dokumen {
+  id              Int               @id @default(autoincrement())
+  nama            String            @unique @db.VarChar(150)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  dokumen_hukum   dokumen_hukum[]
+
+}
+
+model pengaturan {
+  id                  Int       @id @default(autoincrement())
+  struktur_organisasi String?
+  tentang             String?
+  sejarah             String?
+  dasar_hukum         String?
+  jdih_perwakilan     String?
+  alamat              String?
+  no_hp               String?   @db.VarChar(30)
+  email               String?   @db.VarChar(150)
+  created_at          DateTime? @default(now()) @db.Timestamp(6)
+  updated_at          DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model pengunjung {
+  pengunjung_id Int       @id @default(autoincrement())
+  visitor_id    String    @db.VarChar(100)
+  ip_address    String?   @db.VarChar(100)
+  user_agent    String?
+  tanggal       DateTime  @default(dbgenerated("CURRENT_DATE")) @db.Date
+  hits          Int       @default(1)
+  last_seen     DateTime  @default(now()) @db.Timestamp(6)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+
+  @@unique([visitor_id, tanggal], map: "pengunjung_visitor_tanggal_unique")
+  @@index([last_seen], map: "idx_pengunjung_last_seen")
+  @@index([tanggal], map: "idx_pengunjung_tanggal")
+}
+
+model slider {
+  slider_id  Int       @id @default(autoincrement())
+  gambar     String?   @db.VarChar(255)
+  judul      String    @db.VarChar(255)
+  keterangan String
+  status     Boolean   @default(true)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model survey_jawaban {
+  survey_jawaban_id    Int                @id @default(autoincrement())
+  survey_pertanyaan_id Int?
+  jawaban              String             @db.VarChar(50)
+  nilai                Int
+  ip_address           String?            @db.VarChar(100)
+  user_agent           String?
+  created_at           DateTime?          @default(now()) @db.Timestamp(6)
+  dokumen_hukum_id     Int?
+  survey_pertanyaan    survey_pertanyaan? @relation(fields: [survey_pertanyaan_id], references: [survey_pertanyaan_id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model survey_pertanyaan {
+  survey_pertanyaan_id Int              @id @default(autoincrement())
+  pertanyaan           String
+  status               Boolean?         @default(true)
+  urutan               Int?             @default(0)
+  created_at           DateTime?        @default(now()) @db.Timestamp(6)
+  updated_at           DateTime?        @default(now()) @db.Timestamp(6)
+  tipe_survey          String?          @default("layanan") @db.VarChar(50)
+  survey_jawaban       survey_jawaban[]
+}
+
+model user_sessions {
+  sid    String   @id(map: "session_pkey") @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+}
+
+model users {
+  id                          BigInt                        @id @default(autoincrement())
+  nama                        String                        @db.VarChar(150)
+  email                       String                        @unique @db.VarChar(150)
+  password                    String                        @db.VarChar(255)
+  role                        String                        @db.VarChar(50)
+  foto                        String?                       @db.VarChar(255)
+  created_at                  DateTime?                     @db.Timestamp(6)
+  updated_at                  DateTime?                     @db.Timestamp(6)
+  deleted_at                  DateTime?                     @db.Timestamp(6)
+
+  draft_peraturan_persetujuan draft_peraturan_persetujuan[]
+}

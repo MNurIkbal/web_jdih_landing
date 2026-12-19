@@ -16,6 +16,8 @@ interface AdminLayoutContextType {
   switchingTarget: AdminActiveModule | null;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const AdminLayoutContext = createContext<AdminLayoutContextType | undefined>(undefined);
@@ -27,6 +29,7 @@ export function AdminLayoutProvider({ children }: { children: React.ReactNode })
   const [isSwitchingModule, setIsSwitchingModule] = useState(false);
   const [switchingTarget, setSwitchingTarget] = useState<AdminActiveModule | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     try {
@@ -88,6 +91,8 @@ export function AdminLayoutProvider({ children }: { children: React.ReactNode })
         setActiveModule,
         isSwitchingModule,
         switchingTarget,
+        sidebarCollapsed,
+        setSidebarCollapsed,
         sidebarOpen,
         setSidebarOpen,
       }}
@@ -110,6 +115,8 @@ export function useAdminLayout() {
       switchingTarget: null,
       sidebarOpen: false,
       setSidebarOpen: () => {},
+      sidebarCollapsed: false,
+      setSidebarCollapsed: (() => {}) as React.Dispatch<React.SetStateAction<boolean>>,
     };
   }
   return context;

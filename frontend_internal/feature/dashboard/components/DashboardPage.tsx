@@ -82,6 +82,13 @@ export default function DashboardPage() {
 
   const summaryData = summaryResponse?.data;
   const totalDokumen = summaryData?.dokumen?.total ?? 0;
+  const { data: allPipelineData } = usePengajuanList({ page: 1, size: 1000 });
+  const pipelineItems = ((allPipelineData as any)?.data || []).filter(
+    (item: any) => item.status !== "Ditetapkan" && item.status !== "Selesai"
+  );
+  const countByTahapan = (tahap: string) =>
+    pipelineItems.filter((r: any) => r.tahapan === tahap).length;
+
   const totalPeraturan = summaryData?.dokumen?.peraturan ?? 0;
   const totalKeputusan = summaryData?.dokumen?.keputusan ?? 0;
   const totalPerundangUndangan = summaryData?.dokumen?.perundang_undangan ?? 0;
@@ -243,41 +250,6 @@ export default function DashboardPage() {
         </section>
 
         {/* SUMMARY CARDS KATEGORI DOKUMEN HUKUM */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {summaryCards.map((card, index) => {
-            const Icon = card.icon;
-
-            return (
-              <Link
-                key={card.title}
-                href={card.href}
-                className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs hover:border-blue-300 hover:shadow-xl transition-all duration-300"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-slate-700 border border-slate-100 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-xs">
-                    <Icon className="h-6 w-6" />
-                  </div>
-
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition">
-                    <ArrowUpRight size={15} />
-                  </span>
-                </div>
-
-                <div className="mt-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {card.title}
-                  </p>
-                  <p className="mt-1 text-3xl font-black text-slate-900 tracking-tight">
-                    {card.value}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500 font-medium">
-                    {card.description}
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </section>
 
         {/* PIPELINE ALUR PENGAJUAN PERATURAN (5 TAHAPAN) */}
         <section className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xs space-y-4">
@@ -310,7 +282,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Tahap 1</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Pengajuan</p>
               <p className="text-2xl font-black text-blue-700 mt-2">
-                {isLoadingSummary ? "..." : (pengajuanStats?.pengajuan ?? 0)}
+                {isLoadingSummary ? "..." : countByTahapan("Pengajuan")}
               </p>
               <span className="text-[10px] text-slate-400">Input Data &amp; Dokumen Usulan</span>
             </div>
@@ -319,7 +291,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider">Tahap 2</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Persetujuan</p>
               <p className="text-2xl font-black text-purple-700 mt-2">
-                {isLoadingSummary ? "..." : (pengajuanStats?.persetujuan ?? 0)}
+                {isLoadingSummary ? "..." : countByTahapan("Persetujuan")}
               </p>
               <span className="text-[10px] text-slate-400">Keputusan Persetujuan Admin</span>
             </div>
@@ -328,7 +300,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider">Tahap 3</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Daftar Prosun &amp; Non-Prosun</p>
               <p className="text-2xl font-black text-indigo-700 mt-2">
-                {isLoadingSummary ? "..." : (pengajuanStats?.pembahasan ?? 0)}
+                {isLoadingSummary ? "..." : countByTahapan("Pembahasan")}
               </p>
               <span className="text-[10px] text-slate-400">Klasifikasi &amp; Pengelompokan</span>
             </div>
@@ -337,7 +309,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Tahap 4</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Pembahasan &amp; Harmonisasi</p>
               <p className="text-2xl font-black text-amber-700 mt-2">
-                {isLoadingSummary ? "..." : (pengajuanStats?.harmonisasi ?? 0)}
+                {isLoadingSummary ? "..." : countByTahapan("Harmonisasi")}
               </p>
               <span className="text-[10px] text-slate-400">Rapat &amp; Penyelarasan Norma</span>
             </div>
@@ -346,7 +318,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Tahap 5</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Penetapan</p>
               <p className="text-2xl font-black text-emerald-700 mt-2">
-                {isLoadingSummary ? "..." : ((pengajuanStats?.penetapan ?? 0) + (pengajuanStats?.selesai ?? 0))}
+                {isLoadingSummary ? "..." : countByTahapan("Penetapan")}
               </p>
               <span className="text-[10px] text-slate-400">Pengundangan &amp; Publikasi Resmi</span>
             </div>
@@ -721,16 +693,16 @@ function LineChart({
 
             return (
               <g key={`grid-${value}`}>
-                <line
-                  x1={left}
-                  y1={y}
-                  x2={width - right}
-                  y2={y}
-                  stroke="#e2e8f0"
-                  strokeWidth="1"
-                  strokeDasharray="5 5"
-                />
-
+                {value === 0 && (
+                  <line
+                    x1={left}
+                    y1={y}
+                    x2={width - right}
+                    y2={y}
+                    stroke="#cbd5e1"
+                    strokeWidth="1"
+                  />
+                )}
                 <text
                   x={left - 8}
                   y={y + 4}
@@ -749,6 +721,7 @@ function LineChart({
           ================================================= */}
 
           {months.map((month, index) => {
+            if (index !== 0) return null;
             const x = xPosition(index);
 
             return (
@@ -758,7 +731,7 @@ function LineChart({
                 y1={top}
                 x2={x}
                 y2={height - bottom}
-                stroke="#f1f5f9"
+                stroke="#cbd5e1"
                 strokeWidth="1"
               />
             );
@@ -920,6 +893,7 @@ function LineChart({
             </g>
           )}
           {months.map((month, index) => {
+            if (index !== 0) return null;
             const x = xPosition(index);
             return (
               <text

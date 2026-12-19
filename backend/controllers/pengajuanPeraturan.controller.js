@@ -279,6 +279,18 @@ const updateTahapan = async (req, res) => {
 // Tahap 2: Tambah Rapat Pembahasan
 const addPembahasan = async (req, res) => {
     try {
+        const pool = require("../config/database");
+        const checkDraft = await pool.query(
+            "SELECT tahapan, status FROM draft_peraturan WHERE id = $1",
+            [req.params.id]
+        );
+        const currentDraft = checkDraft.rows[0];
+        if (currentDraft && (currentDraft.tahapan === "Penetapan" || currentDraft.status === "Ditetapkan")) {
+            return res.status(403).json({
+                success: false,
+                message: "Dokumen sudah memasuki tahap Penetapan dan tidak dapat diubah lagi.",
+            });
+        }
         const { judul_rapat, tanggal_rapat, lokasi, keterangan } = req.body;
         const fileNotulensi =
             req.files?.file_notulensi?.[0]?.filename || req.file?.filename || null;

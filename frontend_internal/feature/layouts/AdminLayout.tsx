@@ -15,7 +15,7 @@ interface AdminLayoutWrapperProps {
 
 function AdminLayoutInner({ children }: AdminLayoutWrapperProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { menuMode, isSwitchingModule, switchingTarget, activeModule } = useAdminLayout();
+  const { menuMode, isSwitchingModule, switchingTarget, activeModule, sidebarCollapsed } = useAdminLayout();
   const pathname = usePathname();
   const router = useRouter();
   const session = SessionHook();
@@ -140,7 +140,7 @@ function AdminLayoutInner({ children }: AdminLayoutWrapperProps) {
       {/* Konten Utama: jika mode 'sidebar', ada padding kiri 275px; jika 'navbar', full width (pl-0) */}
       <div
         className={`flex min-h-screen w-full flex-col overflow-x-hidden transition-all duration-300 ${
-          menuMode === "sidebar" ? "lg:pl-[275px]" : "pl-0"
+          menuMode === "sidebar" ? (sidebarCollapsed ? "lg:pl-[78px]" : "lg:pl-[264px]") : "pl-0"
         } ${isSwitchingModule ? "opacity-50" : "opacity-100"}`}
       >
         <AdminNavbar onMenuClick={() => setSidebarOpen(true)} />

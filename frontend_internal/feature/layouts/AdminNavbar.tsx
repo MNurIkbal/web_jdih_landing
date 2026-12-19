@@ -10,11 +10,14 @@ import {
   EyeOff,
   PanelLeft,
   PanelTop,
+  Bell,
+  Sun,
+  Moon,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUpdatePassword } from "../pengguna/hooks/Pengguna.hooks";
 import Toast from "@/components/ui/Toast";
 import { LogoutHook, SessionHook } from "../web";
@@ -37,7 +40,24 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
   const currentMenuItems = filterMenuItemsByRole(rawMenuItems, userRole);
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("admin_theme");
+      if (savedTheme === "dark") {
+        setIsDark(true);
+        document.documentElement.classList.add("dark");
+      } else {
+        setIsDark(false);
+        document.documentElement.classList.remove("dark");
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -196,68 +216,84 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
 
           {/* Right Header: Layout Mode Toggle + Profile Dropdown */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Toggle Switcher: Sidebar vs Navbar */}
-            <div
-              role="radiogroup"
-              aria-label="Mode tata letak menu"
-              className="relative hidden sm:inline-grid grid-cols-2 items-center rounded-xl bg-slate-100/90 p-1 ring-1 ring-slate-200/80 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]"
-            >
-              {/* Animated Sliding Glider */}
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  menuMode === "sidebar" ? "translate-x-0" : "translate-x-full"
-                } ${
-                  activeModule === "HDH"
-                    ? "bg-gradient-to-r from-amber-600 to-amber-700 shadow-sm shadow-amber-900/25"
-                    : "bg-gradient-to-r from-[#0D3B73] to-[#1358A8] shadow-sm shadow-blue-900/25"
-                }`}
-              />
+              <div className="hidden lg:flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMenuMode(menuMode === "sidebar" ? "navbar" : "sidebar")}
+                  title={menuMode === "sidebar" ? "Pindah ke Mode Navbar" : "Pindah ke Mode Sidebar"}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
+                >
+                  {menuMode === "sidebar" ? <PanelTop size={16} /> : <PanelLeft size={16} />}
+                </button>
 
-              <button
-                type="button"
-                role="radio"
-                aria-checked={menuMode === "sidebar"}
-                onClick={() => setMenuMode("sidebar")}
-                title="Mode Sidebar (Menu di samping kiri)"
-                className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 active:scale-[0.98] ${
-                  menuMode === "sidebar"
-                    ? "text-white"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <PanelLeft
-                  size={14}
-                  strokeWidth={menuMode === "sidebar" ? 2.2 : 1.9}
-                  className={`shrink-0 transition-transform duration-200 ${
-                    menuMode === "sidebar" ? "scale-105" : ""
-                  }`}
-                />
-                <span>Sidebar</span>
-              </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifOpen((prev) => !prev);
+                      setProfileOpen(false);
+                    }}
+                    title="Notifikasi"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
+                  >
+                    <Bell size={16} />
+                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+                  </button>
 
-              <button
-                type="button"
-                role="radio"
-                aria-checked={menuMode === "navbar"}
-                onClick={() => setMenuMode("navbar")}
-                title="Mode Navbar (Menu di bagian atas)"
-                className={`relative z-10 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 active:scale-[0.98] ${
-                  menuMode === "navbar"
-                    ? "text-white"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <PanelTop
-                  size={14}
-                  strokeWidth={menuMode === "navbar" ? 2.2 : 1.9}
-                  className={`shrink-0 transition-transform duration-200 ${
-                    menuMode === "navbar" ? "scale-105" : ""
-                  }`}
-                />
-                <span>Navbar</span>
-              </button>
-            </div>
+                  {notifOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setNotifOpen(false)}
+                      />
+                      <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3">
+                          <span className="text-xs font-bold text-slate-800">
+                            Notifikasi
+                          </span>
+                          <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                            Terbaru
+                          </span>
+                        </div>
+                        <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                          <Link
+                            href="/admin/pengajuan-peraturan"
+                            onClick={() => setNotifOpen(false)}
+                            className="block px-4 py-3 hover:bg-slate-50 transition"
+                          >
+                            <p className="text-xs font-semibold text-slate-800">
+                              Pengajuan Peraturan &amp; Harmonisasi
+                            </p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              Pantau pembaruan status pengajuan dan hasil rapat pembahasan.
+                            </p>
+                          </Link>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !isDark;
+                    setIsDark(next);
+                    if (typeof document !== "undefined") {
+                      document.documentElement.classList.toggle("dark", next);
+                    }
+                    try {
+                      localStorage.setItem("admin_theme", next ? "dark" : "light");
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  title={isDark ? "Mode Terang" : "Mode Gelap"}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
+                >
+                  {isDark ? <Sun size={16} /> : <Moon size={16} />}
+                </button>
+              </div>
 
             <div className="hidden h-7 w-px bg-slate-200 sm:block" />
 

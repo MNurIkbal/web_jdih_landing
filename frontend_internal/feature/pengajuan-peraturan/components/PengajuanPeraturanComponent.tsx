@@ -40,6 +40,7 @@ import {
   Calendar,
   MapPin,
   MessageSquare,
+  ArrowDown,
 } from "lucide-react";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
@@ -150,17 +151,7 @@ export default function PengajuanPeraturanComponent({
     activeModule === "HDH" ? "Harmonisasi" : ""
   );
   const [statusFilter, setStatusFilter] = useState("");
-  const statusCardsRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (statusFilter && statusCardsRef.current && !statusCardsRef.current.contains(e.target as Node)) {
-        setStatusFilter('');
-        setPage(1);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [statusFilter]);
+  
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [sort, setSort] = useState("");
@@ -215,6 +206,22 @@ export default function PengajuanPeraturanComponent({
     }
     return baseFiltered;
   }, [rawItems, userRole]);
+  const { data: allPengajuanData } = usePengajuanList({
+    page: 1,
+    size: 1000,
+    ...(activeModule === "HDH" ? { tahapan: "Harmonisasi" } : {}),
+  });
+  const allItemsForCount = useMemo(() => {
+    const rawAll: PengajuanPeraturan[] = (allPengajuanData as any)?.data || [];
+    const base = rawAll.filter(
+      (item) => item.status !== "Ditetapkan" && (item as any).status !== "Selesai"
+    );
+    if (userRole === "admin") {
+      const hiddenStatuses = ["Draft", "Ditolak", "Revisi"];
+      return base.filter((item) => !hiddenStatuses.includes(item.status));
+    }
+    return base;
+  }, [allPengajuanData, userRole]);
   const totalElements = (data as any)?.totalItems || items.length;
   const totalPages = (data as any)?.totalPages || Math.ceil(totalElements / size) || 1;
 
@@ -873,17 +880,17 @@ export default function PengajuanPeraturanComponent({
         <>
       {/* 5 Card Filter Status */}
       <div
-        ref={statusCardsRef}
+        
         className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4"
       >
         {[
-          { value: "Draft", num: 1, label: "Pengajuan", desc: "Input Data & Usulan", icon: FileText, badge: "bg-blue-50 text-blue-600" },
+          { value: "Pengajuan", num: 1, label: "Pengajuan", desc: "Input Data & Usulan", icon: FileText, badge: "bg-blue-50 text-blue-600" },
           { value: "Persetujuan", num: 2, label: "Persetujuan", desc: "Keputusan Admin", icon: CheckCircle2, badge: "bg-purple-50 text-purple-600" },
           { value: "Pembahasan", num: 3, label: "Daftar Prosun & Non-Prosun", desc: "Klasifikasi & Pengelompokan", icon: Scale, badge: "bg-indigo-50 text-indigo-600" },
           { value: "Harmonisasi", num: 4, label: "Pembahasan & Harmonisasi", desc: "Rapat & Penyelarasan", icon: Sparkles, badge: "bg-amber-50 text-amber-600" },
           { value: "Penetapan", num: 5, label: "Penetapan", desc: "Pengundangan Resmi", icon: BookOpen, badge: "bg-emerald-50 text-emerald-600" },
         ].map((card) => {
-          const isSelected = statusFilter === card.value;
+          const isSelected = tahapanFilter === card.value;
           const IconComp = card.icon;
           return (
             <button
@@ -891,12 +898,13 @@ export default function PengajuanPeraturanComponent({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setStatusFilter(isSelected ? "" : card.value);
+                setTahapanFilter(isSelected ? "" : card.value);
+                setStatusFilter("");
                 setPage(1);
               }}
               className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
                 isSelected
-                  ? "border-blue-600 bg-gradient-to-br from-blue-50/90 to-indigo-50/60 shadow-md ring-2 ring-blue-500/20"
+                  ? "border-blue-500 bg-blue-500/10 shadow-sm ring-1 ring-blue-500/30"
                   : "border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm shadow-2xs"
               }`}
             >
@@ -904,16 +912,9 @@ export default function PengajuanPeraturanComponent({
                 <div className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${isSelected ? "bg-blue-600 text-white shadow-xs" : card.badge}`}>
                   <IconComp size={15} />
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-lg font-black text-slate-800">
-                    {items.filter((r: any) => r.tahapan === card.value || (card.value === "Draft" && r.tahapan === "Pengajuan")).length}
-                  </span>
-                  {isSelected && (
-                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white shadow-2xs">
-                      Aktif
-                    </span>
-                  )}
-                </div>
+                <span className="text-lg font-black text-slate-800">
+                  {allItemsForCount.filter((r: any) => r.tahapan === card.value || (card.value === "Draft" && r.tahapan === "Pengajuan")).length}
+                </span>
               </div>
               <p className="text-xs font-bold text-slate-800 truncate">{card.label}</p>
               <p className="text-[10px] text-slate-400 mt-0.5 truncate">{card.desc}</p>
@@ -931,7 +932,7 @@ export default function PengajuanPeraturanComponent({
               ? "Penyelarasan & harmonisasi materi rancangan hukum dengan peraturan perundang-undangan."
               : "Daftar permohonan rancangan peraturan hukum yang diajukan beserta status verifikasi proses."
           }
-          searchPlaceholder="Cari judul rancangan, nomor, pemrakarsa..."
+          searchPlaceholder="Cari judul, kategori, jenis, atau unit kerja..."
           addButtonText={
             activeModule === "JDIH" && userRole === "pengguna"
               ? "Buat Pengajuan Baru"
@@ -2293,6 +2294,7 @@ function TabHarmonisasi({
   }>({});
   const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null);
   const [previewPdfTitle, setPreviewPdfTitle] = useState("");
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const [isHarmonisasiOpen, setIsHarmonisasiOpen] = useState(true);
   const [isPembahasanOpen, setIsPembahasanOpen] = useState(true);
   const [isPembahasanModalOpen, setIsPembahasanModalOpen] = useState(false);
@@ -3382,6 +3384,29 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
     );
   }, [draft.persetujuan_list, (draft as any).riwayat_penolakan_persetujuan]);
 
+  const isSudahPenetapan =
+    draft.tahapan === "Penetapan" ||
+    draft.status === "Ditetapkan" ||
+    (draft as any).status === "Selesai";
+
+  const handleLanjutKePenetapan = () => {
+    updateTahap(
+      {
+        id: draft.id,
+        payload: {
+          tahapan: "Penetapan",
+          status: "Penetapan",
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success("Rancangan peraturan dilanjutkan ke Tahap 5: Penetapan!");
+          if (onNext) onNext();
+        },
+      }
+    );
+  };
+
   const isPembahasanEnabled = true;
 
   const isHarmonisasiLolos =
@@ -3464,7 +3489,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {isHarmonisasiOpen && (
+            {isHarmonisasiOpen && !isSudahPenetapan && (
               <button
                 type="button"
                 onClick={(e) => {
@@ -3479,6 +3504,26 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 <span>{isAiLoading ? "Sedang Mengomparasi..." : "Uji Harmonisasi"}</span>
               </button>
             )}
+
+            {isSudahPenetapan ? (
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 px-3.5 py-2 text-xs font-bold text-emerald-800 border border-emerald-300">
+                <CheckCircle2 size={14} className="text-emerald-600" />
+                <span>Telah Dilanjutkan ke Penetapan</span>
+              </span>
+            ) : pembahasanList.length > 0 ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleLanjutKePenetapan();
+                }}
+                disabled={isUpdatingTahap}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+              >
+                <span>{isUpdatingTahap ? "Memproses..." : "Lanjut ke Penetapan"}</span>
+                <ChevronRight size={14} />
+              </button>
+            ) : null}
 
             {!isAdmin && isBolehLanjutPembahasan && (
               <button
@@ -4045,14 +4090,16 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
       {/* Bagian Pembahasan (Tombol Tambah Pembahasan Modal + Riwayat Rapat Pembahasan) */}
       <div className="space-y-4 pt-2 border-t border-slate-200">
         <div className="flex items-center justify-end">
-          <button
-            type="button"
-            onClick={() => setIsPembahasanModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition cursor-pointer"
-          >
-            <Plus size={14} />
-            <span>Tambah Pembahasan</span>
-          </button>
+          {!isSudahPenetapan && (
+            <button
+              type="button"
+              onClick={() => setIsPembahasanModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>Tambah Pembahasan</span>
+            </button>
+          )}
         </div>
 
         {/* Modal Form Tambah Pembahasan */}
@@ -5355,7 +5402,7 @@ function TabPersetujuan({
                       <span className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
                         ✕ Ditolak
                       </span>
-                    ) : isAdmin ? (
+                    ) : pembahasanList.length > 0 ? (
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"
@@ -5672,40 +5719,16 @@ function TabPenetapan({
             )}
           </div>
 
-          {/* Card Detail Penetapan (Tanggal Pengundangan, Berlaku, Sumber, Subject, Status Dokumen) */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-4">
-            <div className="flex items-center gap-2.5 border-b border-slate-200/80 pb-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-600">
-                02
-              </div>
-              <div>
-                <h5 className="text-xs font-bold text-slate-800">Detail Penetapan</h5>
-                <p className="text-[11px] text-slate-400">Informasi tanggal dan klasifikasi dokumen</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Tanggal Pengundangan <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  value={tanggalPengundangan}
-                  onChange={(e) => setTanggalPengundangan(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
+          {/* Detail Penetapan (Tanggal Berlaku, Sumber, Subject, Status Dokumen) */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
                   Tanggal Berlaku <span className="text-rose-500">*</span>
                 </label>
-                <input
-                  type="date"
+                <FormDatePicker
                   value={tanggalBerlaku}
-                  onChange={(e) => setTanggalBerlaku(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  onChange={(val: string) => setTanggalBerlaku(val)}
+                  placeholder="Pilih tanggal berlaku..."
                 />
               </div>
 

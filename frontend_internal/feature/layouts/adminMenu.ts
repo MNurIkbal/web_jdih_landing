@@ -41,13 +41,13 @@ export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
     module: "JDIH",
     roles: ["admin", "pengguna"],
   },
-  // {
-  //   label: "Monitoring Progres",
-  //   href: "/admin/monitoring-progres",
-  //   icon: Activity,
-  //   module: "JDIH",
-  //   roles: ["superadmin", "admin", "pengguna"],
-  // },
+  {
+    label: "Monitoring Progres",
+    href: "/admin/monitoring-progres",
+    icon: Activity,
+    module: "JDIH",
+    roles: ["admin", "pengguna"],
+  },
   {
     label: "Dokumen Hukum",
     href: "/admin/dokumen-hukum",

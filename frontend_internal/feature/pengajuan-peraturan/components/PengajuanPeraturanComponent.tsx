@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createPortal } from "react-dom";
 import {
@@ -150,6 +150,17 @@ export default function PengajuanPeraturanComponent({
     activeModule === "HDH" ? "Harmonisasi" : ""
   );
   const [statusFilter, setStatusFilter] = useState("");
+  const statusCardsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (statusFilter && statusCardsRef.current && !statusCardsRef.current.contains(e.target as Node)) {
+        setStatusFilter('');
+        setPage(1);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [statusFilter]);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [sort, setSort] = useState("");
@@ -859,45 +870,61 @@ export default function PengajuanPeraturanComponent({
           )}
         </div>
       ) : (
-        /* Tabel Utama menggunakan DataTable standar sistem */
+        <>
+      {/* 5 Card Filter Status */}
+      <div
+        ref={statusCardsRef}
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4"
+      >
+        {[
+          { value: "Draft", num: 1, label: "Pengajuan", desc: "Input Data & Usulan", icon: FileText, badge: "bg-blue-50 text-blue-600" },
+          { value: "Persetujuan", num: 2, label: "Persetujuan", desc: "Keputusan Admin", icon: CheckCircle2, badge: "bg-purple-50 text-purple-600" },
+          { value: "Pembahasan", num: 3, label: "Daftar Prosun & Non-Prosun", desc: "Klasifikasi & Pengelompokan", icon: Scale, badge: "bg-indigo-50 text-indigo-600" },
+          { value: "Harmonisasi", num: 4, label: "Pembahasan & Harmonisasi", desc: "Rapat & Penyelarasan", icon: Sparkles, badge: "bg-amber-50 text-amber-600" },
+          { value: "Penetapan", num: 5, label: "Penetapan", desc: "Pengundangan Resmi", icon: BookOpen, badge: "bg-emerald-50 text-emerald-600" },
+        ].map((card) => {
+          const isSelected = statusFilter === card.value;
+          const IconComp = card.icon;
+          return (
+            <button
+              key={card.value}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setStatusFilter(isSelected ? "" : card.value);
+                setPage(1);
+              }}
+              className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
+                isSelected
+                  ? "border-blue-600 bg-gradient-to-br from-blue-50/90 to-indigo-50/60 shadow-md ring-2 ring-blue-500/20"
+                  : "border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm shadow-2xs"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${isSelected ? "bg-blue-600 text-white shadow-xs" : card.badge}`}>
+                  <IconComp size={15} />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-lg font-black text-slate-800">
+                    {items.filter((r: any) => r.tahapan === card.value || (card.value === "Draft" && r.tahapan === "Pengajuan")).length}
+                  </span>
+                  {isSelected && (
+                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white shadow-2xs">
+                      Aktif
+                    </span>
+                  )}
+                </div>
+              </div>
+              <p className="text-xs font-bold text-slate-800 truncate">{card.label}</p>
+              <p className="text-[10px] text-slate-400 mt-0.5 truncate">{card.desc}</p>
+            </button>
+          );
+        })}
+      </div>
         <DataTable
           data={items}
           columns={columns}
           getRowId={(row) => row.id}
-          filterSlot={
-            <div className="flex items-center gap-2 shrink-0">
-              <select
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPage(1);
-                }}
-                aria-label="Filter Status"
-                className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 outline-none transition hover:border-slate-300 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50 cursor-pointer"
-              >
-                <option value="">Semua Status</option>
-                {userRole !== "admin" && <option value="Draft">Pengajuan (Draft)</option>}
-                <option value="Persetujuan">Persetujuan</option>
-                <option value="Pembahasan">Daftar Prosun & Non-Prosun</option>
-                <option value="Harmonisasi">Pembahasan & Harmonisasi</option>
-                <option value="Penetapan">Penetapan</option>
-                <option value="Ditolak">Ditolak</option>
-              </select>
-              {statusFilter && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter("");
-                    setPage(1);
-                  }}
-                  title="Reset Filter Status"
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition cursor-pointer"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-          }
           title={activeModule === "HDH" ? "Harmonisasi Dokumen Hukum" : "Pengajuan Peraturan"}
           description={
             activeModule === "HDH"
@@ -937,6 +964,7 @@ export default function PengajuanPeraturanComponent({
             setPage(1);
           }}
         />
+        </>
       )}
 
       {/* Modal Buat Pengajuan Baru */}
@@ -2210,6 +2238,18 @@ function TabPembahasan({
 const activeHarmonisasiMap = new Map<number, boolean>();
 const harmonisasiListeners = new Set<() => void>();
 
+const activePembahasanHarmonisasiMap = new Map<number, boolean>();
+const pembahasanHarmonisasiListeners = new Set<() => void>();
+
+function setGlobalPembahasanLoading(itemId: number, loading: boolean) {
+  if (loading) {
+    activePembahasanHarmonisasiMap.set(itemId, true);
+  } else {
+    activePembahasanHarmonisasiMap.delete(itemId);
+  }
+  pembahasanHarmonisasiListeners.forEach((cb) => cb());
+}
+
 function setGlobalHarmonisasiLoading(draftId: number, loading: boolean) {
   if (loading) {
     activeHarmonisasiMap.set(draftId, true);
@@ -2240,11 +2280,12 @@ function TabHarmonisasi({
   const [judulRapat, setJudulRapat] = useState("");
   const [metodeRapat, setMetodeRapat] = useState<"Offline" | "Online">("Offline");
   const [tanggalRapat, setTanggalRapat] = useState(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().slice(0, 16)
   );
   const [lokasi, setLokasi] = useState("");
   const [keterangan, setKeterangan] = useState("");
   const [fileNotulensi, setFileNotulensi] = useState<File | null>(null);
+  const [fileDokumentasi, setFileDokumentasi] = useState<File[]>([]);
   const [pembahasanErrors, setPembahasanErrors] = useState<{
     judul_rapat?: string;
     tanggal_rapat?: string;
@@ -2255,12 +2296,59 @@ function TabHarmonisasi({
   const [isHarmonisasiOpen, setIsHarmonisasiOpen] = useState(true);
   const [isPembahasanOpen, setIsPembahasanOpen] = useState(true);
   const [isPembahasanModalOpen, setIsPembahasanModalOpen] = useState(false);
+  const [isDateTimeOpen, setIsDateTimeOpen] = useState(false);
+  const [deleteRapatTarget, setDeleteRapatTarget] = useState<{
+    id: number;
+    title: string;
+  } | null>(null);
   const [expandedRapatIds, setExpandedRapatIds] = useState<Record<number, boolean>>({});
   const [pembahasanChats, setPembahasanChats] = useState<
     Record<number, { id: string; role: "user" | "assistant"; text: string; time: string }[]>
-  >({});
+  >(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = window.localStorage.getItem(`pembahasan_chats_${draft.id}`);
+        if (saved) return JSON.parse(saved);
+      } catch {
+        // ignore
+      }
+    }
+    return {};
+  });
   const [pembahasanInputs, setPembahasanInputs] = useState<Record<number, string>>({});
-  const [pembahasanLoading, setPembahasanLoading] = useState<Record<number, boolean>>({});
+  const [pembahasanLoading, setPembahasanLoading] = useState<Record<number, boolean>>(() => {
+    const initial: Record<number, boolean> = {};
+    activePembahasanHarmonisasiMap.forEach((val, key) => {
+      if (val) initial[key] = true;
+    });
+    return initial;
+  });
+
+  useEffect(() => {
+    const syncLoading = () => {
+      const next: Record<number, boolean> = {};
+      activePembahasanHarmonisasiMap.forEach((val, key) => {
+        if (val) next[key] = true;
+      });
+      setPembahasanLoading(next);
+    };
+    pembahasanHarmonisasiListeners.add(syncLoading);
+    return () => {
+      pembahasanHarmonisasiListeners.delete(syncLoading);
+    };
+  }, []);
+
+  const persistPembahasanChats = (
+    nextChats: Record<number, { id: string; role: "user" | "assistant"; text: string; time: string }[]>
+  ) => {
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(`pembahasan_chats_${draft.id}`, JSON.stringify(nextChats));
+      } catch {
+        // ignore
+      }
+    }
+  };
 
   const handleSendPembahasanChat = async (
     item: { id: number; judul_rapat: string },
@@ -2268,7 +2356,7 @@ function TabHarmonisasi({
     isHarmonisasiTest = false
   ) => {
     const rawText = (promptOverride ?? pembahasanInputs[item.id] ?? "").trim();
-    if (!rawText || pembahasanLoading[item.id]) return;
+    if (!rawText || activePembahasanHarmonisasiMap.has(item.id)) return;
 
     const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
     const userMsg = {
@@ -2278,20 +2366,68 @@ function TabHarmonisasi({
       time: now,
     };
 
-    setPembahasanChats((prev) => ({
-      ...prev,
-      [item.id]: [...(prev[item.id] || []), userMsg],
-    }));
+    const currentList = pembahasanChats[item.id] || [];
+    const withUser = {
+      ...pembahasanChats,
+      [item.id]: [...currentList, userMsg],
+    };
+    setPembahasanChats(withUser);
+    persistPembahasanChats(withUser);
     if (!promptOverride) {
       setPembahasanInputs((prev) => ({ ...prev, [item.id]: "" }));
     }
-    setPembahasanLoading((prev) => ({ ...prev, [item.id]: true }));
+    setGlobalPembahasanLoading(item.id, true);
 
     try {
       const convId = `pembahasan-${draft.id}-${item.id}`;
+      let extractedPembahasanText = "";
+      try {
+        const extractRes = await fetch(
+          `${backendUrl}/api/master-data/pengajuan-peraturan/pembahasan/${item.id}/extract-text`
+        );
+        const extractJson = await extractRes.json();
+        if (extractJson.success && extractJson.data?.text) {
+          extractedPembahasanText = extractJson.data.text;
+        }
+      } catch (e) {
+        console.error("Extract pembahasan PDF error:", e);
+      }
+
+      const referenceDocsSummary = publishedDocs
+        .slice(0, 10)
+        .map(
+          (doc: any, idx: number) =>
+            `${idx + 1}. [${doc.kategori || "Regulasi"}] ${doc.judul} (Nomor: ${doc.nomor || "-"}, Tahun: ${doc.tahun || "-"})`
+        )
+        .join("\n");
+
       const promptToSend = isHarmonisasiTest
-        ? `Lakukan analisis & uji harmonisasi untuk dokumen pembahasan "${item.judul_rapat}" pada rancangan "${draft.judul}" terhadap regulasi JDIH.`
-        : `Konteks dokumen pembahasan: "${item.judul_rapat}". Pertanyaan: ${rawText}`;
+        ? `Anda adalah AI Analis Dokumen Hukum BIN. Lakukan analisis, komparasi, dan uji harmonisasi berdasarkan ISI FILE PDF YANG DIUNGGAH di bawah ini (bukan hanya dari judulnya) terhadap seluruh peraturan di Knowledge Base JDIH:
+
+Judul Pembahasan: "${item.judul_rapat}"
+Rancangan Induk: "${draft.judul}"
+
+KONTEN LENGKAP FILE PDF YANG DIUNGGAH:
+"""
+${extractedPembahasanText || "(Teks PDF kosong atau gagal diekstrak)"}
+"""
+
+REGULASI RESMI DI DATABASE JDIH:
+${referenceDocsSummary || "- Belum ada data peraturan publikasi"}
+
+TUGAS WAJIB:
+1. Periksa terlebih dahulu kelayakan isi file PDF di atas: jika berisi teks placeholder (seperti Lorem ipsum), kosong, atau bukan naskah peraturan hukum yang valid, WAJIB nyatakan TIDAK VALID / TIDAK SESUAI dan cantumkan tag [PERINGATAN: TUMPANG TINDIH TERDETEKSI].
+2. Jika naskah hukum valid, periksa apakah isinya sudah ada / tumpang tindih dengan regulasi di database JDIH atau bertentangan dengan peraturan lebih tinggi (UUD 1945, UU, PP, Perpres).
+3. Lakukan Harmonisasi Vertikal, Harmonisasi Horizontal, dan Harmonisasi Teknik Penyusunan.
+4. Jika ditemukan tumpang tindih, peraturan sudah ada, atau konflik norma, WAJIB cantumkan tag:
+[PERINGATAN: TUMPANG TINDIH TERDETEKSI]
+[PERINGATAN: POTENSI KONFLIK NORMA]
+beserta pasal terkait dan rekomendasi perbaikannya.`
+        : `Konteks isi file PDF pembahasan "${item.judul_rapat}":
+"""
+${(extractedPembahasanText || "").slice(0, 3000)}
+"""
+Pertanyaan: ${rawText}`;
       const res = await sendChatMessage(promptToSend, convId);
       const answer = res.message || (res as any).answer || "Tidak ada respons.";
       const assistantMsg = {
@@ -2300,14 +2436,18 @@ function TabHarmonisasi({
         text: answer,
         time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
       };
-      setPembahasanChats((prev) => ({
-        ...prev,
-        [item.id]: [...(prev[item.id] || []), assistantMsg],
-      }));
+      setPembahasanChats((prev) => {
+        const next = {
+          ...prev,
+          [item.id]: [...(prev[item.id] || withUser[item.id]), assistantMsg],
+        };
+        persistPembahasanChats(next);
+        return next;
+      });
     } catch (err: any) {
       toast.error(err?.message || "Gagal menghubungi asisten AI.");
     } finally {
-      setPembahasanLoading((prev) => ({ ...prev, [item.id]: false }));
+      setGlobalPembahasanLoading(item.id, false);
     }
   };
   const [customHarmonisasiPdf, setCustomHarmonisasiPdf] = useState<{
@@ -2327,6 +2467,7 @@ function TabHarmonisasi({
       lokasi: lokasi,
       keterangan: keterangan,
       file_notulensi: fileNotulensi,
+      file_dokumentasi: fileDokumentasi,
     });
 
     if (!validationResult.success) {
@@ -2350,21 +2491,21 @@ function TabHarmonisasi({
     if (lokasi.trim()) fd.append("lokasi", lokasi.trim());
     if (keterangan.trim()) fd.append("keterangan", keterangan.trim());
     if (fileNotulensi) fd.append("file_notulensi", fileNotulensi);
+    fileDokumentasi.forEach((file) => {
+      fd.append("file_dokumentasi", file);
+    });
 
     addPembahasan(
       { draftId: draft.id, formData: fd },
       {
         onSuccess: () => {
-          toast.success("Hasil pembahasan rapat berhasil disimpan");
           setJudulRapat("");
           setLokasi("");
           setKeterangan("");
           setFileNotulensi(null);
+          setFileDokumentasi([]);
           setPembahasanErrors({});
           setIsPembahasanModalOpen(false);
-        },
-        onError: (err: any) => {
-          toast.error(err?.message || "Gagal menyimpan hasil rapat");
         },
       }
     );
@@ -2829,34 +2970,223 @@ REGULASI RESMI PEMBANDING DI DATABASE JDIH:
 ${referenceDocsSummary || "- Belum ada data peraturan publikasi"}
 
 ### 1. IDENTIFIKASI DOKUMEN OTOMATIS
-Identifikasi judul, jenis dokumen, nomor/tahun, struktur, status/tahapan (Rancangan Awal / Dokumen Pembahasan / Dokumen Final), dan materi muatan berdasarkan isi dokumen. Jika tahapan tidak dapat dipastikan, nyatakan belum dapat diidentifikasi.
+
+Identifikasi judul, jenis dokumen, nomor/tahun, struktur, status/tahapan (Rancangan Awal / Dokumen Pembahasan / Dokumen Final), dan materi muatan berdasarkan isi dokumen.
+
+Jika tahapan dokumen tidak dapat dipastikan, nyatakan bahwa tahapan belum dapat diidentifikasi. Jangan membuat asumsi tanpa dasar yang jelas.
 
 ### 2. PENYESUAIAN ANALISIS BERDASARKAN TAHAPAN DOKUMEN
-- Rancangan Awal: Analisis seluruh substansi, bandingkan setiap pasal, identifikasi potensi konflik norma/tumpang tindih kewenangan, dan berikan rekomendasi penyempurnaan.
-- Dokumen Pembahasan: Analisis perubahan/penambahan/penghapusan pasal pada dokumen pembahasan terbaru dan bandingkan dengan peraturan terkait.
-- Dokumen Final: Analisis konsistensi substansi dan potensi permasalahan harmonisasi.
 
-### 3. KOMPARASI TERHADAP DATABASE DOKUMEN HUKUM
-Bandingkan kesesuaian dengan peraturan lebih tinggi, setingkat, dan lebih rendah; cek potensi konflik norma, tumpang tindih pengaturan/kewenangan antarunit organisasi, inkonsistensi istilah, dan ketentuan multitafsir.
+Sesuaikan kedalaman dan fokus analisis berdasarkan tahapan dokumen:
 
-### 4. FORMAT HASIL ANALISIS
-Sajikan secara sistematis:
+- Rancangan Awal:
+  Analisis seluruh substansi, bandingkan setiap pasal, identifikasi potensi konflik norma, tumpang tindih kewenangan, dan berikan rekomendasi penyempurnaan.
+
+- Dokumen Pembahasan:
+  Analisis perubahan, penambahan, dan penghapusan pasal pada dokumen pembahasan terbaru serta bandingkan dengan peraturan terkait.
+
+- Dokumen Final:
+  Analisis konsistensi substansi, kesesuaian norma, dan potensi permasalahan harmonisasi.
+
+### 3. STEP HARMONISASI (WAJIB DILAKUKAN)
+
+Lakukan pemeriksaan harmonisasi melalui tiga aspek utama berikut:
+
+A. HARMONISASI VERTIKAL
+
+Memastikan isi draf rancangan tidak bertentangan dengan peraturan perundang-undangan yang lebih tinggi, meliputi UUD Negara Republik Indonesia Tahun 1945, Undang-Undang, Peraturan Pemerintah, Peraturan Presiden, dan peraturan perundang-undangan lain yang memiliki kedudukan lebih tinggi sesuai dengan hierarki peraturan perundang-undangan.
+
+Pemeriksaan meliputi:
+- Kesesuaian materi muatan dengan kewenangan pembentukan peraturan.
+- Kesesuaian norma dalam draf dengan ketentuan peraturan yang lebih tinggi.
+- Identifikasi pasal atau ketentuan yang berpotensi bertentangan dengan peraturan yang lebih tinggi.
+- Pemeriksaan kesesuaian dasar hukum dan delegasi kewenangan.
+- Identifikasi norma yang melampaui kewenangan atau tidak memiliki dasar hukum yang memadai.
+
+Untuk setiap temuan, cantumkan:
+1. Pasal atau bagian draf yang diperiksa.
+2. Peraturan pembanding beserta nomor dan tahun.
+3. Pasal dalam peraturan pembanding.
+4. Bentuk ketidaksesuaian atau potensi konflik norma.
+5. Analisis dan rekomendasi penyelesaian.
+
+B. HARMONISASI HORIZONTAL
+
+Memastikan tidak terjadi tumpang tindih pengaturan, konflik norma, maupun inkonsistensi substansi dengan peraturan perundang-undangan lain yang memiliki kedudukan setingkat dan telah tercatat dalam database JDIH.
+
+Pemeriksaan meliputi:
+- Kesamaan objek dan ruang lingkup pengaturan.
+- Potensi tumpang tindih materi muatan antarperaturan.
+- Potensi konflik norma antarperaturan setingkat.
+- Tumpang tindih tugas, fungsi, dan kewenangan antarunit organisasi di lingkungan BIN.
+- Inkonsistensi penggunaan istilah dan definisi hukum.
+- Perbedaan pengaturan terhadap objek atau permasalahan hukum yang sama.
+- Identifikasi peraturan yang berpotensi perlu disesuaikan, dicabut, atau diperbarui.
+
+Untuk setiap temuan, cantumkan:
+1. Pasal atau bagian draf yang diperiksa.
+2. Peraturan pembanding beserta nomor dan tahun.
+3. Pasal terkait dalam peraturan pembanding.
+4. Bentuk kesamaan, tumpang tindih, atau konflik pengaturan.
+5. Analisis hubungan antarperaturan.
+6. Rekomendasi penyelesaian.
+
+C. HARMONISASI TEKNIK PENYUSUNAN
+
+Memeriksa kesesuaian sistematika, format, bahasa hukum, dan teknik penyusunan rancangan peraturan perundang-undangan agar sesuai dengan ketentuan pembentukan peraturan perundang-undangan, khususnya UU Nomor 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan beserta perubahannya, termasuk UU Nomor 13 Tahun 2022, serta ketentuan teknis yang relevan.
+
+Pemeriksaan meliputi:
+
+1. Judul:
+   Memeriksa kesesuaian penulisan judul, jenis peraturan, dan identitas rancangan.
+
+2. Konsiderans (Menimbang):
+   Memeriksa kesesuaian alasan filosofis, sosiologis, dan yuridis sebagai dasar pembentukan peraturan.
+
+3. Dasar Hukum (Mengingat):
+   Memeriksa kelengkapan, relevansi, urutan, dan ketepatan pencantuman dasar hukum.
+
+4. Diktum:
+   Memeriksa kesesuaian rumusan penetapan atau pemberlakuan peraturan.
+
+5. Batang Tubuh:
+   Memeriksa sistematika bab, bagian, paragraf, pasal, ayat, dan huruf serta konsistensi pengaturan.
+
+6. Ketentuan Umum:
+   Memeriksa kesesuaian definisi, istilah, singkatan, dan batasan pengertian.
+
+7. Materi Muatan:
+   Memeriksa ketepatan perumusan norma, kejelasan subjek hukum, hak, kewajiban, larangan, perintah, dan kewenangan.
+
+8. Ketentuan Peralihan:
+   Memeriksa kebutuhan dan kesesuaian pengaturan peralihan apabila terdapat perubahan terhadap ketentuan atau kondisi hukum yang sudah berlaku.
+
+9. Ketentuan Penutup:
+   Memeriksa ketepatan rumusan pencabutan, perubahan, dan waktu mulai berlakunya peraturan.
+
+10. Bahasa Hukum:
+    Memeriksa kejelasan rumusan, konsistensi istilah, ketepatan tata bahasa, efektivitas kalimat, dan potensi multitafsir.
+
+Untuk setiap ketidaksesuaian, cantumkan:
+- Bagian dokumen yang diperiksa.
+- Ketentuan teknik penyusunan yang menjadi acuan.
+- Bentuk ketidaksesuaian.
+- Analisis permasalahan.
+- Rekomendasi perbaikan.
+- Contoh rumusan perbaikan apabila diperlukan.
+
+CATATAN:
+Tidak semua komponen wajib hadir dalam setiap jenis peraturan. Penilaian harus mempertimbangkan karakteristik, materi muatan, dan kebutuhan pengaturan dalam dokumen yang diperiksa.
+
+### 4. KOMPARASI TERHADAP DATABASE DOKUMEN HUKUM
+
+Selain tiga aspek harmonisasi di atas, lakukan komparasi terhadap dokumen hukum yang tersedia di database JDIH dengan memperhatikan:
+
+- Peraturan yang lebih tinggi, setingkat, dan lebih rendah.
+- Potensi konflik norma.
+- Tumpang tindih pengaturan dan kewenangan antarunit organisasi.
+- Inkonsistensi istilah dan definisi.
+- Ketentuan yang berpotensi multitafsir.
+- Kesesuaian substansi dengan tugas, fungsi, dan kewenangan BIN.
+
+Prioritaskan peraturan yang memiliki keterkaitan langsung dengan materi muatan draf.
+
+Jangan menyatakan suatu peraturan bertentangan hanya karena memiliki kesamaan substansi. Analisis hubungan, ruang lingkup, hierarki, dan konteks pengaturannya terlebih dahulu.
+
+### 5. FORMAT HASIL ANALISIS
+
+Sajikan hasil analisis secara sistematis dengan struktur berikut:
+
 A. IDENTITAS DOKUMEN
+- Judul dokumen.
+- Jenis peraturan.
+- Nomor dan tahun.
+- Instansi pemrakarsa.
+- Tahapan dokumen.
+- Materi muatan.
+- Urgensi pembentukan.
+
 B. RINGKASAN HASIL ANALISIS
-C. TEMUAN KOMPARASI DAN HARMONISASI (Pasal/bagian, rumusan, peraturan pembanding beserta nomor/tahun/pasal, hasil komparasi, jenis permasalahan, analisis hukum, rekomendasi penyelesaian).
-Jika ditemukan permasalahan, berikan penanda:
+Berikan gambaran umum hasil pemeriksaan, tingkat kesesuaian, permasalahan utama, dan aspek yang membutuhkan perhatian.
+
+C. TEMUAN KOMPARASI DAN HARMONISASI
+
+Kelompokkan temuan berdasarkan tiga aspek:
+
+1. Harmonisasi Vertikal.
+2. Harmonisasi Horizontal.
+3. Harmonisasi Teknik Penyusunan.
+
+Setiap temuan wajib memuat:
+- Nomor temuan.
+- Pasal atau bagian draf.
+- Rumusan dalam draf.
+- Peraturan pembanding.
+- Nomor dan tahun peraturan pembanding.
+- Pasal terkait.
+- Hasil komparasi.
+- Jenis permasalahan.
+- Analisis hukum.
+- Rekomendasi penyelesaian.
+
+Gunakan penanda berikut apabila ditemukan permasalahan:
+
 [PERINGATAN: TUMPANG TINDIH TERDETEKSI]
 [PERINGATAN: POTENSI KONFLIK NORMA]
 [PERINGATAN: KETIDAKSESUAIAN KEWENANGAN]
 [PERINGATAN: KETIDAKJELASAN RUMUSAN]
+[PERINGATAN: KETIDAKSESUAIAN TEKNIK PENYUSUNAN]
+
 D. REKOMENDASI RUMUSAN PERBAIKAN
+
+Berikan rekomendasi perbaikan secara konkret terhadap pasal atau bagian yang bermasalah.
+
+Jika memungkinkan, tampilkan:
+- Rumusan sebelum perbaikan.
+- Rumusan yang direkomendasikan.
+- Alasan perubahan.
+- Dasar hukum atau teknik penyusunan yang menjadi acuan.
+
+Jangan mengubah substansi kewenangan BIN tanpa dasar hukum yang jelas.
+
 E. KESIMPULAN HARMONISASI
 
-### 5. KETENTUAN DAN BATASAN ANALISIS
-- Periksa terlebih dahulu kelayakan dokumen: jika dokumen bukan naskah peraturan hukum yang valid (misalnya dokumen transaksi/operasional, placeholder, kosong, atau tidak lengkap), WAJIB nyatakan tidak sesuai dan cantumkan tag [PERINGATAN: TUMPANG TINDIH TERDETEKSI] beserta alasan dan rekomendasi perbaikannya.
-- Gunakan dokumen yang diunggah sebagai objek utama.
-- Jangan mengarang nomor, tahun, judul, atau isi peraturan.
-- Pertahankan konteks kelembagaan, tugas, fungsi, dan kewenangan Badan Intelijen Negara (BIN).`;
+Berikan kesimpulan berdasarkan tiga aspek harmonisasi dengan klasifikasi:
+
+1. Sesuai:
+   Tidak ditemukan permasalahan material berdasarkan dokumen pembanding yang tersedia.
+
+2. Sesuai dengan Catatan:
+   Tapat kekurangan atau ketidaksesuaian yang perlu disempurnakan, tetapi tidak ditemukan konflik material yang menghalangi berdasarkan hasil pemeriksaan.
+
+3. Perlu Perbaikan:
+   Ditemukan permasalahan yang memerlukan revisi sebelum proses harmonisasi dapat dinyatakan selesai.
+
+4. Belum Dapat Disimpulkan:
+   Data atau dokumen pembanding belum mencukupi untuk menghasilkan penilaian yang dapat dipertanggungjawabkan.
+
+Cantumkan kesimpulan terpisah untuk:
+- Harmonisasi Vertikal.
+- Harmonisasi Horizontal.
+- Harmonisasi Teknik Penyusunan.
+- Kesimpulan keseluruhan.
+
+### 6. KETENTUAN DAN BATASAN ANALISIS
+
+- Periksa terlebih dahulu kelayakan dokumen. Jika dokumen bukan naskah peraturan hukum yang valid (misalnya dokumen transaksi/operasional, placeholder, kosong, atau tidak lengkap), WAJIB nyatakan tidak sesuai dan cantumkan alasan serta rekomendasi perbaikannya.
+- Gunakan dokumen yang diunggah sebagai objek utama analisis.
+- Gunakan database JDIH sebagai sumber utama regulasi pembanding.
+- Jangan mengarang nomor, tahun, judul, pasal, kutipan, atau isi peraturan.
+- Jika regulasi pembanding tidak tersedia dalam database, nyatakan bahwa data pembanding belum tersedia.
+- Bedakan antara konflik norma yang teridentifikasi, potensi konflik norma, kesamaan substansi, dan rekomendasi perbaikan.
+- Jangan menganggap hasil analisis AI sebagai keputusan hukum final.
+- Pertahankan konteks kelembagaan, tugas, fungsi, dan kewenangan Badan Intelijen Negara (BIN).
+- Setiap rekomendasi harus memiliki dasar analisis yang jelas.
+- Jangan memberikan kesimpulan bahwa dokumen telah harmonis apabila masih terdapat temuan material yang belum diselesaikan.
+- Jika data tidak mencukupi, nyatakan keterbatasan analisis secara transparan.
+
+TUJUAN AKHIR:
+Menghasilkan analisis harmonisasi dokumen hukum yang komprehensif, terstruktur, objektif, dan dapat ditindaklanjuti oleh tim harmonisasi, sehingga membantu memastikan kesesuaian vertikal, horizontal, dan teknik penyusunan sebelum rancangan peraturan memasuki tahapan berikutnya.`;
       } else {
         // PERTANYAAN / DISKUSI BIASA DARI KOLOM CHAT:
         // Pastikan teks PDF sudah diekstrak jika belum tersedia agar AI bisa membaca dokumen yang diunggah.
@@ -3730,11 +4060,11 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
           typeof document !== "undefined" &&
           createPortal(
             <div
-              className="fixed inset-0 z-[99990] flex items-center justify-center bg-slate-900/70 p-3 sm:p-5 backdrop-blur-xs overflow-hidden"
+              className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/70 p-3 sm:p-5 backdrop-blur-xs overflow-hidden"
               onClick={() => setIsPembahasanModalOpen(false)}
             >
               <div
-                className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+                className="flex max-h-[94vh] w-[95vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5 shrink-0">
@@ -3759,7 +4089,79 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     onSubmit={handleUploadRapat}
                     className="space-y-4"
                   >
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    {/* Pilihan Metode Rapat (Card di Paling Atas) */}
+                    <div>
+                      <label className="mb-2 block text-xs font-bold text-slate-700">
+                        Metode Pelaksanaan Rapat <span className="text-rose-500">*</span>
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMetodeRapat("Offline");
+                            setLokasi("");
+                          }}
+                          className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition cursor-pointer ${
+                            metodeRapat === "Offline"
+                              ? "border-blue-600 bg-blue-50/70 shadow-xs"
+                              : "border-slate-200 bg-white hover:border-blue-300"
+                          }`}
+                        >
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                              metodeRapat === "Offline"
+                                ? "bg-blue-600 text-white"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            <MapPin size={17} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-slate-900">Rapat Offline</p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              Pertemuan tatap muka di ruang rapat
+                            </p>
+                          </div>
+                          {metodeRapat === "Offline" && (
+                            <CheckCircle2 size={16} className="text-blue-600 shrink-0" />
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMetodeRapat("Online");
+                            setLokasi("");
+                          }}
+                          className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition cursor-pointer ${
+                            metodeRapat === "Online"
+                              ? "border-indigo-600 bg-indigo-50/70 shadow-xs"
+                              : "border-slate-200 bg-white hover:border-indigo-300"
+                          }`}
+                        >
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                              metodeRapat === "Online"
+                                ? "bg-indigo-600 text-white"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            <ExternalLink size={17} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-slate-900">Rapat Online</p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              Pertemuan daring melalui Zoom / Google Meet
+                            </p>
+                          </div>
+                          {metodeRapat === "Online" && (
+                            <CheckCircle2 size={16} className="text-indigo-600 shrink-0" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label className="mb-1.5 block text-xs font-bold text-slate-700">
                 Judul Rapat / Agenda <span className="text-rose-500">*</span>
@@ -3786,20 +4188,195 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               )}
             </div>
 
-            <div>
+            <div className="relative z-[9999]">
               <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Tanggal Rapat <span className="text-rose-500">*</span>
+                Tanggal &amp; Waktu Rapat <span className="text-rose-500">*</span>
               </label>
-              <FormDatePicker
-                value={tanggalRapat}
-                onChange={(val: string) => {
-                  setTanggalRapat(val);
-                  if (pembahasanErrors.tanggal_rapat) {
-                    setPembahasanErrors((prev) => ({ ...prev, tanggal_rapat: undefined }));
-                  }
-                }}
-                placeholder="Pilih tanggal rapat..."
-              />
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsDateTimeOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs text-slate-700 hover:border-blue-400 focus:border-blue-500 focus:bg-white transition cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 font-medium">
+                    <Calendar size={15} className="text-blue-600 shrink-0" />
+                    <span>
+                      {tanggalRapat
+                        ? `${formatTanggalIndo(tanggalRapat.split("T")[0])} • ${
+                            tanggalRapat.split("T")[1] || "09:00"
+                          } WIB`
+                        : "Pilih tanggal & waktu rapat..."}
+                    </span>
+                  </span>
+                  <Clock size={14} className="text-slate-400 shrink-0" />
+                </button>
+
+                {isDateTimeOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-[9998]"
+                      onClick={() => setIsDateTimeOpen(false)}
+                    />
+                    <div className="absolute left-0 top-full mt-2 z-[9999] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl flex flex-col sm:flex-row gap-3 w-[340px] sm:w-[430px]">
+                    <div className="flex-1">
+                      {(() => {
+                        const dateStr =
+                          tanggalRapat.split("T")[0] ||
+                          new Date().toISOString().split("T")[0];
+                        const [yr, mo, dy] = dateStr.split("-").map(Number);
+                        const daysInMonth = new Date(yr, mo, 0).getDate();
+                        const firstDay = new Date(yr, mo - 1, 1).getDay();
+                        const monthName = new Intl.DateTimeFormat("id-ID", {
+                          month: "long",
+                          year: "numeric",
+                        }).format(new Date(yr, mo - 1, 1));
+                        const changeMonth = (delta: number) => {
+                          const d = new Date(yr, mo - 1 + delta, 1);
+                          const nextDate = `${d.getFullYear()}-${String(
+                            d.getMonth() + 1
+                          ).padStart(2, "0")}-${String(
+                            Math.min(dy, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())
+                          ).padStart(2, "0")}`;
+                          const timePart = tanggalRapat.split("T")[1] || "09:00";
+                          setTanggalRapat(`${nextDate}T${timePart}`);
+                        };
+                        return (
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <button
+                                type="button"
+                                onClick={() => changeMonth(-1)}
+                                className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                              >
+                                <ChevronLeft size={14} />
+                              </button>
+                              <span className="text-xs font-bold text-slate-800 capitalize">
+                                {monthName}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => changeMonth(1)}
+                                className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                              >
+                                <ChevronRight size={14} />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                              {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d) => (
+                                <div key={d}>{d}</div>
+                              ))}
+                            </div>
+                            <div className="grid grid-cols-7 gap-1 text-center">
+                              {Array.from({ length: firstDay }).map((_, idx) => (
+                                <div key={`empty-${idx}`} />
+                              ))}
+                              {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(
+                                (dayNum) => {
+                                  const isSelected = dayNum === dy;
+                                  return (
+                                    <button
+                                      key={dayNum}
+                                      type="button"
+                                      onClick={() => {
+                                        const nextDate = `${yr}-${String(mo).padStart(
+                                          2,
+                                          "0"
+                                        )}-${String(dayNum).padStart(2, "0")}`;
+                                        const timePart = tanggalRapat.split("T")[1] || "09:00";
+                                        setTanggalRapat(`${nextDate}T${timePart}`);
+                                      }}
+                                      className={`h-7 w-7 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                                        isSelected
+                                          ? "bg-blue-600 text-white"
+                                          : "text-slate-700 hover:bg-blue-50"
+                                      }`}
+                                    >
+                                      {dayNum}
+                                    </button>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                    <div className="flex flex-col border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-3">
+                      <div className="grid grid-cols-2 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                        <span>Jam</span>
+                        <span>Menit</span>
+                      </div>
+                      <div className="flex gap-1.5">
+                      <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
+                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0")).map(
+                          (h) => {
+                            const activeH = (tanggalRapat.split("T")[1] || "09:00").split(":")[0];
+                            return (
+                              <button
+                                key={h}
+                                type="button"
+                                onClick={() => {
+                                  const datePart =
+                                    tanggalRapat.split("T")[0] ||
+                                    new Date().toISOString().split("T")[0];
+                                  const minPart =
+                                    (tanggalRapat.split("T")[1] || "09:00").split(":")[1] || "00";
+                                  setTanggalRapat(`${datePart}T${h}:${minPart}`);
+                                }}
+                                className={`w-full rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
+                                  activeH === h
+                                    ? "bg-blue-600 text-white"
+                                    : "text-slate-700 hover:bg-blue-50"
+                                }`}
+                              >
+                                {h}
+                              </button>
+                            );
+                          }
+                        )}
+                      </div>
+                      <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
+                        {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0")).map(
+                          (m) => {
+                            const activeM =
+                              (tanggalRapat.split("T")[1] || "09:00").split(":")[1] || "00";
+                            return (
+                              <button
+                                key={m}
+                                type="button"
+                                onClick={() => {
+                                  const datePart =
+                                    tanggalRapat.split("T")[0] ||
+                                    new Date().toISOString().split("T")[0];
+                                  const hourPart =
+                                    (tanggalRapat.split("T")[1] || "09:00").split(":")[0] || "09";
+                                  setTanggalRapat(`${datePart}T${hourPart}:${m}`);
+                                }}
+                                className={`w-full rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
+                                  activeM === m
+                                    ? "bg-blue-600 text-white"
+                                    : "text-slate-700 hover:bg-blue-50"
+                                }`}
+                              >
+                                {m}
+                              </button>
+                            );
+                          }
+                        )}
+                      </div>
+                    </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsDateTimeOpen(false)}
+                      className="sm:hidden w-full rounded-xl bg-blue-600 py-1.5 text-xs font-bold text-white"
+                    >
+                      Selesai
+                    </button>
+                  </div>
+                  </>
+                )}
+              </div>
               {pembahasanErrors.tanggal_rapat && (
                 <p className="mt-1 text-[11px] font-medium text-rose-600 flex items-center gap-1">
                   <AlertCircle size={12} /> {pembahasanErrors.tanggal_rapat}
@@ -3808,39 +4385,9 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
             </div>
 
             <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-700">
-                  {metodeRapat === "Offline" ? "Lokasi / Tempat Rapat" : "Link Meeting Online"}
-                </label>
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMetodeRapat("Offline");
-                      setLokasi("");
-                    }}
-                    className={`rounded-md px-2.5 py-1 transition cursor-pointer ${metodeRapat === "Offline"
-                        ? "bg-white text-blue-600 shadow-xs"
-                        : "text-slate-600 hover:text-slate-800"
-                      }`}
-                  >
-                    Offline
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMetodeRapat("Online");
-                      setLokasi("");
-                    }}
-                    className={`rounded-md px-2.5 py-1 transition cursor-pointer ${metodeRapat === "Online"
-                        ? "bg-white text-blue-600 shadow-xs"
-                        : "text-slate-600 hover:text-slate-800"
-                      }`}
-                  >
-                    Online
-                  </button>
-                </div>
-              </div>
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                {metodeRapat === "Offline" ? "Lokasi / Tempat Rapat" : "Link Meeting Online"}
+              </label>
               <input
                 type={metodeRapat === "Online" ? "url" : "text"}
                 value={lokasi}
@@ -3852,6 +4399,87 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 }
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10"
               />
+            </div>
+
+            <div className="md:col-span-3">
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                Unggah Dokumentasi &amp; Evidence Rapat (Foto / PDF)
+              </label>
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 transition hover:border-blue-400 hover:bg-blue-50/30">
+                <div className="flex flex-col items-center justify-center text-center">
+                  <Upload size={16} className="mb-1.5 text-blue-600" />
+                  <p className="text-xs font-bold text-slate-700">
+                    {fileDokumentasi.length > 0
+                      ? `${fileDokumentasi.length} file dokumentasi/evidence dipilih`
+                      : "Pilih foto dokumentasi atau evidence rapat"}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Bisa pilih lebih dari 1 file • JPG, PNG, atau PDF
+                  </p>
+                </div>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*,application/pdf"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    const validFiles: File[] = [];
+                    for (const f of files) {
+                      const isAllowedType =
+                        ["image/png", "image/jpeg", "image/jpg", "application/pdf"].includes(f.type) ||
+                        /\.(png|jpe?g|pdf)$/i.test(f.name);
+                      if (!isAllowedType) {
+                        toast.error(`File "${f.name}" ditolak: format harus PNG, JPEG, JPG, atau PDF`);
+                        continue;
+                      }
+                      if (f.size > 10 * 1024 * 1024) {
+                        toast.error(`File "${f.name}" ditolak: ukuran maksimal 10 MB`);
+                        continue;
+                      }
+                      validFiles.push(f);
+                    }
+                    if (validFiles.length > 0) {
+                      setFileDokumentasi((prev) => [...prev, ...validFiles]);
+                    }
+                    e.target.value = "";
+                  }}
+                  className="hidden"
+                />
+              </label>
+              {fileDokumentasi.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {fileDokumentasi.map((docFile, idx) => (
+                    <div
+                      key={`${docFile.name}-${idx}`}
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
+                    >
+                      <span className="truncate max-w-[180px]">{docFile.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const objectUrl = URL.createObjectURL(docFile);
+                          setPreviewPdfUrl(objectUrl);
+                          setPreviewPdfTitle(`Preview Dokumentasi: ${docFile.name}`);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-600 hover:bg-blue-100 cursor-pointer"
+                        title="Preview file"
+                      >
+                        <Eye size={12} />
+                        <span>Preview</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFileDokumentasi((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="md:col-span-3">
@@ -4081,14 +4709,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             {isAdmin && (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  if (confirm("Hapus data rapat ini?")) {
-                                    deletePembahasan(item.id, {
-                                      onSuccess: () =>
-                                        toast.success("Data rapat berhasil dihapus"),
-                                    });
-                                  }
-                                }}
+                                onClick={() =>
+                                  setDeleteRapatTarget({
+                                    id: item.id,
+                                    title: item.judul_rapat,
+                                  })
+                                }
                                 className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition cursor-pointer"
                                 title="Hapus"
                               >
@@ -4102,18 +4728,43 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                         {fileUrl && (
                           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                             <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col h-[680px] overflow-hidden">
-                              <div className="flex items-center gap-2.5 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
-                                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-600 text-white">
-                                  <Scale size={15} />
+                              <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white">
+                                    <Scale size={15} />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <h6 className="text-xs font-bold text-slate-800">
+                                      Asisten Chat
+                                    </h6>
+                                    <p className="text-[10px] text-slate-500 truncate">
+                                      Komparasi dokumen pembahasan: {item.judul_rapat}
+                                    </p>
+                                  </div>
                                 </div>
-                                <div>
-                                  <h6 className="text-xs font-bold text-slate-800">
-                                    Asisten Chat
-                                  </h6>
-                                  <p className="text-[10px] text-slate-500">
-                                    Komparasi dokumen pembahasan: {item.judul_rapat}
-                                  </p>
-                                </div>
+                                <button
+                                  type="button"
+                                  disabled={
+                                    !!pembahasanLoading[item.id] ||
+                                    isAiLoading ||
+                                    Object.values(pembahasanLoading).some(Boolean)
+                                  }
+                                  onClick={() =>
+                                    handleSendPembahasanChat(
+                                      item,
+                                      "Uji harmonisasi masih dalam proses, harap tunggu...",
+                                      true
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 disabled:opacity-50 transition cursor-pointer shrink-0"
+                                >
+                                  <Sparkles size={12} />
+                                  <span>
+                                    {pembahasanLoading[item.id]
+                                      ? "Sedang Mengomparasi..."
+                                      : "Uji Harmonisasi"}
+                                  </span>
+                                </button>
                               </div>
                               <div className="flex-1 p-4 overflow-y-auto bg-slate-50/30 text-xs text-slate-600 space-y-3 custom-scrollbar">
                                 {(pembahasanChats[item.id] || []).length === 0 ? (
@@ -4159,8 +4810,27 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                               {msg.time}
                                             </span>
                                           </div>
-                                          <div className="prose prose-xs max-w-none break-words text-slate-800">
-                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                          <div className="prose prose-xs max-w-none break-words text-slate-800 leading-relaxed">
+                                            <ReactMarkdown
+                                              remarkPlugins={[remarkGfm]}
+                                              components={{
+                                                h1: ({ node, ...props }) => <h1 className="text-sm font-bold text-slate-900 mt-3 mb-1.5" {...props} />,
+                                                h2: ({ node, ...props }) => <h2 className="text-xs font-bold text-slate-900 mt-3 mb-1.5" {...props} />,
+                                                h3: ({ node, ...props }) => <h3 className="text-xs font-bold text-slate-800 mt-2.5 mb-1" {...props} />,
+                                                p: ({ node, ...props }) => <p className="mb-2 last:mb-0 text-xs leading-relaxed" {...props} />,
+                                                ul: ({ node, ...props }) => <ul className="list-disc pl-4 mb-2 space-y-1 text-xs" {...props} />,
+                                                ol: ({ node, ...props }) => <ol className="list-decimal pl-4 mb-2 space-y-1 text-xs" {...props} />,
+                                                li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
+                                                table: ({ node, ...props }) => (
+                                                  <div className="my-2.5 overflow-x-auto rounded-xl border border-slate-200">
+                                                    <table className="w-full border-collapse text-left text-[11px]" {...props} />
+                                                  </div>
+                                                ),
+                                                thead: ({ node, ...props }) => <thead className="bg-amber-50/80 text-slate-800" {...props} />,
+                                                th: ({ node, ...props }) => <th className="border-b border-r last:border-r-0 border-slate-200 px-2.5 py-2 font-bold" {...props} />,
+                                                td: ({ node, ...props }) => <td className="border-b border-r last:border-r-0 border-slate-100 px-2.5 py-2 align-top" {...props} />,
+                                              }}
+                                            >
                                               {msg.text}
                                             </ReactMarkdown>
                                           </div>
@@ -4170,14 +4840,17 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                   })
                                 )}
                                 {pembahasanLoading[item.id] && (
-                                  <div className="flex justify-start">
-                                    <div className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-500 shadow-2xs">
-                                      Sedang memproses...
+                                  <div className="flex items-start gap-2.5">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs">
+                                      <Scale size={15} />
+                                    </div>
+                                    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs font-medium text-amber-800 shadow-2xs">
+                                      Uji harmonisasi masih dalam proses, harap tunggu...
                                     </div>
                                   </div>
                                 )}
                               </div>
-                              <div className="border-t border-slate-100 bg-white p-3 space-y-2">
+                              <div className="border-t border-slate-100 bg-white p-3">
                                 <form
                                   onSubmit={(e) => {
                                     e.preventDefault();
@@ -4194,7 +4867,11 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                         [item.id]: e.target.value,
                                       }))
                                     }
-                                    disabled={!!pembahasanLoading[item.id]}
+                                    disabled={
+                                    !!pembahasanLoading[item.id] ||
+                                    isAiLoading ||
+                                    Object.values(pembahasanLoading).some(Boolean)
+                                  }
                                     placeholder="Ketik pertanyaan atau instruksi komparasi..."
                                     className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs outline-none focus:border-amber-500 focus:bg-white transition disabled:opacity-50"
                                   />
@@ -4209,27 +4886,6 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                     <Send size={13} />
                                   </button>
                                 </form>
-                                <div className="flex justify-end">
-                                  <button
-                                    type="button"
-                                    disabled={!!pembahasanLoading[item.id]}
-                                    onClick={() =>
-                                      handleSendPembahasanChat(
-                                        item,
-                                        "Uji harmonisasi masih dalam proses, harap tunggu...",
-                                        true
-                                      )
-                                    }
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50 transition cursor-pointer"
-                                  >
-                                    <Sparkles size={13} />
-                                    <span>
-                                      {pembahasanLoading[item.id]
-                                        ? "Sedang Mengomparasi..."
-                                        : "Uji Harmonisasi Dokumen Ini"}
-                                    </span>
-                                  </button>
-                                </div>
                               </div>
                             </div>
 
@@ -4258,6 +4914,62 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
             </div>
           )}
         </div>
+
+        {/* Modal Konfirmasi Hapus Rapat Custom */}
+        {deleteRapatTarget &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs overflow-hidden"
+              onClick={() => setDeleteRapatTarget(null)}
+            >
+              <div
+                className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+                    <Trash2 size={18} />
+                  </div>
+                  <div>
+                    <h5 className="text-sm font-bold text-slate-900">
+                      Hapus Data Rapat Pembahasan?
+                    </h5>
+                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                      Apakah Anda yakin ingin menghapus data rapat{" "}
+                      <strong className="text-slate-800">
+                        &ldquo;{deleteRapatTarget.title}&rdquo;
+                      </strong>
+                      ? Tindakan ini tidak dapat dibatalkan.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-5 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeleteRapatTarget(null)}
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetId = deleteRapatTarget.id;
+                      setDeleteRapatTarget(null);
+                      deletePembahasan(targetId, {
+                        onSuccess: () => toast.success("Data rapat berhasil dihapus"),
+                      });
+                    }}
+                    className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 transition cursor-pointer"
+                  >
+                    Ya, Hapus
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )}
 
         {/* Modal Preview PDF */}
         {previewPdfUrl &&

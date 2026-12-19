@@ -40,7 +40,7 @@ const ensureDraftColumns = async () => {
                 id SERIAL PRIMARY KEY,
                 draft_id INT NOT NULL,
                 judul_rapat VARCHAR(255) NOT NULL,
-                tanggal_rapat DATE NOT NULL,
+                tanggal_rapat TIMESTAMP NOT NULL,
                 lokasi VARCHAR(255),
                 keterangan TEXT,
                 file_notulensi VARCHAR(255),
@@ -444,8 +444,8 @@ const addPembahasan = async (draftId, data) => {
         keterangan || null,
     ]);
 
-    // Update status tahapan jika masih Pengajuan atau Proses
-    await pool.query(`UPDATE draft_peraturan SET tahapan = 'Pembahasan', status = 'Pembahasan', updated_at = NOW() WHERE id = $1`, [draftId]);
+    // Pertahankan tahapan saat ini (Step 4: Harmonisasi) agar tidak kembali ke Step 3
+    await pool.query(`UPDATE draft_peraturan SET updated_at = NOW() WHERE id = $1`, [draftId]);
 
     return res.rows[0];
 };

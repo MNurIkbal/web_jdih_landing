@@ -22,6 +22,9 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 import { useWebSumaryDashboard, useWebSumaryGrafik } from "@/feature/web";
 import { usePengajuanList } from "@/feature/pengajuan-peraturan/hooks/PengajuanPeraturan.hooks";
 
@@ -305,38 +308,38 @@ export default function DashboardPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
             <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
               <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Tahap 1</span>
-              <p className="text-xs font-bold text-slate-700 mt-0.5">Pengajuan Draf</p>
+              <p className="text-xs font-bold text-slate-700 mt-0.5">Pengajuan</p>
               <p className="text-2xl font-black text-blue-700 mt-2">
                 {isLoadingSummary ? "..." : (pengajuanStats?.pengajuan ?? 0)}
               </p>
-              <span className="text-[10px] text-slate-400">Verifikasi Dokumen</span>
-            </div>
-
-            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
-              <span className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider">Tahap 2</span>
-              <p className="text-xs font-bold text-slate-700 mt-0.5">Pembahasan</p>
-              <p className="text-2xl font-black text-indigo-700 mt-2">
-                {isLoadingSummary ? "..." : (pengajuanStats?.pembahasan ?? 0)}
-              </p>
-              <span className="text-[10px] text-slate-400">Rapat & Notulensi</span>
-            </div>
-
-            <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
-              <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Tahap 3</span>
-              <p className="text-xs font-bold text-slate-700 mt-0.5">Harmonisasi</p>
-              <p className="text-2xl font-black text-amber-700 mt-2">
-                {isLoadingSummary ? "..." : (pengajuanStats?.harmonisasi ?? 0)}
-              </p>
-              <span className="text-[10px] text-slate-400">Penyelarasan Norma</span>
+              <span className="text-[10px] text-slate-400">Input Data &amp; Dokumen Usulan</span>
             </div>
 
             <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4">
-              <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider">Tahap 4</span>
+              <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider">Tahap 2</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Persetujuan</p>
               <p className="text-2xl font-black text-purple-700 mt-2">
                 {isLoadingSummary ? "..." : (pengajuanStats?.persetujuan ?? 0)}
               </p>
-              <span className="text-[10px] text-slate-400">Penetapan Pejabat</span>
+              <span className="text-[10px] text-slate-400">Keputusan Persetujuan Admin</span>
+            </div>
+
+            <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+              <span className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider">Tahap 3</span>
+              <p className="text-xs font-bold text-slate-700 mt-0.5">Daftar Prosun &amp; Non-Prosun</p>
+              <p className="text-2xl font-black text-indigo-700 mt-2">
+                {isLoadingSummary ? "..." : (pengajuanStats?.pembahasan ?? 0)}
+              </p>
+              <span className="text-[10px] text-slate-400">Klasifikasi &amp; Pengelompokan</span>
+            </div>
+
+            <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-4">
+              <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Tahap 4</span>
+              <p className="text-xs font-bold text-slate-700 mt-0.5">Pembahasan &amp; Harmonisasi</p>
+              <p className="text-2xl font-black text-amber-700 mt-2">
+                {isLoadingSummary ? "..." : (pengajuanStats?.harmonisasi ?? 0)}
+              </p>
+              <span className="text-[10px] text-slate-400">Rapat &amp; Penyelarasan Norma</span>
             </div>
 
             <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
@@ -345,7 +348,115 @@ export default function DashboardPage() {
               <p className="text-2xl font-black text-emerald-700 mt-2">
                 {isLoadingSummary ? "..." : ((pengajuanStats?.penetapan ?? 0) + (pengajuanStats?.selesai ?? 0))}
               </p>
-              <span className="text-[10px] text-slate-400">Pengundangan Resmi</span>
+              <span className="text-[10px] text-slate-400">Pengundangan &amp; Publikasi Resmi</span>
+            </div>
+          </div>
+        </section>
+
+        {/* DISTRIBUSI TAHAPAN & KOMPOSISI PRODUK HUKUM (APEXCHARTS) */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-7">
+          {/* Pie / Donut Chart: Distribusi Tahapan Regulasi */}
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <BarChart3 size={18} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Status Keseluruhan Pengajuan
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Proporsi draf aktif, selesai ditetapkan, dan ditolak/revisi
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="min-h-[340px] flex items-center justify-center">
+              <ReactApexChart
+                type="donut"
+                height={340}
+                width="100%"
+                series={[
+                  (pengajuanStats?.pengajuan ?? 0) +
+                    (pengajuanStats?.persetujuan ?? 0) +
+                    (pengajuanStats?.pembahasan ?? 0) +
+                    (pengajuanStats?.harmonisasi ?? 0),
+                  (pengajuanStats?.penetapan ?? 0) + (pengajuanStats?.selesai ?? 0),
+                  pengajuanStats?.ditolak ?? 0,
+                ]}
+                options={{
+                  labels: [
+                    "Dalam Proses",
+                    "Ditetapkan / Selesai",
+                    "Ditolak / Perbaikan",
+                  ],
+                  colors: ["#2563eb", "#10b981", "#f43f5e"],
+                  legend: { position: "bottom", fontSize: "11px" },
+                  dataLabels: { enabled: true },
+                  plotOptions: {
+                    pie: {
+                      donut: {
+                        size: "62%",
+                      },
+                    },
+                  },
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Bar Chart: Komposisi Produk Hukum */}
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <BarChart3 size={18} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Komposisi Produk Hukum
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Perbandingan jumlah dokumen berdasarkan kategori
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="min-h-[340px]">
+              <ReactApexChart
+                type="bar"
+                height={340}
+                width="100%"
+                series={[
+                  {
+                    name: "Jumlah Dokumen",
+                    data: [
+                      summaryData?.dokumen?.peraturan ?? 0,
+                      summaryData?.dokumen?.keputusan ?? 0,
+                      summaryData?.dokumen?.perundangan ?? 0,
+                      summaryData?.berita?.total ?? 0,
+                    ],
+                  },
+                ]}
+                options={{
+                  chart: { toolbar: { show: false } },
+                  xaxis: {
+                    categories: ["Peraturan", "Keputusan", "Perundang-Undangan", "Berita"],
+                    labels: { style: { fontSize: "11px" } },
+                  },
+                  colors: ["#2563eb", "#4f46e5", "#f59e0b", "#10b981"],
+                  plotOptions: {
+                    bar: {
+                      distributed: true,
+                      borderRadius: 8,
+                      columnWidth: "48%",
+                    },
+                  },
+                  legend: { show: false },
+                  dataLabels: { enabled: true },
+                }}
+              />
             </div>
           </div>
         </section>

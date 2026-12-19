@@ -21,8 +21,17 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-    const allowedExts = [".pdf", ".doc", ".docx", ".rtf", ".odt"];
     const ext = path.extname(file.originalname).toLowerCase();
+    if (file.fieldname === "file_dokumentasi") {
+        const allowedDocExts = [".png", ".jpeg", ".jpg", ".pdf"];
+        const allowedDocMimes = ["image/png", "image/jpeg", "image/jpg", "application/pdf"];
+        if (allowedDocExts.includes(ext) || allowedDocMimes.includes(file.mimetype)) {
+            return cb(null, true);
+        }
+        return cb(new Error("File dokumentasi harus berformat PNG, JPEG, JPG, atau PDF"), false);
+    }
+
+    const allowedExts = [".pdf", ".doc", ".docx", ".rtf", ".odt"];
     if (allowedExts.includes(ext) || file.mimetype === "application/pdf") {
         cb(null, true);
     } else {

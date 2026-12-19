@@ -280,7 +280,8 @@ const updateTahapan = async (req, res) => {
 const addPembahasan = async (req, res) => {
     try {
         const { judul_rapat, tanggal_rapat, lokasi, keterangan } = req.body;
-        const fileNotulensi = req.file?.filename || null;
+        const fileNotulensi =
+            req.files?.file_notulensi?.[0]?.filename || req.file?.filename || null;
 
         if (!judul_rapat || !judul_rapat.trim()) {
             return res.status(400).json({ success: false, message: "Judul rapat wajib diisi" });
@@ -852,6 +853,49 @@ const uploadRevisedPdf = async (req, res) => {
     }
 };
 
+const extractPembahasanText = async (req, res) => {
+    try {
+        const { pembahasanId } = req.params;
+        const pool = require("../config/database");
+        const path = require("path");
+        const fs = require("fs");
+        const { extractTextFromPdf } = require("../utils/pdfToText");
+
+        const q = await pool.query(
+            "SELECT id, judul_rapat, file_notulensi FROM draft_peraturan_pembahasan WHERE id = $1",
+            [pembahasanId]
+        );
+        const row = q.rows[0];
+        if (!row || !row.file_notulensi) {
+            return res.status(404).json({ success: false, message: "File pembahasan tidak ditemukan" });
+        }
+
+        const filePath = path.join(
+            __dirname,
+            "../uploads/pengajuan-peraturan",
+            path.basename(row.file_notulensi)
+        );
+        if (!fs.existsSync(filePath)) {
+            return res.status(404).json({ success: false, message: "Berkas PDF tidak ditemukan di server" });
+        }
+
+        const extractedText = await extractTextFromPdf(filePath);
+        console.log("==================================================");
+        console.log(`[EXTRACT PEMBAHASAN PDF] ID: ${pembahasanId} | File: ${row.file_notulensi}`);
+        console.log(`[EXTRACT PEMBAHASAN PDF] Total Karakter: ${extractedText?.length || 0}`);
+        console.log(`[EXTRACT PEMBAHASAN PDF] Preview:\n${(extractedText || "").slice(0, 500)}`);
+        console.log("==================================================");
+
+        return res.json({
+            success: true,
+            data: { text: extractedText || "" },
+        });
+    } catch (err) {
+        console.error("Error extractPembahasanText:", err);
+        return res.status(500).json({ success: false, message: "Gagal mengekstrak teks PDF pembahasan" });
+    }
+};
+
 module.exports = {
     getOptions,
     getAll,
@@ -860,6 +904,7 @@ module.exports = {
     update,
     updateTahapan,
     addPembahasan,
+    extractPembahasanText,
     deletePembahasan,
     submitHarmonisasi,
     addPersetujuan,

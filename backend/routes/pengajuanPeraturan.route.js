@@ -49,11 +49,15 @@ router.put("/:id/tahapan", pengajuanController.updateTahapan);
 // Tahap 3: Pembahasan (upload hasil rapat - Khusus role admin)
 router.post(
     "/:id/pembahasan",
-    requireRole("admin"),
-    upload.single("file_notulensi"),
+    requireRole("admin", "pengguna"),
+    upload.fields([
+        { name: "file_notulensi", maxCount: 1 },
+        { name: "file_dokumentasi", maxCount: 10 },
+    ]),
     pengajuanController.addPembahasan
 );
-router.delete("/pembahasan/:pembahasanId", requireRole("admin"), pengajuanController.deletePembahasan);
+router.delete("/pembahasan/:pembahasanId", requireRole("admin", "pengguna"), pengajuanController.deletePembahasan);
+router.get("/pembahasan/:pembahasanId/extract-text", pengajuanController.extractPembahasanText);
 
 // Tahap 4: Pembahasan & Harmonisasi (Admin & Pengguna)
 router.post(

@@ -135,6 +135,29 @@ export const PembahasanRapatSchema = z.object({
       (file) => !(file instanceof File) || file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"),
       "Format file notulensi harus berformat PDF"
     ),
+  file_dokumentasi: z
+    .array(z.any())
+    .optional()
+    .refine(
+      (files) =>
+        !files ||
+        files.every(
+          (file) =>
+            !(file instanceof File) || file.size <= 10 * 1024 * 1024
+        ),
+      "Ukuran setiap file dokumentasi/evidence maksimal 10 MB"
+    )
+    .refine(
+      (files) =>
+        !files ||
+        files.every((file) => {
+          if (!(file instanceof File)) return true;
+          const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "application/pdf"];
+          const allowedExt = /\.(png|jpe?g|pdf)$/i.test(file.name);
+          return allowedTypes.includes(file.type) || allowedExt;
+        }),
+      "Format file dokumentasi/evidence hanya boleh PNG, JPEG, JPG, atau PDF"
+    ),
 });
 
 export type PembahasanRapatFormValues = z.infer<typeof PembahasanRapatSchema>;

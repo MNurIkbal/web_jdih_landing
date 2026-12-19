@@ -35,7 +35,7 @@ const EmptyState = ({ onSelect }: { onSelect: (text: string) => void }) => {
       <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary/70 text-white flex items-center justify-center mb-4 shadow-lg">
         <Sparkles size={26} />
       </div>
-      <h2 className="text-lg font-semibold mb-1">Asisten JDIH Intelijen</h2>
+      <h2 className="text-lg font-semibold mb-1">AI LARAS</h2>
       <p className="text-sm text-muted-foreground mb-4 max-w-md leading-relaxed">
         Temukan informasi peraturan dan dokumen hukum yang berkaitan dengan{" "}
         <span className="font-medium text-foreground">
@@ -340,7 +340,7 @@ export default function AsistenAIContent() {
             </div>
             <div>
               <div className="font-semibold text-sm">
-                Asisten Hukum Intelijen
+                AI LARAS
               </div>
               <div className="text-xs text-muted-foreground">
                 JDIH Badan Intelijen Negara

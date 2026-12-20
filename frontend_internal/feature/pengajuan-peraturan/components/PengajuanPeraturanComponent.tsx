@@ -204,7 +204,7 @@ export default function PengajuanPeraturanComponent({
       (item) => item.status !== "Ditetapkan" && (item as any).status !== "Selesai"
     );
     if (userRole === "admin") {
-      const hiddenStatuses = ["Draft", "Ditolak", "Revisi"];
+      const hiddenStatuses = ["Draft", "Revisi"];
       return baseFiltered.filter((item) => !hiddenStatuses.includes(item.status));
     }
     return baseFiltered;
@@ -220,7 +220,7 @@ export default function PengajuanPeraturanComponent({
       (item) => item.status !== "Ditetapkan" && (item as any).status !== "Selesai"
     );
     if (userRole === "admin") {
-      const hiddenStatuses = ["Draft", "Ditolak", "Revisi"];
+      const hiddenStatuses = ["Draft", "Revisi"];
       return base.filter((item) => !hiddenStatuses.includes(item.status));
     }
     return base;
@@ -408,7 +408,7 @@ export default function PengajuanPeraturanComponent({
                     className="fixed inset-0 z-40"
                     onClick={() => setOpenDropdownId(null)}
                   />
-                  <div className="absolute right-0 top-full mt-1.5 z-50 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute right-0 top-full mt-1.5 z-[9999] w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
                     <button
                       type="button"
                       onClick={() => {
@@ -1689,9 +1689,13 @@ function DetailTahapanModal({
         setActiveTab("Pembahasan");
       }
     } else if (draft?.tahapan) {
-      setActiveTab(draft.tahapan);
+      if (isPengguna && draft?.status === "Ditolak") {
+        setActiveTab("Pengajuan");
+      } else {
+        setActiveTab(draft.tahapan);
+      }
     }
-  }, [draft?.tahapan, activeModule, isPengguna]);
+  }, [draft?.tahapan, draft?.status, activeModule, isPengguna]);
 
   if (!mounted) return null;
 
@@ -1955,8 +1959,8 @@ function TabPengajuan({
 
         {/* Tombol Aksi Verifikator vs Pengguna */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          {/* Aksi untuk Pengguna mengirim ke Verifikator (saat status Draft atau Ditolak) */}
-          {(isDraftStatus || isDitolak) && (
+          {/* Aksi untuk Pengguna mengirim ke Verifikator (hanya saat status Draft atau Revisi; jika Ditolak tidak bisa dikirim lagi) */}
+          {(isDraftStatus || draft.status === "Revisi") && (
             <button
               type="button"
               disabled={isPending}
@@ -1967,7 +1971,7 @@ function TabPengajuan({
               <span>
                 {isPending
                   ? "Mengirim..."
-                  : isDitolak
+                  : draft.status === "Revisi"
                     ? "Kirim Pengajuan Ulang"
                     : "Submit Dokumen ke Verifikator"}
               </span>
@@ -2215,19 +2219,51 @@ function TabPembahasan({
 }) {
   const { mutate: updateTahap, isPending: isUpdatingTahap } = useUpdateTahapanPengajuan();
 
+  const jenisLower = String((draft as any).jenis || "").toLowerCase();
+  const initialKategori: "Prosun" | "Non-Prosun" | null = jenisLower.includes("non")
+    ? "Non-Prosun"
+    : jenisLower.includes("program penyusunan") || jenisLower.includes("prosun")
+      ? "Prosun"
+      : null;
+
   const storageKey = `prosun_kategori_${draft.id}`;
+  const alasanStorageKey = `prosun_alasan_${draft.id}`;
   const [selectedKategori, setSelectedKategori] = useState<"Prosun" | "Non-Prosun" | null>(() => {
     if (typeof window !== "undefined") {
       const saved = window.localStorage.getItem(storageKey);
       if (saved === "Prosun" || saved === "Non-Prosun") return saved;
     }
-    return null;
+    return initialKategori;
   });
+
+  const [alasanPerubahan, setAlasanPerubahan] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return window.localStorage.getItem(alasanStorageKey) || "";
+    }
+    return "";
+  });
+
+  useEffect(() => {
+    if (!selectedKategori && initialKategori) {
+      setSelectedKategori(initialKategori);
+    }
+  }, [initialKategori, selectedKategori]);
+
+  const isChangedByAdmin = Boolean(
+    initialKategori && selectedKategori && selectedKategori !== initialKategori
+  );
 
   const handleSelectKategori = (kategori: "Prosun" | "Non-Prosun") => {
     setSelectedKategori(kategori);
     if (typeof window !== "undefined") {
       window.localStorage.setItem(storageKey, kategori);
+    }
+  };
+
+  const handleAlasanChange = (val: string) => {
+    setAlasanPerubahan(val);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(alasanStorageKey, val);
     }
   };
 
@@ -2243,12 +2279,18 @@ function TabPembahasan({
       return;
     }
 
+    if (isChangedByAdmin && !alasanPerubahan.trim()) {
+      toast.error("Alasan perubahan klasifikasi wajib diisi!");
+      return;
+    }
+
     updateTahap(
       {
         id: draft.id,
         payload: {
           tahapan: "Harmonisasi",
           status: "Harmonisasi",
+          ...(isChangedByAdmin ? { catatan_verifikasi: alasanPerubahan.trim() } : {}),
         },
       },
       {
@@ -2288,10 +2330,10 @@ function TabPembahasan({
         ) : (
           <button
             type="button"
-            disabled={isUpdatingTahap || !selectedKategori}
+            disabled={isUpdatingTahap || !selectedKategori || (isChangedByAdmin && !alasanPerubahan.trim())}
             onClick={handleLanjutKeHarmonisasi}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-sm transition shrink-0 ${
-              !selectedKategori
+              !selectedKategori || (isChangedByAdmin && !alasanPerubahan.trim())
                 ? "bg-slate-200 text-slate-400 cursor-not-allowed"
                 : "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
             }`}
@@ -2405,6 +2447,32 @@ function TabPembahasan({
         </button>
 
     </div>
+
+      {isChangedByAdmin && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-2.5">
+          <label className="block text-sm font-bold text-amber-900">
+            Alasan Perubahan Klasifikasi <span className="text-rose-600">*</span>
+          </label>
+          <p className="text-xs text-amber-800">
+            Klasifikasi diubah dari pilihan awal pengaju (
+            <strong>
+              {initialKategori === "Prosun"
+                ? "Program Penyusunan Peraturan"
+                : "Non Program Penyusunan Peraturan"}
+            </strong>
+            ). Wajib sertakan alasan perubahan.
+          </p>
+          <textarea
+            rows={3}
+            required
+            disabled={isBelumMasukProsun || isSudahLanjutHarmonisasi}
+            value={alasanPerubahan}
+            onChange={(e) => handleAlasanChange(e.target.value)}
+            placeholder="Tuliskan alasan perubahan klasifikasi Prosun / Non-Prosun..."
+            className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-amber-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+          />
+        </div>
+      )}
     </div>
   );
 }

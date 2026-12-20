@@ -6,6 +6,8 @@ const getAll = async ({
     page = 1,
     size = 10,
     status = "",
+    userRole = "",
+    createdBy = null,
 } = {}) => {
     page = Number(page);
     size = Number(size);
@@ -34,6 +36,8 @@ const getAll = async ({
             page,
             size,
             status,
+            userRole,
+            createdBy,
         });
 
     const totalPages =

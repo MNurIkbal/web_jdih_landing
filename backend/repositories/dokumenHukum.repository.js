@@ -58,6 +58,8 @@ const findAll = async ({
     page = 1,
     size = 10,
     status = "",
+    userRole = "",
+    createdBy = null,
 }) => {
     const offset = (page - 1) * size;
     const conditions = ["d.deleted_at IS NULL"];
@@ -88,6 +90,16 @@ const findAll = async ({
         idx++;
     }
 
+    if (String(userRole).toLowerCase() === "pengguna") {
+        if (createdBy) {
+            conditions.push(`(d.created_by = $${idx} OR dp.created_by = $${idx})`);
+            values.push(Number(createdBy));
+            idx++;
+        } else {
+            conditions.push("1 = 0");
+        }
+    }
+
     const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
     const dataQuery = `
@@ -116,6 +128,7 @@ const findAll = async ({
             d.updated_at,
             ${MASTER_SELECT}
         FROM dokumen_hukum d
+        LEFT JOIN draft_peraturan dp ON dp.id = d.draft_id
         ${MASTER_JOINS}
         ${whereClause}
         ORDER BY d.id DESC
@@ -126,6 +139,7 @@ const findAll = async ({
     const countQuery = `
         SELECT COUNT(*) AS total
         FROM dokumen_hukum d
+        LEFT JOIN draft_peraturan dp ON dp.id = d.draft_id
         ${MASTER_JOINS}
         ${whereClause}
     `;

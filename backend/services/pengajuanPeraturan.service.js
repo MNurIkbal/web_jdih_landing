@@ -27,6 +27,10 @@ const update = async (id, data) => {
 };
 
 const updateTahap = async (id, tahapan, status, catatan_verifikasi, status_penunjukan_pejabat) => {
+    const existing = await pengajuanRepo.findById(id);
+    if (existing && existing.status === "Ditolak") {
+        throw new Error("Pengajuan yang sudah ditolak tidak dapat dikirim atau diproses ulang.");
+    }
     return await pengajuanRepo.updateTahapan(id, tahapan, status, catatan_verifikasi, status_penunjukan_pejabat);
 };
 

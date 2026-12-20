@@ -265,7 +265,7 @@ export default function DataTable<T>({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
+      <div className="overflow-visible rounded-2xl border border-slate-200 bg-white shadow-[0_4px_20px_rgba(15,23,42,0.04)]">
         <div className="flex flex-col gap-4 border-b border-slate-100 bg-white px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500">Tampilkan</span>
@@ -360,7 +360,7 @@ export default function DataTable<T>({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto lg:overflow-visible">
           <table className="w-full min-w-[900px] border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">

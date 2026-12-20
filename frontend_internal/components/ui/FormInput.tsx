@@ -56,7 +56,7 @@ const FormInput = forwardRef<
             w-full
             rounded-lg
             border
-            bg-white
+            ${props.readOnly ? "bg-slate-100 text-slate-600 cursor-not-allowed" : "bg-white"}
             px-3
             text-sm
             text-slate-700

@@ -96,6 +96,7 @@ const create = async ({
     email,
     password,
     role = "USER",
+    unit_kerja = null,
     foto = null,
 }) => {
 
@@ -109,6 +110,10 @@ const create = async ({
 
     if (!password) {
         throw new Error("Password wajib diisi");
+    }
+
+    if (role === "pengguna" && (!unit_kerja || !String(unit_kerja).trim())) {
+        throw new Error("Unit kerja wajib dipilih");
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -131,6 +136,7 @@ const create = async ({
         email: normalizedEmail,
         password: hashedPassword,
         role,
+        unit_kerja: role === "pengguna" ? unit_kerja : null,
         foto,
     });
 };
@@ -143,6 +149,7 @@ const update = async (
         nama,
         email,
         role,
+        unit_kerja,
         foto,
     }
 ) => {
@@ -183,12 +190,22 @@ const update = async (
         );
     }
 
+    const nextRole = role ? String(role).trim().toLowerCase() : existingUser.role;
+    const nextUnitKerja = nextRole === "pengguna"
+        ? (unit_kerja !== undefined ? unit_kerja : existingUser.unit_kerja)
+        : null;
+
+    if (nextRole === "pengguna" && (!nextUnitKerja || !String(nextUnitKerja).trim())) {
+        throw new Error("Unit kerja wajib dipilih");
+    }
+
     return await userRepository.update(
         id,
         {
             nama: nama.trim(),
             email: normalizedEmail,
-            role: role ? String(role).trim().toLowerCase() : existingUser.role,
+            role: nextRole,
+            unit_kerja: nextUnitKerja,
             foto:
                 foto ||
                 existingUser.foto,

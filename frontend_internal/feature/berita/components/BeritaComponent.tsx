@@ -1,4 +1,5 @@
 "use client";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 import { Suspense, useState } from "react";
 import {
@@ -158,6 +159,7 @@ function BeritaComponent() {
   // ============================================================
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
 
   const [drawerMode, setDrawerMode] = useState<
     "create" | "edit"
@@ -365,6 +367,53 @@ function BeritaComponent() {
         );
       },
     },
+    {
+      key: "aksi",
+      label: "Aksi",
+      align: "right",
+      render: (_, row) => {
+        const isOpen = openDropdownId === row.berita_id;
+        return (
+          <div className="relative inline-block text-left">
+            <button
+              type="button"
+              onClick={() =>
+                setOpenDropdownId(isOpen ? null : row.berita_id)
+              }
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
+            >
+              <MoreVertical size={16} />
+            </button>
+            {isOpen && (
+              <div className="absolute right-0 z-[9999] mt-1.5 w-36 origin-top-right z-[9999] rounded-xl border border-slate-100 bg-white p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDropdownId(null);
+                    handleEdit(row);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <Pencil size={15} className="text-emerald-600" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDropdownId(null);
+                    handleDelete(row);
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                >
+                  <Trash2 size={15} className="text-rose-600" />
+                  Hapus
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
   ];
 
   // ============================================================
@@ -381,11 +430,6 @@ function BeritaComponent() {
           title="Berita"
           description="Kelola banner dan Berita yang ditampilkan pada halaman utama website JDIH."
           searchPlaceholder="Cari judul atau keterangan..."
-          actions={{
-            view: handleView,
-            edit: handleEdit,
-            delete: handleDelete,
-          }}
           addButtonText="Tambah Berita"
           onAdd={handleCreate}
           onRefresh={refetch}

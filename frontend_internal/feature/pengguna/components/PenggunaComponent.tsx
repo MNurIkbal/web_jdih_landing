@@ -369,7 +369,7 @@ function PenggunaContent() {
               bg: "bg-emerald-50",
               text: "text-emerald-700",
               border: "border-emerald-200",
-              label: "Pengguna",
+              label: "Unit Kerja",
             },
           };
 
@@ -417,7 +417,7 @@ function PenggunaContent() {
                     className="fixed inset-0 z-40"
                     onClick={() => setOpenDropdownId(null)}
                   />
-                  <div className="absolute right-0 top-full mt-1.5 z-50 w-36 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute right-0 top-full mt-1.5 z-[9999] w-36 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
                     <button
                       type="button"
                       onClick={() => {

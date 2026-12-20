@@ -19,6 +19,7 @@ const findAll = async ({
             nama,
             email,
             role,
+            unit_kerja,
             foto,
             created_at,
             updated_at
@@ -75,6 +76,7 @@ const findById = async (id) => {
             nama,
             email,
             role,
+            unit_kerja,
             foto,
             created_at,
             updated_at
@@ -153,6 +155,7 @@ const create = async ({
     email,
     password,
     role,
+    unit_kerja,
     foto,
 }) => {
     const query = `
@@ -161,14 +164,16 @@ const create = async ({
             email,
             password,
             role,
+            unit_kerja,
             foto
         )
-        VALUES ($1, $2, $3, $4, $5)
+        VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING
             id,
             nama,
             email,
             role,
+            unit_kerja,
             foto,
             created_at,
             updated_at
@@ -179,6 +184,7 @@ const create = async ({
         email,
         password,
         role,
+        unit_kerja || null,
         foto,
     ]);
 
@@ -191,6 +197,7 @@ const update = async (
         nama,
         email,
         role,
+        unit_kerja,
         foto,
     }
 ) => {
@@ -204,15 +211,17 @@ const update = async (
                 nama = $1,
                 email = $2,
                 role = COALESCE($3, role),
-                foto = $4,
+                unit_kerja = $4,
+                foto = $5,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE id = $5
+            WHERE id = $6
               AND deleted_at IS NULL
             RETURNING
                 id,
                 nama,
                 email,
                 role,
+                unit_kerja,
                 foto,
                 created_at,
                 updated_at
@@ -222,6 +231,7 @@ const update = async (
             nama,
             email,
             role || null,
+            unit_kerja || null,
             foto,
             id,
         ];
@@ -232,14 +242,16 @@ const update = async (
                 nama = $1,
                 email = $2,
                 role = COALESCE($3, role),
+                unit_kerja = $4,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE id = $4
+            WHERE id = $5
               AND deleted_at IS NULL
             RETURNING
                 id,
                 nama,
                 email,
                 role,
+                unit_kerja,
                 foto,
                 created_at,
                 updated_at
@@ -249,6 +261,7 @@ const update = async (
             nama,
             email,
             role || null,
+            unit_kerja || null,
             id,
         ];
     }

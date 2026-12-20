@@ -14,6 +14,9 @@ import { toast } from "sonner";
 import FormImageUpload from "@/components/ui/FormImageUpload";
 import FormInput from "@/components/ui/FormInput";
 import FormSelectSearch from "@/components/ui/FormSelectSearch";
+import { createApiClient } from "@/lib/api";
+
+const masterApi = createApiClient("/master-data");
 
 import { Pengguna } from "../types/Pengguna.type";
 
@@ -65,7 +68,8 @@ export default function PenggunaForm({
       id: undefined,
       nama: "",
       email: "",
-      role: "pengguna",
+      role: "" as any,
+      unit_kerja: "",
       password: "",
       foto: null,
     },
@@ -92,6 +96,9 @@ export default function PenggunaForm({
         role:
           (data.role as any) ?? "pengguna",
 
+        unit_kerja:
+          data.unit_kerja ?? "",
+
         password: "",
 
         foto:
@@ -107,7 +114,8 @@ export default function PenggunaForm({
       id: undefined,
       nama: "",
       email: "",
-      role: "pengguna",
+      role: "" as any,
+      unit_kerja: "",
       password: "",
       foto: null,
     });
@@ -172,6 +180,10 @@ export default function PenggunaForm({
       "role",
       values.role || "pengguna"
     );
+
+    if ((values.role || "pengguna") === "pengguna" && values.unit_kerja) {
+      formData.append("unit_kerja", values.unit_kerja.trim());
+    }
 
     /*
      * Password hanya CREATE
@@ -395,7 +407,7 @@ export default function PenggunaForm({
       <FormSelectSearch
         label="Role Akses"
         required
-        value={watch("role") || "pengguna"}
+        value={watch("role") || ""}
         onChange={(val) => {
           setValue("role", val as "superadmin" | "admin" | "pengguna", {
             shouldValidate: true,
@@ -405,7 +417,7 @@ export default function PenggunaForm({
         options={[
           {
             value: "pengguna",
-            label: "Pengguna",
+            label: "Unit Kerja",
           },
           {
             value: "admin",
@@ -421,6 +433,34 @@ export default function PenggunaForm({
         error={errors.role?.message}
         disabled={isSubmitting}
       />
+
+      {watch("role") === "pengguna" && (
+        <FormSelectSearch
+          label="Unit Kerja"
+          required
+          value={watch("unit_kerja") || ""}
+          onChange={(val) => {
+            setValue("unit_kerja", val, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
+          }}
+          onSearchApi={async (query) => {
+            const res = await masterApi.get("/unit-kerja", {
+              params: { search: query, page: 1, limit: 20 },
+            });
+            const list = res.data?.data || [];
+            return list.map((item: any) => ({
+              value: item.nama,
+              label: item.nama,
+            }));
+          }}
+          placeholder="Pilih unit kerja..."
+          searchPlaceholder="Ketik untuk mencari unit kerja..."
+          error={errors.unit_kerja?.message}
+          disabled={isSubmitting}
+        />
+      )}
 
       {!isEdit && (
         <FormInput

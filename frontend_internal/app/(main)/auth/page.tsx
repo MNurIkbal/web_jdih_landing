@@ -57,13 +57,13 @@ const LOGIN_SLIDES: LoginSlide[] = [
       "Alur pengajuan, penelaahan, dan persetujuan dokumen hukum yang terstruktur, akurat, dan terpantau secara real-time.",
   },
   {
-    image: "/images/login-3d-arsip.jpg",
-    alt: "Ilustrasi 3D Repositori Arsip Digital Terenkripsi",
-    badge: "Keamanan & Arsip Digital",
-    titlePrefix: "Repositori Digital",
-    titleHighlight: "Terenkripsi & Aman",
+    image: "/images/login-3d-harmonisasi.jpg",
+    alt: "Ilustrasi 3D Harmonisasi dan Tata Kelola Regulasi",
+    badge: "Harmonisasi & Tata Kelola",
+    titlePrefix: "Penyelarasan Regulasi",
+    titleHighlight: "Terpadu & Transparan",
     description:
-      "Penyimpanan dan pencarian arsip produk hukum secara instan dengan perlindungan autentikasi serta hak akses berlapis.",
+      "Proses pengajuan, pembahasan, dan harmonisasi rancangan peraturan secara terstruktur untuk menghasilkan produk hukum yang berkualitas.",
   },
 ];
 
@@ -378,7 +378,7 @@ export default function LoginPage() {
             const isActive = idx === activeSlide;
             return (
               <div
-                key={slide.image}
+                key={`${slide.image}-${idx}`}
                 className={`absolute inset-0 transition-all duration-1000 ease-out ${
                   isActive ? "scale-100 opacity-100" : "scale-105 opacity-0"
                 }`}
@@ -433,7 +433,7 @@ export default function LoginPage() {
 
           <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[11px] font-medium text-sky-200/90 backdrop-blur-md">
             <ShieldCheck size={14} className="text-amber-400" />
-            <span>Sistem Terenkripsi</span>
+            <span>Sistem Informasi Terpadu</span>
           </div>
         </div>
 

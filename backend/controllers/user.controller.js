@@ -89,12 +89,14 @@ const create = async (req, res) => {
         const foto = req.file?.filename || null;
 
         const role = (req.body?.role || "pengguna").toLowerCase();
+        const unit_kerja = req.body?.unit_kerja ? String(req.body.unit_kerja).trim() : null;
 
         const result = await userService.create({
             nama: String(nama).trim(),
             email: String(email).trim(),
             password,
             role,
+            unit_kerja,
             foto,
         });
 
@@ -130,6 +132,7 @@ const update = async (req, res) => {
             nama,
             email,
             role,
+            unit_kerja,
         } = req.body || {};
 
         if (!nama || !nama.trim()) {
@@ -156,6 +159,7 @@ const update = async (req, res) => {
                     nama: nama.trim(),
                     email: email.trim(),
                     role: role ? String(role).trim().toLowerCase() : undefined,
+                    unit_kerja: unit_kerja !== undefined ? (unit_kerja ? String(unit_kerja).trim() : null) : undefined,
                     foto,
                 }
             );

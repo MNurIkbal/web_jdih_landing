@@ -14,9 +14,11 @@ export const PenggunaSchema = (isEdit: boolean) =>
       .min(1, "Email wajib diisi")
       .email("Format email tidak valid"),
 
-    role: z
-      .enum(["superadmin", "admin", "pengguna"])
-      .default("pengguna"),
+    role: z.enum(["superadmin", "admin", "pengguna"], {
+      message: "Role akses wajib dipilih",
+    }),
+
+    unit_kerja: z.string().optional().nullable(),
 
     password: isEdit
       ? z.string().optional()
@@ -69,6 +71,14 @@ export const PenggunaSchema = (isEdit: boolean) =>
           });
         }
       }),
+  }).superRefine((data, ctx) => {
+    if (data.role === "pengguna" && (!data.unit_kerja || !data.unit_kerja.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["unit_kerja"],
+        message: "Unit kerja wajib dipilih",
+      });
+    }
   });
 
 export type PenggunaFormValues = z.infer<

@@ -1,4 +1,5 @@
 "use client";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 import { Suspense, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -32,6 +33,7 @@ function GaleriContent() {
   const search = searchParams.get("search") ?? "";
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
   const [drawerMode, setDrawerMode] = useState<"create" | "edit">("create");
   const [selectedItem, setSelectedItem] = useState<Galeri | null>(null);
 
@@ -140,6 +142,57 @@ function GaleriContent() {
         </span>
       ),
     },
+    {
+      key: "aksi",
+      label: "Aksi",
+      width: "90px",
+      align: "right",
+      render: (_, row) => {
+        const isOpen = openDropdownId === row.galeri_id;
+        return (
+          <div className="relative inline-block text-left">
+            <button
+              type="button"
+              onClick={() =>
+                setOpenDropdownId(isOpen ? null : row.galeri_id)
+              }
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
+            >
+              <MoreVertical size={16} />
+            </button>
+            {isOpen && (
+              <div className="absolute right-0 z-[9999] mt-1.5 w-36 origin-top-right z-[9999] rounded-xl border border-slate-100 bg-white p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDropdownId(null);
+                    setSelectedItem(row);
+                    setDrawerMode("edit");
+                    setDrawerOpen(true);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <Pencil size={15} className="text-emerald-600" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDropdownId(null);
+                    setItemToDelete(row);
+                    setDeleteModalOpen(true);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                >
+                  <Trash2 size={15} className="text-rose-600" />
+                  Hapus
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      },
+    },
   ];
 
   return (
@@ -177,17 +230,6 @@ function GaleriContent() {
           updateParams({ size: s, page: 0 });
         }}
         onRefresh={handleRefresh}
-        actions={{
-          edit: (row) => {
-            setSelectedItem(row);
-            setDrawerMode("edit");
-            setDrawerOpen(true);
-          },
-          delete: (row) => {
-            setItemToDelete(row);
-            setDeleteModalOpen(true);
-          },
-        }}
       />
 
       {/* Drawer Form Create / Edit */}

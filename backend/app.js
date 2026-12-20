@@ -125,8 +125,9 @@ app.use("/api/master-data/kontak", authMiddleware, requireRole("superadmin", "ad
 app.use("/api/master-data/galeri", authMiddleware, requireRole("superadmin", "admin"), galeriRoutes);
 app.use("/api/master-data/survey", authMiddleware, requireRole("superadmin", "admin"), surveyRoutes);
 
-// Menu Pengguna: KHUSUS SUPERADMIN
+// Menu Pengguna & Unit Kerja: KHUSUS SUPERADMIN
 app.use("/api/master-data/user", authMiddleware, requireRole("superadmin"), userRoute);
+app.use("/api/master-data/unit-kerja", authMiddleware, requireRole("superadmin"), require("./routes/unitKerja.route"));
 // Menu Pengaturan & Dashboard summary dapat diakses oleh superadmin, admin, dan pengguna
 app.use("/api/master-data/pengaturan", authMiddleware, requireRole("superadmin", "admin", "pengguna"), pengaturanRoute);
 

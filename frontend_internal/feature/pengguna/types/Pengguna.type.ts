@@ -3,6 +3,7 @@ export type Pengguna = {
   nama: string;
   email: string;
   role: string;
+  unit_kerja?: string | null;
   foto: string | null;
 };
 
@@ -11,5 +12,6 @@ export type PenggunaRequest = {
   email: string;
   password?: string;
   role: string;
+  unit_kerja?: string | null;
   foto?: string | File | null;
 };

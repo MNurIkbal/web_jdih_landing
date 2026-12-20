@@ -530,17 +530,16 @@ export const formatTanggal = (value?: string | Date | null): string => {
 function MetadataView({ produk }: { produk: ProdukHukum }) {
   const rows: [string, string | number | undefined | null][] = [
     ["Judul", produk.judul],
+    ["Kategori", (produk as any).kategori ?? produk.tipe_dokumen],
+    ["Jenis", produk.jenis],
+    ["Unit Kerja", (produk as any).unit_kerja],
     ["Nomor", produk.nomor],
     ["Tahun", produk.tahun],
     ["Tipe Dokumen", produk.tipe_dokumen],
     ["Tempat Penetapan", produk.tempat_penetapan],
     ["Tanggal Penetapan", formatTanggal(produk.tanggal_penetapan)],
-    ["Tanggal Pengundangan", formatTanggal(produk.tanggal_pengundangan)],
-    ["Tanggal Berlaku", formatTanggal(produk.tanggal_berlaku)],
     ["Sumber", produk.sumber],
     ["Subjek", produk.subjek],
-    ["Status", produk.status],
-    ["Bidang", produk.bidang],
     [
       "Dilihat",
       produk.dilihat != null ? `${produk.dilihat} kali` : undefined,
@@ -549,6 +548,9 @@ function MetadataView({ produk }: { produk: ProdukHukum }) {
   ];
 
   const optionalFields = new Set([
+    "Kategori",
+    "Jenis",
+    "Unit Kerja",
     "Tipe Dokumen",
     "Tempat Penetapan",
     "Sumber",

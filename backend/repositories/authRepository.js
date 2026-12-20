@@ -3,17 +3,20 @@ const pool = require("../config/database");
 const findUserByEmail = async (email) => {
   const query = `
     SELECT
-      id,
-      nama,
-      email,
-      role,
-      foto,
-      password,
-      created_at,
-      updated_at
-    FROM users
-    WHERE deleted_at IS NULL
-      AND LOWER(email) = LOWER($1)
+      u.id,
+      u.nama,
+      u.email,
+      u.role,
+      u.unit_kerja,
+      CAST(uk.unit_kerja_id AS INTEGER) AS unit_kerja_id,
+      u.foto,
+      u.password,
+      u.created_at,
+      u.updated_at
+    FROM users u
+    LEFT JOIN unit_kerja uk ON LOWER(uk.nama) = LOWER(u.unit_kerja)
+    WHERE u.deleted_at IS NULL
+      AND LOWER(u.email) = LOWER($1)
     LIMIT 1
   `;
 
@@ -25,16 +28,19 @@ const findUserByEmail = async (email) => {
 const findUserById = async (id) => {
   const query = `
     SELECT
-      id,
-      nama,
-      email,
-      role,
-      foto,
-      created_at,
-      updated_at
-    FROM users
-    WHERE deleted_at IS NULL
-      AND id = $1
+      u.id,
+      u.nama,
+      u.email,
+      u.role,
+      u.unit_kerja,
+      CAST(uk.unit_kerja_id AS INTEGER) AS unit_kerja_id,
+      u.foto,
+      u.created_at,
+      u.updated_at
+    FROM users u
+    LEFT JOIN unit_kerja uk ON LOWER(uk.nama) = LOWER(u.unit_kerja)
+    WHERE u.deleted_at IS NULL
+      AND u.id = $1
     LIMIT 1
   `;
 

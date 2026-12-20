@@ -569,9 +569,9 @@ function SliderContent() {
           // HEADER
           // ======================================================
 
-          title="Slider"
+          title="Pengumuman"
 
-          description="Kelola banner dan slider yang ditampilkan pada halaman utama website JDIH."
+          description="Kelola pengumuman yang ditampilkan pada halaman utama website JDIH."
 
           searchPlaceholder="Cari judul atau keterangan..."
 
@@ -585,7 +585,7 @@ function SliderContent() {
             delete: handleDelete,
           }}
 
-          addButtonText="Tambah Slider"
+          addButtonText="Tambah Pengumuman"
 
           onAdd={handleCreate}
 

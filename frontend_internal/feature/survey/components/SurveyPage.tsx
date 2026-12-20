@@ -1,4 +1,5 @@
 "use client";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 import { useMemo, useState, Suspense } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -44,6 +45,7 @@ function SurveyContent({ tipe = "layanan" }: { tipe: "layanan" | "dokumen" }) {
   const size = Number.isInteger(sizeParam) && sizeParam > 0 ? sizeParam : 10;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
   const [drawerMode, setDrawerMode] = useState<"create" | "edit">("create");
   const [selectedItem, setSelectedItem] = useState<SurveyPertanyaan | null>(null);
 
@@ -126,6 +128,57 @@ function SurveyContent({ tipe = "layanan" }: { tipe: "layanan" | "dokumen" }) {
           {row.status ? "Aktif" : "Nonaktif"}
         </span>
       ),
+    },
+    {
+      key: "aksi",
+      label: "AKSI",
+      width: "90px",
+      align: "right",
+      render: (_, row) => {
+        const isOpen = openDropdownId === row.survey_pertanyaan_id;
+        return (
+          <div className="relative inline-block text-left">
+            <button
+              type="button"
+              onClick={() =>
+                setOpenDropdownId(isOpen ? null : row.survey_pertanyaan_id)
+              }
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
+            >
+              <MoreVertical size={16} />
+            </button>
+            {isOpen && (
+              <div className="absolute right-0 z-[9999] mt-1.5 w-36 origin-top-right z-[9999] rounded-xl border border-slate-100 bg-white p-1.5 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDropdownId(null);
+                    setSelectedItem(row);
+                    setDrawerMode("edit");
+                    setDrawerOpen(true);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <Pencil size={15} className="text-emerald-600" />
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDropdownId(null);
+                    setItemToDelete(row);
+                    setDeleteModalOpen(true);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                >
+                  <Trash2 size={15} className="text-rose-600" />
+                  Hapus
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -210,17 +263,6 @@ function SurveyContent({ tipe = "layanan" }: { tipe: "layanan" | "dokumen" }) {
           onPageChange={(p) => updateParams({ page: p })}
           onSizeChange={(s) => updateParams({ size: s, page: 0 })}
           onRefresh={handleRefresh}
-          actions={{
-            edit: (row) => {
-              setSelectedItem(row);
-              setDrawerMode("edit");
-              setDrawerOpen(true);
-            },
-            delete: (row) => {
-              setItemToDelete(row);
-              setDeleteModalOpen(true);
-            },
-          }}
         />
       )}
 

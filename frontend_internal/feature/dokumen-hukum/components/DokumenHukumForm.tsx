@@ -28,6 +28,7 @@ import {
 import FormInput from "@/components/ui/FormInput";
 import FormDatePicker from "@/components/ui/FormDatePicker";
 import FormSelectSearch, { type SelectSearchOption } from "@/components/ui/FormSelectSearch";
+import { SessionHook } from "@/feature/web/hooks/Web.hooks";
 
 import { DokumenHukum } from "../types/DokumenHukum.type";
 
@@ -78,6 +79,12 @@ export default function DokumenHukumForm({
   targetApi = "dokumen-hukum",
 }: DokumenHukumFormProps) {
   const isEdit = mode === "edit";
+  const { data: sessionRes } = SessionHook();
+  const sessionUser = (sessionRes as any)?.data;
+  const sessionUnitKerjaName: string = sessionUser?.unit_kerja || "";
+  const sessionUnitKerjaId: string = sessionUser?.unit_kerja_id
+    ? String(sessionUser.unit_kerja_id)
+    : "";
   const formatDateInput = (value?: string | null) => {
     if (!value) return "";
     if (typeof value === "string") {
@@ -296,6 +303,16 @@ export default function DokumenHukumForm({
     reset(getDefaultValues());
   }, [isEdit, data, reset]);
 
+  useEffect(() => {
+    if (!sessionUnitKerjaName) return;
+    const currentVal = watch("pemrakarsa");
+    if (!isEdit && !currentVal) {
+      setValue("pemrakarsa", sessionUnitKerjaName, { shouldValidate: true });
+    } else if (isEdit && sessionUnitKerjaId && currentVal === sessionUnitKerjaId) {
+      setValue("pemrakarsa", sessionUnitKerjaName, { shouldValidate: true });
+    }
+  }, [isEdit, sessionUnitKerjaName, sessionUnitKerjaId, setValue, watch]);
+
   const getErrorMessage = (error: any): string => {
     return (
       error?.response?.data?.message ??
@@ -375,7 +392,13 @@ export default function DokumenHukumForm({
         pengajuanFormData.append("dasar_hukum", values.dasar_hukum?.trim() || "");
         pengajuanFormData.append("nomor_rancangan", values.nomor.trim());
         pengajuanFormData.append("tahun", String(values.tahun));
-        pengajuanFormData.append("pemrakarsa", values.pemrakarsa?.trim() || values.tempat_penetapan?.trim() || "Biro Hukum");
+        const unitKerjaToSave =
+          sessionUnitKerjaId &&
+          (!values.pemrakarsa?.trim() ||
+            values.pemrakarsa.trim().toLowerCase() === sessionUnitKerjaName.toLowerCase())
+            ? sessionUnitKerjaId
+            : values.pemrakarsa?.trim() || values.tempat_penetapan?.trim() || "Biro Hukum";
+        pengajuanFormData.append("pemrakarsa", unitKerjaToSave);
         pengajuanFormData.append("penanggung_jawab", values.penanggung_jawab?.trim() || "Biro Hukum");
         pengajuanFormData.append("tanggal_penetapan", values.tanggal_penetapan || "");
         pengajuanFormData.append("tanggal_pengundangan", values.tanggal_pengundangan || "");
@@ -442,7 +465,13 @@ export default function DokumenHukumForm({
       pengajuanFormData.append("dasar_hukum", values.dasar_hukum?.trim() || "");
       pengajuanFormData.append("nomor_rancangan", values.nomor.trim());
       pengajuanFormData.append("tahun", String(values.tahun));
-      pengajuanFormData.append("pemrakarsa", values.pemrakarsa?.trim() || values.tempat_penetapan?.trim() || "Biro Hukum");
+      const unitKerjaToSave =
+        sessionUnitKerjaId &&
+        (!values.pemrakarsa?.trim() ||
+          values.pemrakarsa.trim().toLowerCase() === sessionUnitKerjaName.toLowerCase())
+          ? sessionUnitKerjaId
+          : values.pemrakarsa?.trim() || values.tempat_penetapan?.trim() || "Biro Hukum";
+      pengajuanFormData.append("pemrakarsa", unitKerjaToSave);
       pengajuanFormData.append("penanggung_jawab", values.penanggung_jawab?.trim() || "Biro Hukum");
       pengajuanFormData.append("tanggal_penetapan", values.tanggal_penetapan || "");
       pengajuanFormData.append("tanggal_pengundangan", values.tanggal_pengundangan || "");
@@ -876,13 +905,23 @@ export default function DokumenHukumForm({
 
           {targetApi === "pengajuan-peraturan" ? (
             <>
-              <FormInput
-                type="text"
+              <FormSelectSearch
                 label="Jenis"
                 required
-                placeholder="Contoh: Peraturan Kepala, Keputusan, Instruksi..."
                 value={jenisInput}
-                onChange={(e) => setJenisInput(e.target.value)}
+                onChange={(val) => setJenisInput(val)}
+                options={[
+                  {
+                    value: "Program Penyusunan Peraturan",
+                    label: "Program Penyusunan Peraturan",
+                  },
+                  {
+                    value: "Non Program Penyusunan Peraturan",
+                    label: "Non Program Penyusunan Peraturan",
+                  },
+                ]}
+                placeholder="Pilih jenis..."
+                searchPlaceholder="Cari jenis..."
                 disabled={isSubmitting}
               />
 
@@ -890,8 +929,14 @@ export default function DokumenHukumForm({
                 type="text"
                 label="Unit Kerja"
                 required
-                placeholder="Contoh: Direktorat Regulasi / Biro Hukum"
+                placeholder="Otomatis dari session unit kerja"
                 {...register("pemrakarsa")}
+                value={
+                  watch("pemrakarsa") ||
+                  (!isEdit && sessionUnitKerjaName ? sessionUnitKerjaName : "")
+                }
+                readOnly
+                className="bg-slate-100 text-slate-600 cursor-not-allowed"
                 error={errors.pemrakarsa?.message}
                 disabled={isSubmitting}
               />

@@ -79,6 +79,7 @@ model dokumen_hukum {
   bidang_id             Int?
   subjek_id             Int?
   status_id             Int?
+  created_by            Int?
   master_bidang_hukum   master_bidang_hukum? @relation(fields: [bidang_id], references: [id])
 
   master_kategori_dokumen master_kategori_dokumen? @relation(fields: [kategori_id], references: [id])
@@ -326,10 +327,18 @@ model users {
   email      String    @unique @db.VarChar(150)
   password   String    @db.VarChar(255)
   role       String    @db.VarChar(50)
+  unit_kerja String?   @db.VarChar(150)
   foto       String?   @db.VarChar(255)
   created_at DateTime? @db.Timestamp(6)
   updated_at DateTime? @db.Timestamp(6)
   deleted_at DateTime? @db.Timestamp(6)
 
   draft_peraturan_persetujuan draft_peraturan_persetujuan[]
+}
+
+model unit_kerja {
+  unit_kerja_id BigInt    @id @default(autoincrement())
+  nama          String    @unique @db.VarChar(150)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  updated_at    DateTime? @updatedAt @db.Timestamp(6)
 }

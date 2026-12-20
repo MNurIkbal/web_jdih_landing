@@ -11,6 +11,7 @@ import {
   Scale,
   FileCheck2,
   Activity,
+  Building2,
   LucideIcon,
 } from "lucide-react";
 
@@ -94,6 +95,13 @@ export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
     label: "Pengguna",
     href: "/admin/pengguna",
     icon: Users,
+    module: "JDIH",
+    roles: ["superadmin"], // Khusus Superadmin
+  },
+  {
+    label: "Unit Kerja",
+    href: "/admin/unit-kerja",
+    icon: Building2,
     module: "JDIH",
     roles: ["superadmin"], // Khusus Superadmin
   },

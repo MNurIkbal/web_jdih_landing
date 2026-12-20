@@ -18,6 +18,8 @@ const getAll = async (req, res) => {
                     req.query.size || 10,
                 status:
                     req.query.status || "",
+                userRole: req.user?.role || "",
+                createdBy: req.user?.id || null,
             });
 
         return res.status(200).json({

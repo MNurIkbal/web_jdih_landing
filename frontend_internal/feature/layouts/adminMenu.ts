@@ -63,7 +63,7 @@ export const JDIH_MENU_ITEMS: AdminMenuItem[] = [
     roles: ["superadmin"],
   },
   {
-    label: "Slider",
+    label: "Pengumuman",
     href: "/admin/slider",
     icon: Images,
     module: "JDIH",

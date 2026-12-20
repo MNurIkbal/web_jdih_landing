@@ -73,31 +73,13 @@ const create = async (req, res) => {
     const { judul, keterangan, status } = req.body;
 
 
-    if (!judul || judul.trim() === "") {
-      if (req.file) {
-        sliderService.removeUploadedImage(req.file.filename);
-      }
-
-      return res.status(400).json({
-        success: false,
-        message: "Judul wajib diisi",
-      });
-    }
+    
 
     // ==========================================
     // VALIDASI KETERANGAN
     // ==========================================
 
-    if (!keterangan || keterangan.trim() === "") {
-      if (req.file) {
-        sliderService.removeUploadedImage(req.file.filename);
-      }
-
-      return res.status(400).json({
-        success: false,
-        message: "Keterangan wajib diisi",
-      });
-    }
+    
 
     // ==========================================
     // VALIDASI GAMBAR
@@ -155,28 +137,10 @@ const update = async (req, res) => {
     const { judul, keterangan, status } = req.body;
 
     // Validasi judul
-    if (!judul || judul.trim() === "") {
-      if (req.file) {
-        sliderService.removeUploadedImage(req.file.filename);
-      }
-
-      return res.status(400).json({
-        success: false,
-        message: "Judul wajib diisi",
-      });
-    }
+    
 
     // Validasi keterangan
-    if (!keterangan || keterangan.trim() === "") {
-      if (req.file) {
-        sliderService.removeUploadedImage(req.file.filename);
-      }
-
-      return res.status(400).json({
-        success: false,
-        message: "Keterangan wajib diisi",
-      });
-    }
+    
 
     const data = await sliderService.update(id, {
       judul,

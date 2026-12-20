@@ -30,7 +30,7 @@ interface AdminNavbarProps {
 
 export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
   const pathname = usePathname();
-  const { menuMode, setMenuMode, activeModule, setActiveModule, isSwitchingModule, switchingTarget } = useAdminLayout();
+  const { menuMode, setMenuMode, activeModule, setActiveModule, isSwitchingModule, switchingTarget, sidebarCollapsed } = useAdminLayout();
   const logoutMutation = LogoutHook();
   const sessionHooks = SessionHook();
   const userRole = sessionHooks?.data?.data?.role || "superadmin";
@@ -162,7 +162,15 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-all">
+      <header
+        className={`fixed top-0 right-0 left-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-all duration-300 ${
+          menuMode === "sidebar"
+            ? sidebarCollapsed
+              ? "lg:left-[78px]"
+              : "lg:left-[264px]"
+            : "lg:left-0"
+        }`}
+      >
         {/* Main Header Bar */}
         <div className="flex h-[72px] items-center justify-between px-4 lg:px-7">
           <div className="flex items-center gap-4">

@@ -101,6 +101,7 @@ app.get(
 );
 
 // Pengajuan Peraturan & Dokumen Hukum dapat diakses oleh: superadmin, admin (verifikator), dan pengguna (pembuat pengajuan)
+app.use("/api/dokumen-external", require("./routes/dokumenExternal.route"));
 app.use(
   "/api/master-data/dokumen-hukum",
   authMiddleware,

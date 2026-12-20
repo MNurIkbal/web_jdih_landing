@@ -103,3 +103,23 @@ cd frontend_external
 npm install
 npm run dev         # Menjalankan Portal Publik
 ```
+
+
+
+
+file 
+next.config.mjs
+session.js (backend)
+app.js
+authcontroller.js
+res.cookie("access_token", token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none", harusnya lax
+      maxAge: 1000 * 60 * 60 * 8,
+      path: "/",
+    });
+ada 
+ allowedDevOrigins: [
+    "twistable-rhetorical-chantal.ngrok-free.dev",
+  ],

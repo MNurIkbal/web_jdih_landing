@@ -144,7 +144,13 @@ function AdminLayoutInner({ children }: AdminLayoutWrapperProps) {
         } ${isSwitchingModule ? "opacity-50" : "opacity-100"}`}
       >
         <AdminNavbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="w-full flex-1 overflow-x-hidden">{children}</main>
+        <main
+          className={`w-full flex-1 overflow-x-hidden ${
+            menuMode === "navbar" ? "pt-[122px]" : "pt-[73px]"
+          }`}
+        >
+          {children}
+        </main>
         <AdminFooter />
       </div>
     </div>

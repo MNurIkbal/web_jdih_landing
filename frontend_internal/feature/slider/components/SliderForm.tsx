@@ -200,9 +200,8 @@ useEffect(() => {
 
       <FormInput
         type="text"
-        label="Judul Slider"
-        required
-        placeholder="Masukkan judul slider"
+        label="Judul Pengumuman"
+        placeholder="Masukkan judul pengumuman (opsional)"
         {...register("judul")}
         error={errors.judul?.message}
         disabled={isSubmitting}
@@ -210,8 +209,7 @@ useEffect(() => {
 
       <FormTextarea
         label="Keterangan"
-        required
-        placeholder="Masukkan keterangan slider"
+        placeholder="Masukkan keterangan pengumuman (opsional)"
         {...register("keterangan")}
         error={errors.keterangan?.message}
         disabled={isSubmitting}
@@ -220,8 +218,8 @@ useEffect(() => {
       <FormSwitch<SliderFormValues>
         name="status"
         control={control}
-        label="Status Slider"
-        description="Aktifkan slider agar ditampilkan pada halaman utama."
+        label="Status Pengumuman"
+        description="Aktifkan pengumuman agar ditampilkan pada halaman utama."
         disabled={isSubmitting}
       />
 

@@ -406,29 +406,15 @@ export default function DokumenHukumForm({
             reset(getDefaultValues());
             onSuccess?.();
           },
-          onError: (error: any) => {
-            const message = getErrorMessage(error);
-            toast.error(message);
-          },
         });
         return;
       }
 
       createDokumenHukum.mutate(formData as any, {
-        onSuccess: (response: any) => {
-          toast.success(response?.message ?? "Dokumen hukum berhasil dibuat");
-
+        onSuccess: () => {
           reset(getDefaultValues());
 
           onSuccess?.();
-        },
-
-        onError: (error: any) => {
-          const message = getErrorMessage(error);
-
-          toast.error(message);
-
-
         },
       });
 
@@ -482,13 +468,8 @@ export default function DokumenHukumForm({
       updatePengajuan.mutate(
         { id: dokumenId, formData: pengajuanFormData },
         {
-          onSuccess: (response: any) => {
-            toast.success(response?.message ?? "Pengajuan peraturan berhasil diperbarui");
+          onSuccess: () => {
             onSuccess?.();
-          },
-          onError: (error: any) => {
-            const message = getErrorMessage(error);
-            toast.error(message);
           },
         }
       );
@@ -501,18 +482,8 @@ export default function DokumenHukumForm({
         data: formData,
       },
       {
-        onSuccess: (response: any) => {
-          toast.success(
-            response?.message ?? "Dokumen hukum berhasil diperbarui",
-          );
-
+        onSuccess: () => {
           onSuccess?.();
-        },
-
-        onError: (error: any) => {
-          const message = getErrorMessage(error);
-
-          toast.error(message);
         },
       },
     );

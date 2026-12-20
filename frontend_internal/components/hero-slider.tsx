@@ -115,35 +115,46 @@ export function HeroSlider() {
         <div className="relative z-20 flex h-full items-center pb-20 pt-16 sm:pb-24 sm:pt-20">
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl lg:max-w-3xl">
-              {/* Badge Tag Pengumuman */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-black/40 px-3.5 py-1.5 shadow-md backdrop-blur-md">
-                <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-                <Megaphone className="h-3.5 w-3.5 text-amber-400" />
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                  {currentSlider?.tag || "Warta & Pengumuman Resmi"}
-                </span>
-                <span className="text-white/40">•</span>
-                <span className="text-[11px] font-medium text-slate-200">
-                  JDIH Badan Intelijen Negara
-                </span>
-              </div>
+              {Boolean(
+                currentSlider?.judul &&
+                  currentSlider.judul.trim() !== "" &&
+                  currentSlider.judul.trim() !== "-" &&
+                  currentSlider.judul.trim().toLowerCase() !== "null"
+              ) && (
+                <>
+                  {/* Badge Tag Pengumuman */}
+                  <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-black/40 px-3.5 py-1.5 shadow-md backdrop-blur-md">
+                    <span className="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+                    <Megaphone className="h-3.5 w-3.5 text-amber-400" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                      {currentSlider?.tag || "Warta & Pengumuman Resmi"}
+                    </span>
+                    <span className="text-white/40">•</span>
+                    <span className="text-[11px] font-medium text-slate-200">
+                      JDIH Badan Intelijen Negara
+                    </span>
+                  </div>
 
-              {/* Judul Pengumuman (Teks Putih Terbaca Jelas & Tajam) */}
-              <h1 className="mt-5 font-display text-3xl font-extrabold leading-[1.18] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-4xl lg:text-5xl xl:text-6xl">
-                {currentSlider?.judul}
-              </h1>
+                  {/* Judul Pengumuman (Teks Putih Terbaca Jelas & Tajam) */}
+                  <h1 className="mt-5 font-display text-3xl font-extrabold leading-[1.18] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-4xl lg:text-5xl xl:text-6xl">
+                    {currentSlider?.judul}
+                  </h1>
 
-              {/* Garis Aksen Emas & Biru */}
-              <div className="mt-5 flex items-center gap-2">
-                <div className="h-1.5 w-20 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 shadow-sm" />
-                <div className="h-1.5 w-8 rounded-full bg-blue-500" />
-                <div className="h-1.5 w-2 rounded-full bg-blue-400" />
-              </div>
+                  {/* Garis Aksen Emas & Biru */}
+                  <div className="mt-5 flex items-center gap-2">
+                    <div className="h-1.5 w-20 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-500 shadow-sm" />
+                    <div className="h-1.5 w-8 rounded-full bg-blue-500" />
+                    <div className="h-1.5 w-2 rounded-full bg-blue-400" />
+                  </div>
+                </>
+              )}
 
               {/* Keterangan Pengumuman */}
-              <p className="mt-5 max-w-2xl text-base font-normal leading-relaxed text-slate-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:text-lg sm:leading-relaxed">
-                {currentSlider?.keterangan}
-              </p>
+              {currentSlider?.keterangan?.trim() && (
+                <p className="mt-5 max-w-2xl text-base font-normal leading-relaxed text-slate-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:text-lg sm:leading-relaxed">
+                  {currentSlider?.keterangan}
+                </p>
+              )}
             </div>
           </div>
         </div>

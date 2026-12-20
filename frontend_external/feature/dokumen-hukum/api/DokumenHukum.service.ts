@@ -5,11 +5,12 @@ import { DokumenHukum, DokumenHukumRequest } from "../types/DokumenHukum.type";
 
 
 const api = createApiClient("/master-data");
+const externalApi = createApiClient("");
 
 export const fetchDokumenHukum = async (
   params: PaginationParams
 ): Promise<SpringPage<DokumenHukum>> => {
-  const res = await api.get("/dokumen-hukum", { params });
+  const res = await externalApi.get("/dokumen-external", { params });
   return res.data;
 };
 

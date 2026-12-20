@@ -214,14 +214,7 @@ export default function PenggunaForm({
       createPengguna.mutate(
         formData as any,
         {
-          onSuccess: (
-            response: any
-          ) => {
-            toast.success(
-              response?.message ??
-                "User berhasil dibuat"
-            );
-
+          onSuccess: () => {
             reset({
               id: undefined,
               nama: "",
@@ -233,20 +226,6 @@ export default function PenggunaForm({
             setImage(null);
 
             onSuccess?.();
-          },
-
-          onError: (
-            error: any
-          ) => {
-            const message =
-              getErrorMessage(
-                error
-              );
-
-            toast.error(
-              message
-            );
-
           },
         }
       );
@@ -282,29 +261,8 @@ export default function PenggunaForm({
         data: formData,
       },
       {
-        onSuccess: (
-          response: any
-        ) => {
-          toast.success(
-            response?.message ??
-              "User berhasil diperbarui"
-          );
-
+        onSuccess: () => {
           onSuccess?.();
-        },
-
-        onError: (
-          error: any
-        ) => {
-          const message =
-            getErrorMessage(
-              error
-            );
-
-          toast.error(
-            message
-          );
-
         },
       }
     );

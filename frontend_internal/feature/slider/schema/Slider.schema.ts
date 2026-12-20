@@ -43,9 +43,9 @@ export const SliderSchema = z.object({
       }
     }),
 
-  judul: z.string().trim().min(1, "Judul slider wajib diisi"),
+  judul: z.string().trim().optional().default(""),
 
-  keterangan: z.string().trim().min(1, "Keterangan slider wajib diisi"),
+  keterangan: z.string().trim().optional().default(""),
 
   status: z.boolean(),
 });

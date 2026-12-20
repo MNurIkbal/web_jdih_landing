@@ -195,11 +195,6 @@ export default function PublicGaleriPage() {
                           {item.keterangan}
                         </p>
                       )}
-
-                      <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100 text-xs font-semibold text-primary">
-                        <span>Lihat Foto Penuh</span>
-                        <Maximize2 size={13} />
-                      </div>
                     </div>
                   </div>
                 );

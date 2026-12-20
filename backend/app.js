@@ -25,6 +25,8 @@ const allowedOrigins = [
   "http://localhost:3001",
   "http://localhost:8080",
   "https://jdih.asiasistem.com",
+  "https://jdih-internal.asiasistem.com",
+  "https://jdih-external.asiasistem.com",
   "https://jdih-be.asiasistem.com"
 ];
 

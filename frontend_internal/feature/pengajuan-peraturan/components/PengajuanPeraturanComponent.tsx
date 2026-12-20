@@ -373,7 +373,13 @@ export default function PengajuanPeraturanComponent({
               )}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${getStatusDot(statusVal)}`} />
-              <span>{statusVal}</span>
+              <span>
+                {statusVal === "Pembahasan"
+                  ? "Daftar Prosun / Non Prosun"
+                  : statusVal === "Harmonisasi"
+                    ? "Pembahasan & Harmonisasi"
+                    : statusVal}
+              </span>
             </span>
           );
         },
@@ -747,7 +753,12 @@ export default function PengajuanPeraturanComponent({
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-slate-500">Tahap Berjalan:</span>
                           <span className="rounded-lg bg-blue-50 px-2.5 py-0.5 text-xs font-extrabold text-blue-800 border border-blue-200">
-                            Tahap {currentStepIdx + 1}: {row.tahapan}
+                            Tahap {currentStepIdx + 1}:{" "}
+                          {row.tahapan === "Pembahasan"
+                            ? "Daftar Prosun & Non-Prosun"
+                            : row.tahapan === "Harmonisasi"
+                              ? "Pembahasan & Harmonisasi"
+                              : row.tahapan}
                           </span>
                           <span className="text-xs text-slate-400 font-medium">({progressPercentage}% Selesai)</span>
 
@@ -1989,7 +2000,12 @@ function TabPengajuan({
           {isSudahLanjut && (
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800">
               <CheckCircle2 size={14} className="text-emerald-600" />
-              Disetujui ke Tahap {draft.tahapan}
+              Disetujui ke Tahap{" "}
+              {draft.tahapan === "Pembahasan"
+                ? "Daftar Prosun & Non-Prosun"
+                : draft.tahapan === "Harmonisasi"
+                  ? "Pembahasan & Harmonisasi"
+                  : draft.tahapan}
             </span>
           )}
 
@@ -2249,8 +2265,17 @@ function TabPembahasan({
     }
   }, [initialKategori, selectedKategori]);
 
+  const [originalKategori] = useState<"Prosun" | "Non-Prosun" | null>(() => {
+    if (initialKategori) return initialKategori;
+    if (typeof window !== "undefined") {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved === "Prosun" || saved === "Non-Prosun") return saved;
+    }
+    return null;
+  });
+
   const isChangedByAdmin = Boolean(
-    initialKategori && selectedKategori && selectedKategori !== initialKategori
+    originalKategori && selectedKategori && selectedKategori !== originalKategori
   );
 
   const handleSelectKategori = (kategori: "Prosun" | "Non-Prosun") => {
@@ -2289,7 +2314,7 @@ function TabPembahasan({
         id: draft.id,
         payload: {
           tahapan: "Harmonisasi",
-          status: "Harmonisasi",
+          status: "Pembahasan & Harmonisasi",
           ...(isChangedByAdmin ? { catatan_verifikasi: alasanPerubahan.trim() } : {}),
         },
       },
@@ -2309,7 +2334,7 @@ function TabPembahasan({
       <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h4 className="text-sm font-bold text-blue-900">
-            Tahap 3: Daftar Program Penyusunan &amp; Non-Program Penyusunan
+            Tahap 3: Daftar Program Penyusunan Peraturan &amp; Non Program Penyusunan Peraturan
           </h4>
           <p className="mt-1 text-xs text-blue-700">
             Pilih klasifikasi rancangan peraturan (Program Penyusunan atau Non-Program Penyusunan) untuk melanjutkan ke Tahap 4: Pembahasan &amp; Harmonisasi.
@@ -2398,7 +2423,7 @@ function TabPembahasan({
 
     </div>
           <h5 className="text-base font-bold text-slate-900">
-            Program Penyusunan
+            Program Penyusunan Peraturan
           </h5>
           <p className="mt-2 text-xs text-slate-600 leading-relaxed">
             Rancangan peraturan perundang-undangan yang telah terdaftar dan direncanakan dalam daftar Program Penyusunan tahun berjalan.
@@ -2439,7 +2464,7 @@ function TabPembahasan({
 
     </div>
           <h5 className="text-base font-bold text-slate-900">
-            Non-Program Penyusunan
+            Non Program Penyusunan Peraturan
           </h5>
           <p className="mt-2 text-xs text-slate-600 leading-relaxed">
             Rancangan peraturan di luar daftar Program Penyusunan yang diajukan berdasarkan kebutuhan mendesak atau usulan insidental.
@@ -5653,7 +5678,7 @@ function TabPersetujuan({
         id: draft.id,
         payload: {
           tahapan: "Pembahasan",
-          status: "Pembahasan",
+          status: "Daftar Prosun / Non Prosun",
         },
       },
       {

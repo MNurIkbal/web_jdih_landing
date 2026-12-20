@@ -2695,7 +2695,8 @@ function TabHarmonisasi({
       let extractedPembahasanText = "";
       try {
         const extractRes = await fetch(
-          `${backendUrl}/api/master-data/pengajuan-peraturan/pembahasan/${item.id}/extract-text`
+          `${backendUrl}/api/master-data/pengajuan-peraturan/pembahasan/${item.id}/extract-text`,
+          { credentials: "include" }
         );
         const extractJson = await extractRes.json();
         if (extractJson.success && extractJson.data?.text) {
@@ -2713,11 +2714,17 @@ function TabHarmonisasi({
         )
         .join("\n");
 
-      const snippetDraft = extractedPembahasanText
-        ? (extractedPembahasanText.length > 2500
-            ? extractedPembahasanText.slice(0, 2500) + "\n...[dipersingkat untuk efisiensi komparasi]"
-            : extractedPembahasanText)
-        : draft.ringkasan || draft.judul;
+      const rawDraftText =
+        extractedPembahasanText ||
+        extractedPdfContent ||
+        draft.ringkasan ||
+        draft.judul;
+
+      const snippetDraft =
+        rawDraftText.length > 2500
+          ? rawDraftText.slice(0, 2500) +
+            "\n...[dipersingkat untuk efisiensi komparasi]"
+          : rawDraftText;
 
       const promptToSend = isHarmonisasiTest
         ? `Anda adalah AI Analis Dokumen Hukum yang memiliki keahlian dalam bidang peraturan perundang-undangan, analisis norma hukum, komparasi regulasi, dan harmonisasi peraturan di lingkungan Badan Intelijen Negara (BIN).

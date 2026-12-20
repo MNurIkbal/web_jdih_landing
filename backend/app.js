@@ -96,6 +96,10 @@ app.get(
   "/api/master-data/pengajuan-peraturan/:id/extract-draft-text",
   pengajuanController.extractDraftPdfText
 );
+app.get(
+  "/api/master-data/pengajuan-peraturan/pembahasan/:pembahasanId/extract-text",
+  pengajuanController.extractPembahasanText
+);
 
 // Pengajuan Peraturan & Dokumen Hukum dapat diakses oleh: superadmin, admin (verifikator), dan pengguna (pembuat pengajuan)
 app.use("/api/dokumen-external", require("./routes/dokumenExternal.route"));

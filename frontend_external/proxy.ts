@@ -7,27 +7,31 @@ export function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const queryToken = request.nextUrl.searchParams.get('access_token')
+  const expectedToken = (process.env.WEBSITE_ACCESS_TOKEN || 'k9XmQ2vLksdkhsdu3').trim()
+  const queryToken = request.nextUrl.searchParams.get('access_token')?.trim()
   const cookieToken = request.cookies.get('jdih_access')?.value
 
   if (
     request.nextUrl.pathname.startsWith('/_next') ||
     request.nextUrl.pathname.startsWith('/api') ||
-    request.nextUrl.pathname.match(/\.(png|jpg|jpeg|svg|ico)$/)
+    request.nextUrl.pathname.match(/\.(png|jpg|jpeg|webp|svg|ico|css|js|woff2?)$/i)
   ) {
     return NextResponse.next()
   }
 
-  if (queryToken === process.env.WEBSITE_ACCESS_TOKEN) {
+  if (expectedToken && queryToken && queryToken === expectedToken) {
     const url = new URL(request.url)
     url.searchParams.delete('access_token')
 
     const response = NextResponse.redirect(url)
+    const isHttps =
+      request.nextUrl.protocol === 'https:' ||
+      request.headers.get('x-forwarded-proto') === 'https'
 
     response.cookies.set('jdih_access', 'granted', {
       path: '/',
       httpOnly: true,
-      secure: true,
+      secure: isHttps,
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 1, 
     })
@@ -44,120 +48,149 @@ export function proxy(request: NextRequest) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Akses Ditolak - JARINGAN DOKUMENTASI DAN INFORMASI HUKUM</title>
+  <title>Akses Ditolak - JDIH Badan Intelijen Negara</title>
   <meta name="robots" content="noindex, nofollow">
   <style>
-    :root {
-      --primary: #0b29c2;
-      --primary-light: #e6eaff;
-      --text-dark: #1e293b;
-      --text-light: #64748b;
-      --danger: #ef4444;
-      --danger-light: #fef2f2;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      margin: 0;
-      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-      color: var(--text-dark);
+      padding: 1.5rem;
+      background: radial-gradient(circle at top right, #133b7a 0%, #071936 55%, #040d1f 100%);
+      color: #0f172a;
+      position: relative;
+      overflow: hidden;
     }
-
-    .container {
-      background: white;
-      padding: 3rem 3rem;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.98);
       border-radius: 1.5rem;
-      box-shadow:
-        0 20px 25px -5px rgba(0, 0, 0, 0.05),
-        0 8px 10px -6px rgba(0, 0, 0, 0.01);
-      max-width: 450px;
-      width: 85%;
+      max-width: 460px;
+      width: 100%;
+      padding: 2.5rem 2.25rem 2rem;
       text-align: center;
-      border-top: 6px solid var(--primary);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      overflow: hidden;
     }
-
-    .icon-container {
-      width: 72px;
-      height: 72px;
-      background-color: var(--danger-light);
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #f59e0b 50%, #1d4ed8 100%);
+    }
+    .badge {
+      display: inline-flex;
       align-items: center;
-      margin: 0 auto 1.5rem;
+      gap: 0.45rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
     }
-
-    .icon-container svg {
-      width: 32px;
-      height: 32px;
-      color: var(--danger);
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
     }
-
+    .icon-wrap {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 1.35rem;
+      border-radius: 1.25rem;
+      background: linear-gradient(135deg, #0b2452 0%, #1e40af 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 24px -8px rgba(30, 64, 175, 0.45);
+    }
+    .icon-wrap svg {
+      width: 36px;
+      height: 36px;
+      color: #fbbf24;
+    }
     h1 {
       font-size: 1.5rem;
       font-weight: 800;
-      margin-bottom: 0.75rem;
-      color: var(--text-dark);
-      letter-spacing: -0.025em;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.65rem;
     }
-
     p {
-      color: var(--text-light);
-      line-height: 1.6;
-      margin-bottom: 2rem;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #475569;
+      margin-bottom: 1.75rem;
     }
-
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 1.75rem;
+    }
     .footer {
       border-top: 1px solid #f1f5f9;
-      padding-top: 1.5rem;
-      font-size: 0.8rem;
+      padding-top: 1.25rem;
+      font-size: 0.75rem;
       color: #94a3b8;
     }
-
-    .hospital-name {
+    .brand {
+      display: block;
+      margin-top: 0.25rem;
       font-weight: 800;
-      color: var(--primary);
-      letter-spacing: 0.05em;
+      color: #1e3a8a;
+      letter-spacing: 0.04em;
     }
   </style>
 </head>
-
 <body>
-  <div class="container">
-    <div class="icon-container">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke-width="2.5"
-        stroke="currentColor"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-        />
+  <div class="card">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      <span>HTTP 403 &bull; Akses Ditolak</span>
+    </div>
+    <div class="icon-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
       </svg>
     </div>
-
-    <h1>Area Terbatas</h1>
-
+    <h1>Area Akses Terbatas</h1>
     <p>
-      Anda mencoba mengakses halaman internal JDIH.
-      Silakan masuk menggunakan akun yang memiliki hak akses
-      untuk melanjutkan.
+      Anda mencoba mengakses portal JDIH. Halaman ini dilindungi dan hanya dapat dibuka menggunakan tautan resmi atau token akses yang valid.
     </p>
-
+    <div class="info-box">
+      Silakan hubungi administrator JDIH BIN apabila Anda memerlukan akses ke sistem ini.
+    </div>
     <div class="footer">
-      Sistem Terpadu &bull;
-      <span class="hospital-name">
-        JARINGAN DOKUMENTASI DAN INFORMASI HUKUM
-      </span>
+      Sistem Terpadu Informasi Hukum
+      <span class="brand">JDIH BADAN INTELIJEN NEGARA</span>
     </div>
   </div>
 </body>
@@ -174,7 +207,7 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next()
 
-  response.headers.set('X-Frame-Options', 'DENY')
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN')
   response.headers.set('X-Robots-Tag', 'noindex, nofollow')
 
   return response
@@ -185,249 +218,3 @@ export const config = {
     '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 }
-
-// import { NextResponse } from "next/server";
-// import type { NextRequest } from "next/server";
-
-// export function proxy(request: NextRequest) {
-//   const { pathname, searchParams } = request.nextUrl;
-
-//   /**
-//    * ============================================
-//    * 1. BYPASS STATIC / API
-//    * ============================================
-//    */
-//   if (
-//     pathname.startsWith("/api") ||
-//     pathname.startsWith("/_next") ||
-//     pathname === "/favicon.ico" ||
-//     /\.(png|jpg|jpeg|gif|svg|ico|webp|css|js|map|woff|woff2|ttf)$/i.test(
-//       pathname,
-//     )
-//   ) {
-//     return NextResponse.next();
-//   }
-
-//   /**
-//    * ============================================
-//    * 2. LOGIN / ADMIN AUTHENTICATION
-//    * ============================================
-//    */
-
-//   const isLoginPage = pathname === "/auth";
-//   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
-
-//   /**
-//    * Token login ADMIN
-//    *
-//    * Pastikan login menyimpan token dengan nama:
-//    *
-//    * access_token
-//    */
-//   const accessToken =
-//     request.cookies.get("access_token")?.value;
-
-//   /**
-//    * ============================================
-//    * 3. SUDAH LOGIN
-//    * ============================================
-//    *
-//    * Kalau user sudah login dan membuka /auth,
-//    * jangan tampilkan login lagi.
-//    *
-//    * Langsung masuk dashboard.
-//    */
-//   if (isLoginPage && accessToken) {
-//     return NextResponse.redirect(
-//       new URL("/admin/dashboard", request.url),
-//     );
-//   }
-
-//   /**
-//    * ============================================
-//    * 4. ADMIN BELUM LOGIN
-//    * ============================================
-//    *
-//    * Semua /admin harus memiliki access_token.
-//    */
-//   if (isAdminPage && !accessToken) {
-//     return NextResponse.redirect(
-//       new URL("/auth", request.url),
-//     );
-//   }
-
-//   /**
-//    * ============================================
-//    * 5. WEBSITE ACCESS
-//    * ============================================
-//    *
-//    * jdih_access digunakan untuk membatasi
-//    * website production.
-//    *
-//    * TIDAK digunakan untuk /auth dan /admin.
-//    */
-//   const queryToken =
-//     searchParams.get("access_token");
-
-//   const websiteCookie =
-//     request.cookies.get("jdih_access")?.value;
-
-//   /**
-//    * Jika URL mempunyai access_token website
-//    * yang valid, simpan cookie.
-//    *
-//    * Contoh:
-//    *
-//    * https://jdih.asiasistem.com/?access_token=XXXX
-//    */
-//   if (
-//     queryToken &&
-//     queryToken === process.env.WEBSITE_ACCESS_TOKEN
-//   ) {
-//     const url = request.nextUrl.clone();
-
-//     url.searchParams.delete("access_token");
-
-//     const response = NextResponse.redirect(url);
-
-//     response.cookies.set("jdih_access", "granted", {
-//       path: "/",
-//       httpOnly: true,
-//       secure: true,
-//       sameSite: "lax",
-//       maxAge: 60 * 60 * 24 * 7,
-//     });
-
-//     return response;
-//   }
-
-//   /**
-//    * ============================================
-//    * 6. /AUTH SELALU BOLEH DIAKSES
-//    * ============================================
-//    *
-//    * Jangan terkena jdih_access.
-//    */
-//   if (isLoginPage) {
-//     return NextResponse.next();
-//   }
-
-//   /**
-//    * ============================================
-//    * 7. ADMIN SELALU BOLEH LANJUT
-//    * JIKA SUDAH LOGIN
-//    * ============================================
-//    */
-//   if (isAdminPage && accessToken) {
-//     const response = NextResponse.next();
-
-//     response.headers.set(
-//       "X-Frame-Options",
-//       "DENY",
-//     );
-
-//     response.headers.set(
-//       "X-Robots-Tag",
-//       "noindex, nofollow",
-//     );
-
-//     return response;
-//   }
-
-//   /**
-//    * ============================================
-//    * 8. WEBSITE PUBLIC
-//    * ============================================
-//    *
-//    * Halaman selain /auth dan /admin membutuhkan
-//    * jdih_access.
-//    */
-//   if (websiteCookie !== "granted") {
-//     return new NextResponse(
-//       `<!DOCTYPE html>
-// <html lang="id">
-// <head>
-//   <meta charset="UTF-8">
-//   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-//   <title>Akses Ditolak - JDIH</title>
-//   <meta name="robots" content="noindex, nofollow">
-
-//   <style>
-//     body {
-//       font-family: Inter, system-ui, sans-serif;
-//       display: flex;
-//       justify-content: center;
-//       align-items: center;
-//       min-height: 100vh;
-//       margin: 0;
-//       background: #f8fafc;
-//     }
-
-//     .container {
-//       background: white;
-//       padding: 3rem;
-//       border-radius: 1.5rem;
-//       box-shadow: 0 20px 25px rgba(0,0,0,.05);
-//       max-width: 450px;
-//       width: 85%;
-//       text-align: center;
-//     }
-
-//     h1 {
-//       color: #1e293b;
-//     }
-
-//     p {
-//       color: #64748b;
-//       line-height: 1.6;
-//     }
-//   </style>
-// </head>
-
-// <body>
-//   <div class="container">
-//     <h1>Area Terbatas</h1>
-
-//     <p>
-//       Anda mencoba mengakses halaman internal JDIH.
-//       Silakan gunakan akses yang valid untuk melanjutkan.
-//     </p>
-//   </div>
-// </body>
-// </html>`,
-//       {
-//         status: 403,
-//         headers: {
-//           "Content-Type": "text/html; charset=utf-8",
-//           "X-Robots-Tag": "noindex, nofollow",
-//         },
-//       },
-//     );
-//   }
-
-//   /**
-//    * ============================================
-//    * 9. REQUEST NORMAL
-//    * ============================================
-//    */
-
-//   const response = NextResponse.next();
-
-//   response.headers.set(
-//     "X-Frame-Options",
-//     "DENY",
-//   );
-
-//   response.headers.set(
-//     "X-Robots-Tag",
-//     "noindex, nofollow",
-//   );
-
-//   return response;
-// }
-
-// export const config = {
-//   matcher: [
-//     "/((?!api|_next/static|_next/image|favicon.ico).*)",
-//   ],
-// };

@@ -592,6 +592,7 @@ const penetapanDanPublikasi = async (draftId, data) => {
         status_dokumen,
         tempat_penetapan,
         file_dokumen_final,
+        kategori,
         bidang,
         tipe_dokumen,
     } = data;
@@ -610,7 +611,7 @@ const penetapanDanPublikasi = async (draftId, data) => {
         resolvedSubjekId,
         resolvedStatusId,
     ] = await Promise.all([
-        resolveMasterId("master_kategori_dokumen", draft.kategori_id ?? "Peraturan"),
+        resolveMasterId("master_kategori_dokumen", kategori || draft.kategori_id || "Peraturan"),
         resolveMasterId("master_bidang_hukum", bidang || draft.bidang_id || "Hukum"),
         resolveMasterId("master_tipe_dokumen", tipe_dokumen || draft.tipe_dokumen_id || "Peraturan"),
         resolveMasterId("master_subjek_dokumen", subject || draft.subjek_id || null),
@@ -673,6 +674,7 @@ const penetapanDanPublikasi = async (draftId, data) => {
             tanggal_penetapan = $3,
             file_dokumen_final = $4,
             id_dokumen_hukum_terbit = $5,
+            kategori_id = COALESCE($6, kategori_id),
             updated_at = NOW()
         WHERE id = $1
         RETURNING *;
@@ -684,6 +686,7 @@ const penetapanDanPublikasi = async (draftId, data) => {
         tanggal_penetapan || new Date(),
         finalDoc,
         newDocId,
+        resolvedKategoriId,
     ]);
 
     return {

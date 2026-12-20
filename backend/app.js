@@ -95,11 +95,6 @@ app.get(
   pengajuanController.extractDraftPdfText
 );
 
-app.get(
-  "/api/master-data/pengajuan-peraturan/:id/annotated-draft-pdf",
-  pengajuanController.getAnnotatedDraftPdf
-);
-
 // Pengajuan Peraturan & Dokumen Hukum dapat diakses oleh: superadmin, admin (verifikator), dan pengguna (pembuat pengajuan)
 app.use("/api/dokumen-external", require("./routes/dokumenExternal.route"));
 app.use(

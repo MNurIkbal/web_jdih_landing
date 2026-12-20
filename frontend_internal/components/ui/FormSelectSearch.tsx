@@ -124,13 +124,13 @@ export default function FormSelectSearch({
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
-        className={`flex items-center justify-between w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm transition cursor-pointer ${
+        className={`flex items-center justify-between w-full rounded-xl border px-3.5 py-2.5 text-sm transition ${
           error
             ? "border-rose-400 focus:ring-rose-200"
             : isOpen
             ? "border-blue-600 ring-2 ring-blue-100"
             : "border-slate-200 hover:border-slate-300"
-        } ${disabled ? "opacity-60 cursor-not-allowed bg-slate-50" : ""}`}
+        } ${disabled ? "bg-slate-100 text-slate-600 cursor-not-allowed" : "bg-white cursor-pointer"}`}
       >
         <span className={`truncate ${selectedObj ? "text-slate-800 font-medium" : "text-slate-400"}`}>
           {selectedObj?.label || (value ? String(value) : placeholder)}

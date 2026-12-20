@@ -74,6 +74,9 @@ const findAll = async ({
             OR mb.nama ILIKE $${idx}
             OR mt.nama ILIKE $${idx}
             OR msj.nama ILIKE $${idx}
+            OR dp.jenis ILIKE $${idx}
+            OR uk.nama ILIKE $${idx}
+            OR d.pemrakarsa ILIKE $${idx}
         )`);
         values.push(`%${search.trim()}%`);
         idx++;
@@ -110,12 +113,17 @@ const findAll = async ({
             d.tahun,
             d.file_abstrak,
             d.file_dokumen,
+            COALESCE(NULLIF(TRIM(pb.file_notulensi), ''), NULLIF(TRIM(dp.file_dokumen_final), ''), d.file_dokumen, '') AS file_dokumen_final,
+            COALESCE(dp.file_memorandum, '') AS file_memorandum,
+            COALESCE(NULLIF(dp.file_draft, ''), d.file_dokumen, '') AS file_draft,
+            COALESCE(NULLIF(dp.file_naskah_akademik, ''), d.file_abstrak, '') AS file_naskah_akademik,
             d.tempat_penetapan,
             d.tanggal_penetapan,
             d.tanggal_pengundangan,
             d.tanggal_berlaku,
             d.sumber,
-            d.pemrakarsa,
+            COALESCE(uk.nama, NULLIF(TRIM(d.pemrakarsa), ''), dp.pemrakarsa, '') AS pemrakarsa,
+            COALESCE(dp.jenis, '') AS jenis,
             d.penanggung_jawab,
             d.nomor_rancangan,
             d.urgensi,
@@ -129,6 +137,16 @@ const findAll = async ({
             ${MASTER_SELECT}
         FROM dokumen_hukum d
         LEFT JOIN draft_peraturan dp ON dp.id = d.draft_id
+        LEFT JOIN LATERAL (
+            SELECT p.file_notulensi
+            FROM draft_peraturan_pembahasan p
+            WHERE p.draft_id = d.draft_id
+              AND p.file_notulensi IS NOT NULL
+              AND TRIM(p.file_notulensi) <> ''
+            ORDER BY p.id DESC
+            LIMIT 1
+        ) pb ON true
+        LEFT JOIN unit_kerja uk ON CAST(uk.unit_kerja_id AS TEXT) = COALESCE(NULLIF(TRIM(d.pemrakarsa), ''), dp.pemrakarsa)
         ${MASTER_JOINS}
         ${whereClause}
         ORDER BY d.id DESC
@@ -140,6 +158,16 @@ const findAll = async ({
         SELECT COUNT(*) AS total
         FROM dokumen_hukum d
         LEFT JOIN draft_peraturan dp ON dp.id = d.draft_id
+        LEFT JOIN LATERAL (
+            SELECT p.file_notulensi
+            FROM draft_peraturan_pembahasan p
+            WHERE p.draft_id = d.draft_id
+              AND p.file_notulensi IS NOT NULL
+              AND TRIM(p.file_notulensi) <> ''
+            ORDER BY p.id DESC
+            LIMIT 1
+        ) pb ON true
+        LEFT JOIN unit_kerja uk ON CAST(uk.unit_kerja_id AS TEXT) = COALESCE(NULLIF(TRIM(d.pemrakarsa), ''), dp.pemrakarsa)
         ${MASTER_JOINS}
         ${whereClause}
     `;
@@ -165,12 +193,17 @@ const findById = async (id) => {
             d.tahun,
             d.file_abstrak,
             d.file_dokumen,
+            COALESCE(NULLIF(TRIM(pb.file_notulensi), ''), NULLIF(TRIM(dp.file_dokumen_final), ''), d.file_dokumen, '') AS file_dokumen_final,
+            COALESCE(dp.file_memorandum, '') AS file_memorandum,
+            COALESCE(NULLIF(dp.file_draft, ''), d.file_dokumen, '') AS file_draft,
+            COALESCE(NULLIF(dp.file_naskah_akademik, ''), d.file_abstrak, '') AS file_naskah_akademik,
             d.tempat_penetapan,
             d.tanggal_penetapan,
             d.tanggal_pengundangan,
             d.tanggal_berlaku,
             d.sumber,
-            d.pemrakarsa,
+            COALESCE(uk.nama, NULLIF(TRIM(d.pemrakarsa), ''), dp.pemrakarsa, '') AS pemrakarsa,
+            COALESCE(dp.jenis, '') AS jenis,
             d.penanggung_jawab,
             d.nomor_rancangan,
             d.urgensi,
@@ -190,6 +223,17 @@ const findById = async (id) => {
             COALESCE(rel_mk.nama, '') AS dokumen_terkait_kategori,
             COALESCE(rel_mst.nama, '') AS dokumen_terkait_status
         FROM dokumen_hukum d
+        LEFT JOIN draft_peraturan dp ON dp.id = d.draft_id
+        LEFT JOIN LATERAL (
+            SELECT p.file_notulensi
+            FROM draft_peraturan_pembahasan p
+            WHERE p.draft_id = d.draft_id
+              AND p.file_notulensi IS NOT NULL
+              AND TRIM(p.file_notulensi) <> ''
+            ORDER BY p.id DESC
+            LIMIT 1
+        ) pb ON true
+        LEFT JOIN unit_kerja uk ON CAST(uk.unit_kerja_id AS TEXT) = COALESCE(NULLIF(TRIM(d.pemrakarsa), ''), dp.pemrakarsa)
         ${MASTER_JOINS}
         LEFT JOIN dokumen_hukum rel ON d.dokumen_terkait_id = rel.id
         LEFT JOIN master_kategori_dokumen rel_mk ON rel.kategori_id = rel_mk.id

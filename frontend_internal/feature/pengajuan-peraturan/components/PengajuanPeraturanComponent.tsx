@@ -97,6 +97,7 @@ import {
   fetchMasterOptions,
 } from "../api/PengajuanPeraturan.service";
 import { useDokumenHukumList } from "@/feature/dokumen-hukum/hooks/DokumenHukum.hooks";
+import { kategoriOptions } from "@/constanta/GlobalConstanta";
 import { SessionHook } from "@/feature/web";
 import { generatePeraturanPdfBlob } from "../utils/pdfGenerator";
 import dynamic from "next/dynamic";
@@ -1652,18 +1653,20 @@ function EditPengajuanModal({
 }
 
 // ================= MODAL DETAIL & 5 TAHAPAN =================
-function DetailTahapanModal({
+export function DetailTahapanModal({
   draftId,
   activeModule = "JDIH",
+  forceReadOnly = false,
   onClose,
 }: {
   draftId: number;
   activeModule?: "JDIH" | "HDH";
+  forceReadOnly?: boolean;
   onClose: () => void;
 }) {
   const session = SessionHook();
   const userRole = (session?.data?.data?.role || "superadmin").toLowerCase();
-  const isPengguna = userRole === "pengguna";
+  const isPengguna = forceReadOnly || userRole === "pengguna";
   const { setActiveModule } = useAdminLayout();
 
   const { data: draft, isLoading } = usePengajuanDetail(draftId);
@@ -1685,6 +1688,10 @@ function DetailTahapanModal({
   }, []);
 
   React.useEffect(() => {
+    if (forceReadOnly) {
+      setActiveTab("Pengajuan");
+      return;
+    }
     if (activeModule === "HDH") {
       if (isPengguna) {
         setActiveTab("Harmonisasi");
@@ -1699,7 +1706,7 @@ function DetailTahapanModal({
         setActiveTab(draft.tahapan);
       }
     }
-  }, [draft?.tahapan, draft?.status, activeModule, isPengguna]);
+  }, [draft?.tahapan, draft?.status, activeModule, isPengguna, forceReadOnly]);
 
   if (!mounted) return null;
 
@@ -1825,6 +1832,7 @@ function DetailTahapanModal({
             {activeTab === "Pengajuan" && (
               <TabPengajuan
                 draft={draft}
+                readOnly={forceReadOnly}
                 onNext={() => setActiveTab("Harmonisasi")}
                 onCloseModal={onClose}
               />
@@ -1832,6 +1840,7 @@ function DetailTahapanModal({
             {activeTab === "Harmonisasi" && (
               <TabHarmonisasi
                 draft={draft}
+                readOnly={forceReadOnly}
                 onNext={() => setActiveTab("Penetapan")}
                 onCloseModal={onClose}
               />
@@ -1846,11 +1855,18 @@ function DetailTahapanModal({
             {activeTab === "Persetujuan" && (
               <TabPersetujuan
                 draft={draft}
+                readOnly={forceReadOnly}
                 onNext={() => setActiveTab("Pembahasan")}
                 onBackToHarmonisasi={() => setActiveTab("Harmonisasi")}
               />
             )}
-            {activeTab === "Penetapan" && <TabPenetapan draft={draft} onClose={onClose} />}
+            {activeTab === "Penetapan" && (
+              <TabPenetapan
+                draft={draft}
+                readOnly={isPengguna}
+                onClose={onClose}
+              />
+            )}
 
           </div>
 
@@ -1865,17 +1881,19 @@ function DetailTahapanModal({
 // ------------------- TAHAP 1: PENGAJUAN VIEW -------------------
 function TabPengajuan({
   draft,
+  readOnly = false,
   onNext,
   onCloseModal,
 }: {
   draft: PengajuanPeraturan;
+  readOnly?: boolean;
   onNext?: () => void;
   onCloseModal?: () => void;
 }) {
   const backendUrl = process.env.NEXT_PUBLIC_APP_BACKEND_URL || "http://localhost:8080";
   const session = SessionHook();
   const userRole = (session?.data?.data?.role || "superadmin").toLowerCase();
-  const isVerifikator = userRole === "admin" || userRole === "superadmin";
+  const isVerifikator = !readOnly && (userRole === "admin" || userRole === "superadmin");
 
   const { mutate: updateTahap, isPending } = useUpdateTahapanPengajuan();
   const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
@@ -2008,7 +2026,7 @@ function TabPengajuan({
 
       {/* Rincian Lengkap Data Pengajuan */}
       <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
             <p className="text-xs text-slate-400">Judul Rancangan</p>
             <p className="mt-1 font-semibold text-slate-800">{draft.judul}</p>
@@ -2027,11 +2045,6 @@ function TabPengajuan({
           <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
             <p className="text-xs text-slate-400">Unit Kerja</p>
             <p className="mt-1 font-semibold text-slate-800">{draft.pemrakarsa || "-"}</p>
-
-          </div>
-          <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-            <p className="text-xs text-slate-400">Status</p>
-            <p className="mt-1 font-semibold text-slate-800">{draft.status} ({draft.tahapan})</p>
 
           </div>
 
@@ -2514,10 +2527,12 @@ function setGlobalHarmonisasiLoading(draftId: number, loading: boolean) {
 
 function TabHarmonisasi({
   draft,
+  readOnly = false,
   onNext,
   onCloseModal,
 }: {
   draft: PengajuanPeraturan;
+  readOnly?: boolean;
   onNext?: () => void;
   onCloseModal?: () => void;
 }) {
@@ -2525,7 +2540,7 @@ function TabHarmonisasi({
   const backendUrl = process.env.NEXT_PUBLIC_APP_BACKEND_URL || "http://localhost:8080";
   const session = SessionHook();
   const userRole = (session?.data?.data?.role || "superadmin").toLowerCase();
-  const isAdmin = userRole === "admin";
+  const isAdmin = !readOnly && userRole === "admin";
   const { mutate: submitHarmonisasi, isPending } = useSubmitHarmonisasi();
   const { mutate: addPembahasan, isPending: isAddingPembahasan } = useAddPembahasanRapat();
   const { mutate: deletePembahasan } = useDeletePembahasanRapat();
@@ -2571,6 +2586,7 @@ function TabHarmonisasi({
     judul_rapat: string;
     fileUrl: string;
   } | null>(null);
+  const [showModalLarasChat, setShowModalLarasChat] = useState(false);
   const { mutate: uploadPembahasanDokumen, isPending: isUploadingPembahasanDokumen } =
     useUploadPembahasanDokumen();
   const [pembahasanPage, setPembahasanPage] = useState(1);
@@ -2645,6 +2661,10 @@ function TabHarmonisasi({
   ) => {
     const rawText = (promptOverride ?? pembahasanInputs[item.id] ?? "").trim();
     if (!rawText || activePembahasanHarmonisasiMap.has(item.id)) return;
+    if (!isAdmin || isSudahPenetapan) {
+      toast.error("Dokumen sudah masuk tahap Penetapan atau tidak memiliki izin.");
+      return;
+    }
 
     const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
     const userMsg = {
@@ -2672,18 +2692,16 @@ function TabHarmonisasi({
     try {
       const convId = `pembahasan-${draft.id}-${item.id}`;
       let extractedPembahasanText = "";
-      if (isHarmonisasiTest) {
-        try {
-          const extractRes = await fetch(
-            `${backendUrl}/api/master-data/pengajuan-peraturan/pembahasan/${item.id}/extract-text`
-          );
-          const extractJson = await extractRes.json();
-          if (extractJson.success && extractJson.data?.text) {
-            extractedPembahasanText = extractJson.data.text;
-          }
-        } catch (e) {
-          console.error("Extract pembahasan PDF error:", e);
+      try {
+        const extractRes = await fetch(
+          `${backendUrl}/api/master-data/pengajuan-peraturan/pembahasan/${item.id}/extract-text`
+        );
+        const extractJson = await extractRes.json();
+        if (extractJson.success && extractJson.data?.text) {
+          extractedPembahasanText = extractJson.data.text;
         }
+      } catch (e) {
+        console.error("Extract pembahasan PDF error:", e);
       }
 
       const referenceDocsSummary = publishedDocs
@@ -3713,7 +3731,7 @@ Cantumkan kesimpulan terpisah untuk:
 - Jika data tidak mencukupi, nyatakan keterbatasan analisis secara transparan.
 
 TUJUAN AKHIR:
-Menghasilkan analisis harmonisasi dokumen hukum yang komprehensif, terstruktur, objektif, dan dapat ditindaklanjuti oleh tim harmonisasi, sehingga membantu memastikan kesesuaian vertikal, horizontal, dan teknik penyusunan sebelum rancangan peraturan memasuki tahapan berikutnya.`;
+Menghasilkan analisis harmonisasi dokumen hukum yang komprehensif, terstruktur, objektif, dan dapat ditindaklanjuti oleh tim harmonisasi, sehingga membantu memastikan kesesuaian vertikal, horizontal, dan teknik penyusunan sebelum rancangan peraturan memasuki tahapan berikutnya. WAJIB sajikan seluruh bagian (Bagian 1 sampai Bagian 6, termasuk Identifikasi Dokumen, Harmonisasi Vertikal, Horizontal, Teknik Penyusunan, Komparasi, Rekomendasi, dan Kesimpulan) secara lengkap dan tidak terpotong di Bagian 1.`;
       } else {
         // PERTANYAAN / DISKUSI BIASA DARI KOLOM CHAT:
         // Pastikan teks PDF sudah diekstrak jika belum tersedia agar AI bisa membaca dokumen yang diunggah.
@@ -4046,13 +4064,6 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               </button>
             )}
 
-            {isSudahLanjutPembahasan && (
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 px-3.5 py-2 text-xs font-bold text-emerald-800 border border-emerald-300">
-                <CheckCircle2 size={14} className="text-emerald-600" />
-                <span>Telah Dilanjutkan ke Tahap Pembahasan</span>
-              </span>
-            )}
-
           </div>
 
         </div>
@@ -4061,38 +4072,6 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
 
       {true && (
         <>
-
-          {aiWarningAlert && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 p-3.5 sm:p-4 shadow-sm animate-in fade-in duration-200">
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
-                <ShieldAlert size={18} className="sm:w-5 sm:h-5" />
-
-              </div>
-              <div className="flex-1 text-xs">
-                <h5 className="font-bold text-amber-900 text-xs sm:text-sm flex items-center gap-1.5">
-                  <span>Peringatan Harmonisasi: Potensi Tumpang Tindih / Benturan Norma Terdeteksi!</span>
-                </h5>
-                <p className="mt-1 text-amber-800 leading-relaxed font-medium">
-                  {aiWarningAlert}
-                </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-amber-200/80 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-amber-900">
-                    Status Validasi: Tombol Persetujuan Dinonaktifkan
-                  </span>
-
-                </div>
-
-              </div>
-              <button
-                type="button"
-                onClick={() => setAiWarningAlert(null)}
-                className="text-amber-500 hover:text-amber-700 p-1 rounded-lg"
-              >
-                <X size={16} />
-              </button>
-
-            </div>
-          )}
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
@@ -4178,13 +4157,13 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
 
                           </div>
                         )}
-                        <div className={`prose prose-xs max-w-none text-xs break-words overflow-x-auto leading-relaxed ${isUser ? "text-white" : "text-slate-800"}`}>
+                        <div className={`prose prose-xs max-w-none text-xs break-words min-w-0 overflow-x-auto leading-relaxed ${isUser ? "text-white" : "text-slate-800"}`}>
                           <ReactMarkdown
                             remarkPlugins={[remarkGfm]}
                             components={{
                               table: ({ children }) => (
-                                <div className="my-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
-                                  <table className="w-full text-left text-xs border-collapse">
+                                <div className="my-3 w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+                                  <table className="min-w-[540px] w-full text-left text-xs border-collapse">
                                     {children}
                                   </table>
 
@@ -4196,12 +4175,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                                 </thead>
                               ),
                               th: ({ children }) => (
-                                <th className="border-r border-slate-200 last:border-r-0 px-3.5 py-2.5 font-bold text-slate-900 text-xs">
+                                <th className="border-r border-slate-200 last:border-r-0 px-3.5 py-2.5 font-bold text-slate-900 text-xs whitespace-nowrap">
                                   {children}
                                 </th>
                               ),
                               td: ({ children }) => (
-                                <td className="border-t border-r border-slate-100 last:border-r-0 px-3.5 py-2.5 align-top text-xs text-slate-700 leading-relaxed">
+                                <td className="border-t border-r border-slate-100 last:border-r-0 px-3.5 py-2.5 align-top text-xs text-slate-700 leading-relaxed min-w-[140px]">
                                   {children}
                                 </td>
                               ),
@@ -4229,7 +4208,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                               ),
                             }}
                           >
-                            {msg.text}
+                            {msg.text.replace(/<br\s*\/?>/gi, " • ")}
                           </ReactMarkdown>
 
                         </div>
@@ -4325,143 +4304,6 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar bg-slate-50/40">
                 {activeRightTab === "preview" && (
                   <div className="space-y-4">
-                    {/* List Kartu Suggestions / Temuan Harmonisasi di Atas PDF Preview */}
-                    {conflictFindings.length > 0 && (
-                      <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50/90 via-orange-50/70 to-yellow-50/80 p-3.5 sm:p-4 shadow-xs space-y-3">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2.5">
-                          <div className="flex items-center gap-2">
-                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-white shadow-xs">
-                              <AlertTriangle size={15} />
-
-                            </div>
-                            <div>
-                              <h5 className="font-extrabold text-amber-950 text-xs sm:text-sm">
-                                Daftar Catatan & Petunjuk Perbaikan Draf ({conflictFindings.length} Klausul)
-                              </h5>
-                              <p className="text-[11px] text-amber-800">
-                                Klik salah satu kartu di bawah ini untuk mengarahkan pratinjau PDF ke klausul bertanda kuning stabilo.
-                              </p>
-
-                            </div>
-
-                          </div>
-
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                          {paginatedConflicts.map((cf, idx) => {
-                            const globalIdx = (safeConflictPage - 1) * CONFLICT_PAGE_SIZE + idx;
-                            const isSelected = selectedConflict?.id === cf.id;
-                            return (
-                              <div
-                                key={cf.id}
-                                onClick={() => {
-                                  setSelectedConflict(cf);
-                                  if (cf.pageNumber) {
-                                    setSelectedPdfPage(cf.pageNumber);
-                                  }
-                                }}
-                                className={`p-3 rounded-xl border text-xs cursor-pointer transition-all duration-150 shadow-2xs relative flex flex-col justify-between ${isSelected
-                                    ? "border-amber-500 bg-amber-100/95 ring-2 ring-amber-400 shadow-sm"
-                                    : "border-amber-200 bg-white/95 hover:bg-amber-50/80 hover:border-amber-300"
-                                  }`}
-                              >
-                                <div>
-                                  <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                                    <span className="font-extrabold text-amber-950 flex items-center gap-1.5">
-                                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-500 text-white text-[10px] font-bold">
-                                        {globalIdx + 1}
-                                      </span>
-                                      <span className="bg-yellow-200/90 text-amber-950 px-1.5 py-0.5 rounded font-bold border border-yellow-300">
-                                        {cf.pasal}
-                                      </span>
-                                    </span>
-                                    <span className="text-[10px] font-bold text-amber-900 bg-amber-200/90 px-2 py-0.5 rounded-md shrink-0">
-                                      Hal. {cf.pageNumber || 1}
-                                    </span>
-
-                                  </div>
-
-                                  <div className="inline-block rounded-md bg-rose-100 text-rose-800 border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold mb-1.5">
-                                    {cf.kategoriBenturan}
-
-                                  </div>
-
-                                  <p className="text-[11px] text-slate-700 leading-snug">
-                                    <strong className="text-slate-900">Acuan:</strong> {cf.regulasiAcuan}
-                                  </p>
-                                  <div className="mt-1.5 rounded-lg bg-yellow-100/90 border border-yellow-300/80 p-2 text-[11px] text-amber-950 font-semibold">
-                                    <span className="text-rose-700 font-bold block mb-0.5">Petunjuk Perbaikan:</span>
-                                    {cf.rekomendasiRevisi}
-
-                                  </div>
-
-                                </div>
-
-                                <div className="mt-2 pt-2 border-t border-amber-200/60 flex items-center justify-between text-[10px]">
-                                  <span className="text-amber-800 font-semibold flex items-center gap-1">
-                                    <span>🎯 Klik untuk melompat ke halaman {cf.pageNumber || 1}</span>
-                                  </span>
-                                  {isSelected && (
-                                    <span className="font-bold text-emerald-700 flex items-center gap-0.5">
-                                      <CheckCircle2 size={12} /> Sedang Ditinjau
-                                    </span>
-                                  )}
-
-                                </div>
-
-                              </div>
-                            );
-                          })}
-
-                        </div>
-
-                        {totalConflictPages > 1 && (
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/80 pt-3 text-[11px]">
-                            <span className="font-medium text-amber-900">
-                              Menampilkan {(safeConflictPage - 1) * CONFLICT_PAGE_SIZE + 1}–
-                              {Math.min(safeConflictPage * CONFLICT_PAGE_SIZE, conflictFindings.length)} dari{" "}
-                              <strong>{conflictFindings.length}</strong> klausul
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                disabled={safeConflictPage <= 1}
-                                onClick={() => setConflictPage((p) => Math.max(1, p - 1))}
-                                className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
-                              >
-                                Sebelumnya
-                              </button>
-                              {Array.from({ length: totalConflictPages }, (_, i) => i + 1).map((pageNum) => (
-                                <button
-                                  key={pageNum}
-                                  type="button"
-                                  onClick={() => setConflictPage(pageNum)}
-                                  className={`h-7 w-7 rounded-lg font-bold transition cursor-pointer ${pageNum === safeConflictPage
-                                      ? "bg-amber-600 text-white shadow-xs"
-                                      : "border border-amber-200 bg-white text-amber-900 hover:bg-amber-100"
-                                    }`}
-                                >
-                                  {pageNum}
-                                </button>
-                              ))}
-                              <button
-                                type="button"
-                                disabled={safeConflictPage >= totalConflictPages}
-                                onClick={() => setConflictPage((p) => Math.min(totalConflictPages, p + 1))}
-                                className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
-                              >
-                                Berikutnya
-                              </button>
-
-                            </div>
-
-                          </div>
-                        )}
-
-                      </div>
-                    )}
-
                     <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
                       <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
                         <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
@@ -4473,7 +4315,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
                         {draftFileUrl || pdfPreviewUrl ? (
                           <iframe
-                            key={`pdf-viewer-${selectedPdfPage}-${conflictFindings.length}`}
+                            key={`pdf-viewer-${selectedPdfPage}`}
                             src={`${draftFileUrl || pdfPreviewUrl}#page=${selectedPdfPage}&toolbar=1&navpanes=0&scrollbar=1`}
                             title="Pratinjau PDF Rancangan Peraturan dan Keputusan"
                             className="w-full h-[520px] sm:h-[600px] rounded-lg border border-slate-200 shadow-inner bg-white"
@@ -4482,14 +4324,10 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                           <div className="flex flex-col items-center justify-center text-slate-400 gap-2 py-12">
                             <FileText size={32} className="animate-pulse text-slate-300" />
                             <p className="text-xs font-medium">Sedang menyiapkan viewer PDF...</p>
-
                           </div>
                         )}
-
                       </div>
-
                     </div>
-
                   </div>
                 )}
 
@@ -5120,16 +4958,14 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     <th className="px-4 py-3">Lokasi / Link</th>
                     <th className="px-4 py-3">Keterangan</th>
                     <th className="px-4 py-3">Lampiran</th>
-                    {isAdmin && (
-                      <th className="w-20 px-4 py-3 text-center">Aksi</th>
-                    )}
+                    <th className="w-20 px-4 py-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {isPembahasanLoading ? (
                     <tr>
                       <td
-                        colSpan={isAdmin ? 7 : 6}
+                        colSpan={7}
                         className="px-4 py-10 text-center text-xs text-slate-400"
                       >
                         Memuat data rapat pembahasan...
@@ -5138,7 +4974,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   ) : paginatedPembahasanList.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={isAdmin ? 7 : 6}
+                        colSpan={7}
                         className="px-4 py-10 text-center text-xs text-slate-500"
                       >
                         Belum ada data rapat pembahasan.
@@ -5208,93 +5044,104 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             <span className="text-slate-400">-</span>
                           )}
                         </td>
-                        {isAdmin && (
-                          <td className="px-4 py-3 text-center">
-                            <div className="relative inline-block text-left">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setOpenPembahasanMenuId(
-                                    openPembahasanMenuId === item.id ? null : item.id
-                                  )
-                                }
-                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
-                              >
-                                <MoreVertical size={15} />
-                              </button>
-                              {openPembahasanMenuId === item.id && (() => {
-                                const evidenceArr = Array.isArray((item as any).file_dokumentasi)
-                                  ? (item as any).file_dokumentasi
-                                  : [];
-                                const hasUploaded = Boolean(fileUrl) || evidenceArr.length > 0;
-                                return (
-                                <div className="absolute right-0 z-[9999] mt-1.5 w-44 origin-top-right rounded-xl border border-slate-100 bg-white p-1.5 shadow-lg text-left">
-                                  {!hasUploaded && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenPembahasanMenuId(null);
-                                        setUploadDokumenTarget(item);
-                                        setUploadDokumenFile(null);
-                                        setUploadEvidenceFiles([]);
-                                        setModalPreviewFile(null);
-                                      }}
-                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
-                                    >
-                                      <Upload size={14} className="text-blue-600" />
-                                      <span>Upload Dokumen</span>
-                                    </button>
-                                  )}
-                                  {hasUploaded && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenPembahasanMenuId(null);
-                                        setDetailPembahasanItem(item);
-                                      }}
-                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                                    >
-                                      <Eye size={14} className="text-emerald-600" />
-                                      <span>Detail</span>
-                                    </button>
-                                  )}
-                                  {fileUrl && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenPembahasanMenuId(null);
-                                        setHarmonisasiModalItem({
-                                          id: item.id,
-                                          judul_rapat: item.judul_rapat,
-                                          fileUrl,
-                                        });
-                                      }}
-                                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
-                                    >
-                                      <Scale size={14} className="text-blue-600" />
-                                      <span>Harmonisasi</span>
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenPembahasanMenuId(null);
-                                      setDeleteRapatTarget({
-                                        id: item.id,
-                                        title: item.judul_rapat,
-                                      });
-                                    }}
-                                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
-                                  >
-                                    <Trash2 size={14} className="text-rose-600" />
-                                    <span>Hapus Data</span>
-                                  </button>
-                                </div>
-                                );
-                              })()}
-                            </div>
-                          </td>
-                        )}
+                        <td className="px-4 py-3 text-center">
+                          {(() => {
+                            const evidenceArr = Array.isArray((item as any).file_dokumentasi)
+                              ? (item as any).file_dokumentasi
+                              : [];
+                            const hasUploaded = Boolean(fileUrl) || evidenceArr.length > 0;
+                            const canUpload = isAdmin && !isSudahPenetapan && !hasUploaded;
+                            const canDelete = isAdmin && !isSudahPenetapan;
+                            const hasAnyAction = canUpload || hasUploaded || Boolean(fileUrl) || canDelete;
+
+                            if (!hasAnyAction) {
+                              return <span className="text-xs text-slate-400">-</span>;
+                            }
+
+                            return (
+                              <div className="relative inline-block text-left">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOpenPembahasanMenuId(
+                                      openPembahasanMenuId === item.id ? null : item.id
+                                    )
+                                  }
+                                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
+                                >
+                                  <MoreVertical size={15} />
+                                </button>
+                                {openPembahasanMenuId === item.id && (
+                                  <div className="absolute right-0 z-[9999] mt-1.5 w-44 origin-top-right rounded-xl border border-slate-100 bg-white p-1.5 shadow-lg text-left">
+                                    {canUpload && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenPembahasanMenuId(null);
+                                          setUploadDokumenTarget(item);
+                                          setUploadDokumenFile(null);
+                                          setUploadEvidenceFiles([]);
+                                          setModalPreviewFile(null);
+                                        }}
+                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                                      >
+                                        <Upload size={14} className="text-blue-600" />
+                                        <span>Upload Dokumen</span>
+                                      </button>
+                                    )}
+                                    {hasUploaded && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenPembahasanMenuId(null);
+                                          setDetailPembahasanItem(item);
+                                        }}
+                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
+                                      >
+                                        <Eye size={14} className="text-emerald-600" />
+                                        <span>Detail</span>
+                                      </button>
+                                    )}
+                                    {fileUrl && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenPembahasanMenuId(null);
+                                          setShowModalLarasChat(false);
+                                          setHarmonisasiModalItem({
+                                            id: item.id,
+                                            judul_rapat: item.judul_rapat,
+                                            fileUrl,
+                                          });
+                                        }}
+                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+                                      >
+                                        <Scale size={14} className="text-blue-600" />
+                                        <span>Harmonisasi</span>
+                                      </button>
+                                    )}
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenPembahasanMenuId(null);
+                                          setDeleteRapatTarget({
+                                            id: item.id,
+                                            title: item.judul_rapat,
+                                          });
+                                        }}
+                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                                      >
+                                        <Trash2 size={14} className="text-rose-600" />
+                                        <span>Hapus Data</span>
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                        </td>
                       </tr>
                     );
                   })
@@ -5616,26 +5463,21 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      disabled={!!pembahasanHarmonisasiLoading[harmonisasiModalItem.id]}
-                      onClick={() =>
-                        handleSendPembahasanChat(
-                          harmonisasiModalItem,
-                          "Lakukan uji harmonisasi dan komparasi menyeluruh terhadap dokumen perbaikan rancangan ini dibandingkan dengan peraturan perundang-undangan yang telah terpublikasi.",
-                          true
-                        )
-                      }
-                      className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-50 cursor-pointer"
+                      onClick={() => setShowModalLarasChat((prev) => !prev)}
+                      className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition cursor-pointer ${
+                        showModalLarasChat
+                          ? "bg-amber-600 text-white hover:bg-amber-700"
+                          : "bg-blue-600 text-white hover:bg-blue-700"
+                      }`}
                     >
-                      <Sparkles size={14} />
-                      <span>
-                        {pembahasanHarmonisasiLoading[harmonisasiModalItem.id]
-                          ? "Sedang Mengomparasi..."
-                          : "Uji Harmonisasi"}
-                      </span>
+                      <span>{showModalLarasChat ? "Dokumen Hukum" : "Dokumen Hukum"}</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => setHarmonisasiModalItem(null)}
+                      onClick={() => {
+                        setHarmonisasiModalItem(null);
+                        setShowModalLarasChat(false);
+                      }}
                       className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                     >
                       <X size={18} />
@@ -5644,21 +5486,45 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                 </div>
 
                 <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-5 overflow-hidden bg-slate-50/40">
-                  {/* Kiri: Asisten Chat */}
+                  {/* Kiri: LARAS Chat (muncul saat tombol LARAS diklik) */}
+                  {showModalLarasChat && (
                   <div className="lg:col-span-5 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-full">
-                    <div className="flex items-center gap-2.5 border-b border-slate-100 bg-slate-50/80 px-4 py-3 shrink-0">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white shadow-xs">
-                        <Scale size={16} />
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3 shrink-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white shadow-xs">
+                          <Scale size={16} />
+                        </div>
+                        <div className="min-w-0">
+                          <h6 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span>LARAS</span>
+                            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                          </h6>
+                          <p className="text-[11px] text-slate-400 truncate">
+                            Komparasi draf perbaikan terhadap dokumen hukum terbit
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <h6 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                          <span>Laras</span>
-                          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        </h6>
-                        <p className="text-[11px] text-slate-400 truncate">
-                          Komparasi draf perbaikan terhadap dokumen hukum terbit
-                        </p>
-                      </div>
+                      {isAdmin && !isSudahPenetapan && (
+                        <button
+                          type="button"
+                          disabled={!!pembahasanHarmonisasiLoading[harmonisasiModalItem.id]}
+                          onClick={() =>
+                            handleSendPembahasanChat(
+                              harmonisasiModalItem,
+                              "Lakukan uji harmonisasi dan komparasi menyeluruh terhadap dokumen perbaikan rancangan ini dibandingkan dengan peraturan perundang-undangan yang telah terpublikasi.",
+                              true
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-blue-700 transition disabled:opacity-50 cursor-pointer shrink-0"
+                        >
+                          <Sparkles size={13} />
+                          <span>
+                            {pembahasanHarmonisasiLoading[harmonisasiModalItem.id]
+                              ? "Mengomparasi..."
+                              : "Uji Harmonisasi"}
+                          </span>
+                        </button>
+                      )}
                     </div>
 
                     <div
@@ -5687,55 +5553,109 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             </div>
                           )}
                           <div
-                            className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                            className={`max-w-[85%] min-w-0 rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                               msg.role === "user"
                                 ? "bg-blue-600 text-white"
                                 : "border border-slate-200 bg-white text-slate-700"
                             }`}
                           >
+                            {msg.role === "assistant" && (
+                              <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 mb-2 gap-2">
+                                <span className="font-bold text-amber-800 text-[10px] sm:text-[11px] flex items-center gap-1">
+                                  <CheckCircle2 size={12} className="text-amber-600" />
+                                  LARAS
+                                </span>
+                                {msg.time && (
+                                  <span className="text-[10px] text-slate-400">
+                                    {msg.time}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                             {msg.role === "assistant" ? (
                               <div className="prose prose-xs max-w-none text-xs break-words overflow-x-auto leading-relaxed text-slate-800">
                                 <ReactMarkdown
                                   remarkPlugins={[remarkGfm]}
                                   components={{
                                     table: ({ children }) => (
-                                      <div className="my-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
-                                        <table className="w-full text-left text-xs border-collapse">
+                                      <div className="my-2.5 w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+                                        <table className="min-w-[540px] w-full text-left text-xs border-collapse">
                                           {children}
                                         </table>
                                       </div>
                                     ),
                                     thead: ({ children }) => (
-                                      <thead className="border-b border-slate-200 bg-amber-50/70 text-slate-900 font-bold">
+                                      <thead className="border-b border-slate-200 bg-amber-50/80 text-slate-900 font-bold">
                                         {children}
                                       </thead>
                                     ),
                                     th: ({ children }) => (
-                                      <th className="border-r border-slate-200 last:border-r-0 px-3.5 py-2.5 font-bold text-slate-900 text-xs">
+                                      <th className="border-r border-slate-200 last:border-r-0 px-3 py-2 font-bold text-slate-900 text-[11px] whitespace-nowrap">
                                         {children}
                                       </th>
                                     ),
                                     td: ({ children }) => (
-                                      <td className="border-t border-r border-slate-100 last:border-r-0 px-3.5 py-2.5 align-top text-xs text-slate-700 leading-relaxed">
+                                      <td className="border-t border-r border-slate-100 last:border-r-0 px-3 py-2 align-top text-xs text-slate-700 leading-relaxed min-w-[140px]">
                                         {children}
                                       </td>
                                     ),
+                                    h1: ({ children }) => (
+                                      <h1 className="text-sm font-extrabold text-slate-900 mt-3 mb-1.5 border-b border-slate-100 pb-1">
+                                        {children}
+                                      </h1>
+                                    ),
+                                    h2: ({ children }) => (
+                                      <h2 className="text-xs font-extrabold text-slate-900 mt-3 mb-1.5">
+                                        {children}
+                                      </h2>
+                                    ),
+                                    h3: ({ children }) => (
+                                      <h3 className="text-xs font-bold text-slate-800 mt-2.5 mb-1">
+                                        {children}
+                                      </h3>
+                                    ),
+                                    h4: ({ children }) => (
+                                      <h4 className="text-xs font-semibold text-slate-800 mt-2 mb-1">
+                                        {children}
+                                      </h4>
+                                    ),
                                     p: ({ children }) => (
-                                      <p className="mb-2 leading-relaxed text-xs">{children}</p>
+                                      <p className="mb-2 last:mb-0 leading-relaxed text-xs text-slate-700">
+                                        {children}
+                                      </p>
                                     ),
                                     ul: ({ children }) => (
-                                      <ul className="list-disc pl-4 mb-2 space-y-1">{children}</ul>
+                                      <ul className="list-disc pl-4 mb-2 space-y-1 text-xs text-slate-700">
+                                        {children}
+                                      </ul>
                                     ),
                                     ol: ({ children }) => (
-                                      <ol className="list-decimal pl-4 mb-2 space-y-1">{children}</ol>
+                                      <ol className="list-decimal pl-4 mb-2 space-y-1 text-xs text-slate-700">
+                                        {children}
+                                      </ol>
                                     ),
-                                    li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                                    li: ({ children }) => (
+                                      <li className="leading-relaxed">{children}</li>
+                                    ),
+                                    hr: () => <hr className="my-3 border-slate-200" />,
+                                    blockquote: ({ children }) => (
+                                      <blockquote className="my-2 border-l-2 border-amber-400 bg-amber-50/50 pl-3 py-1.5 text-xs text-slate-700 rounded-r-lg">
+                                        {children}
+                                      </blockquote>
+                                    ),
+                                    code: ({ children }) => (
+                                      <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-mono text-slate-800">
+                                        {children}
+                                      </code>
+                                    ),
                                     strong: ({ children }) => (
-                                      <strong className="font-bold text-slate-900">{children}</strong>
+                                      <strong className="font-bold text-slate-900">
+                                        {children}
+                                      </strong>
                                     ),
                                   }}
                                 >
-                                  {msg.text}
+                                  {msg.text.replace(/<br\s*\/?>/gi, " • ")}
                                 </ReactMarkdown>
                               </div>
                             ) : (
@@ -5748,7 +5668,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       {pembahasanHarmonisasiLoading[harmonisasiModalItem.id] ? (
                         <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
                           <Loader2 size={14} className="animate-spin" />
-                          <span>Sedang membaca &amp; mengomparasi dokumen perbaikan...</span>
+                          <span>Uji harmonisasi masih dalam proses, harap tunggu...</span>
                         </div>
                       ) : pembahasanLoading[harmonisasiModalItem.id] ? (
                         <div className="flex items-center gap-2 text-xs text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2">
@@ -5756,60 +5676,56 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                           <span>Mengetik balasan...</span>
                         </div>
                       ) : null}
-
-                      {(pembahasanChats[harmonisasiModalItem.id]?.length ?? 0) > 2 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const el =
-                              pembahasanChatScrollRefs.current[harmonisasiModalItem.id];
-                            if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-                          }}
-                          title="Scroll ke bawah"
-                          className="sticky bottom-2 float-right z-10 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition hover:bg-slate-100 cursor-pointer"
-                        >
-                          <ArrowDown size={15} />
-                        </button>
-                      )}
                     </div>
 
                     <div className="border-t border-slate-100 bg-white p-3 shrink-0">
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          handleSendPembahasanChat(harmonisasiModalItem);
-                        }}
-                        className="flex items-center gap-2"
-                      >
-                        <input
-                          type="text"
-                          value={pembahasanInputs[harmonisasiModalItem.id] || ""}
-                          onChange={(e) =>
-                            setPembahasanInputs((prev) => ({
-                              ...prev,
-                              [harmonisasiModalItem.id]: e.target.value,
-                            }))
-                          }
-                          disabled={!!pembahasanLoading[harmonisasiModalItem.id]}
-                          placeholder="Ketik instruksi uji komparasi terhadap peraturan terpublikasi..."
-                          className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs outline-none focus:border-amber-500 focus:bg-white transition disabled:opacity-50"
-                        />
-                        <button
-                          type="submit"
-                          disabled={
-                            !!pembahasanLoading[harmonisasiModalItem.id] ||
-                            !(pembahasanInputs[harmonisasiModalItem.id] || "").trim()
-                          }
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50 transition cursor-pointer shrink-0"
+                      {!isAdmin || isSudahPenetapan ? (
+                        <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs text-slate-500">
+                          <span>
+                            {isSudahPenetapan
+                              ? "Dokumen sudah memasuki tahap Penetapan. Chat & Uji Harmonisasi dinonaktifkan."
+                              : "Mode lihat saja. Hanya Admin yang dapat mengirim pesan atau menguji harmonisasi."}
+                          </span>
+                        </div>
+                      ) : (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            handleSendPembahasanChat(harmonisasiModalItem);
+                          }}
+                          className="flex items-center gap-2"
                         >
-                          <Send size={14} />
-                        </button>
-                      </form>
+                          <input
+                            type="text"
+                            value={pembahasanInputs[harmonisasiModalItem.id] || ""}
+                            onChange={(e) =>
+                              setPembahasanInputs((prev) => ({
+                                ...prev,
+                                [harmonisasiModalItem.id]: e.target.value,
+                              }))
+                            }
+                            disabled={!!pembahasanLoading[harmonisasiModalItem.id]}
+                            placeholder="Ketik instruksi uji komparasi terhadap peraturan terpublikasi..."
+                            className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs outline-none focus:border-amber-500 focus:bg-white transition disabled:opacity-50"
+                          />
+                          <button
+                            type="submit"
+                            disabled={
+                              !!pembahasanLoading[harmonisasiModalItem.id] ||
+                              !(pembahasanInputs[harmonisasiModalItem.id] || "").trim()
+                            }
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50 transition cursor-pointer shrink-0"
+                          >
+                            <Send size={14} />
+                          </button>
+                        </form>
+                      )}
                     </div>
                   </div>
+                  )}
 
                   {/* Kanan: Pratinjau PDF Dokumen Perbaikan */}
-                  <div className="lg:col-span-7 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-full">
+                  <div className={`${showModalLarasChat ? "lg:col-span-7" : "lg:col-span-12"} flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-full`}>
                     <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/90 px-4 py-2.5 shrink-0">
                       <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-blue-700 shadow-2xs">
                         <FileText size={14} className="text-blue-600" />
@@ -6060,6 +5976,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <button
                     type="button"
                     onClick={() => {
+                      if (isSudahPenetapan) return;
                       const targetId = deleteRapatTarget.id;
                       setDeleteRapatTarget(null);
                       deletePembahasan(targetId, {
@@ -6134,10 +6051,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
 // ------------------- TAHAP 4: PERSETUJUAN MULTI-PERSON VIEW -------------------
 function TabPersetujuan({
   draft,
+  readOnly = false,
   onNext,
   onBackToHarmonisasi,
 }: {
   draft: PengajuanPeraturan;
+  readOnly?: boolean;
   onNext?: () => void;
   onBackToHarmonisasi?: () => void;
 }) {
@@ -6146,7 +6065,7 @@ function TabPersetujuan({
   const currentLoggedInUserId = session?.data?.data?.id ? String(session.data.data.id) : "";
   const currentLoggedInRole = (session?.data?.data?.role || "").toLowerCase();
   const currentLoggedInNama = (session?.data?.data?.nama || "").toLowerCase();
-  const isAdmin = currentLoggedInRole === "admin";
+  const isAdmin = !readOnly && currentLoggedInRole === "admin";
 
   const { mutate: addPejabat, isPending: isAdding } = useAddPejabatPersetujuan();
   const { mutate: updateStatus, isPending: isUpdatingStatus } = useUpdateStatusPersetujuan();
@@ -6600,13 +6519,16 @@ function TabPersetujuan({
 // ------------------- TAHAP 5: PENETAPAN & PUBLIKASI VIEW -------------------
 function TabPenetapan({
   draft,
+  readOnly = false,
   onClose,
 }: {
   draft: PengajuanPeraturan;
+  readOnly?: boolean;
   onClose: () => void;
 }) {
   const { mutate: penetapanPublikasi, isPending } = useSubmitPenetapanPublikasi();
   const [showCelebrationModal, setShowCelebrationModal] = useState(false);
+  const { data: apiKategori } = useMasterOptions("kategori");
   const { data: apiSubject } = useMasterOptions("subject");
   const { data: apiStatus } = useMasterOptions("status");
 
@@ -6633,22 +6555,27 @@ function TabPenetapan({
   const [tempatPenetapan, setTempatPenetapan] = useState(
     draft.tempat_penetapan || "Jakarta"
   );
+  const [kategori, setKategori] = useState(draft.kategori || "");
   const [formErrors, setFormErrors] = useState<{
     nomor_penetapan?: string;
     tanggal_penetapan?: string;
     tempat_penetapan?: string;
+    kategori?: string;
   }>({});
 
   const isPublished = draft.status === "Ditetapkan" || !!draft.id_dokumen_hukum_terbit;
+  const isFormReadOnly = isPublished || readOnly;
 
   const handlePenetapan = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isFormReadOnly) return;
     setFormErrors({});
 
     const validationResult = PenetapanPublikasiSchema.safeParse({
       nomor_penetapan: nomorPenetapan,
       tanggal_penetapan: tanggalPenetapan,
       tempat_penetapan: tempatPenetapan,
+      kategori,
     });
 
     if (!validationResult.success) {
@@ -6656,6 +6583,7 @@ function TabPenetapan({
         nomor_penetapan?: string;
         tanggal_penetapan?: string;
         tempat_penetapan?: string;
+        kategori?: string;
       } = {};
       const issues = validationResult.error.issues || (validationResult.error as any).errors || [];
       issues.forEach((err: any) => {
@@ -6674,11 +6602,9 @@ function TabPenetapan({
     fd.append("nomor_penetapan", nomorPenetapan.trim());
     fd.append("tanggal_penetapan", tanggalPenetapan);
     fd.append("tanggal_pengundangan", tanggalPengundangan);
-    fd.append("tanggal_berlaku", tanggalBerlaku);
-    fd.append("sumber", sumber.trim());
-    fd.append("subject", subject.trim());
-    fd.append("status_dokumen", statusDokumen);
+    fd.append("status_dokumen", "Berlaku");
     fd.append("tempat_penetapan", tempatPenetapan.trim());
+    fd.append("kategori", kategori.trim());
 
     penetapanPublikasi(
       { draftId: draft.id, formData: fd },
@@ -6702,29 +6628,17 @@ function TabPenetapan({
 
       </div>
 
-      {isPublished ? (
-        <div className="rounded-xl border border-emerald-200 bg-white p-6 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <CheckCircle2 size={24} />
-
+      {!isPublished && readOnly ? (
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+            <Clock size={22} />
           </div>
           <h4 className="mt-3 text-base font-bold text-slate-800">
-            Peraturan Ini Telah Ditetapkan & Dipublikasikan
+            Menunggu Proses Penetapan oleh Admin
           </h4>
-          <p className="mt-1 text-xs text-slate-500">
-            Nomor Penetapan: <strong>{draft.nomor_penetapan}</strong> | Terdaftar di Dokumen Hukum Internal (ID #{draft.id_dokumen_hukum_terbit})
+          <p className="mt-1.5 mx-auto max-w-md text-xs text-slate-500">
+            Formulir penetapan &amp; publikasi hanya dapat diisi oleh Admin. Data penetapan akan ditampilkan di sini setelah peraturan resmi ditetapkan dan dipublikasikan.
           </p>
-          <div className="mt-4">
-            <a
-              href="/admin/dokumen-hukum"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-blue-700"
-            >
-              Lihat di Menu Dokumen Hukum
-              <ArrowRight size={14} />
-            </a>
-
-          </div>
-
         </div>
       ) : (
         <form
@@ -6739,14 +6653,18 @@ function TabPenetapan({
               <input
                 type="text"
                 value={nomorPenetapan}
+                disabled={isFormReadOnly}
+                readOnly={isFormReadOnly}
                 onChange={(e) => {
                   setNomorPenetapan(e.target.value);
                   setFormErrors((prev) => ({ ...prev, nomor_penetapan: undefined }));
                 }}
                 placeholder="Contoh: PER-05/BIN/2026"
-                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${formErrors.nomor_penetapan
-                    ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
-                    : "border-slate-200 focus:border-blue-500"
+                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${isFormReadOnly
+                    ? "border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed"
+                    : formErrors.nomor_penetapan
+                      ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
+                      : "border-slate-200 focus:border-blue-500"
                   }`}
               />
               {formErrors.nomor_penetapan && (
@@ -6763,13 +6681,17 @@ function TabPenetapan({
               <input
                 type="date"
                 value={tanggalPenetapan}
+                disabled={isFormReadOnly}
+                readOnly={isFormReadOnly}
                 onChange={(e) => {
                   setTanggalPenetapan(e.target.value);
                   setFormErrors((prev) => ({ ...prev, tanggal_penetapan: undefined }));
                 }}
-                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${formErrors.tanggal_penetapan
-                    ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
-                    : "border-slate-200 focus:border-blue-500"
+                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${isFormReadOnly
+                    ? "border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed"
+                      : formErrors.tanggal_penetapan
+                      ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
+                      : "border-slate-200 focus:border-blue-500"
                   }`}
               />
               {formErrors.tanggal_penetapan && (
@@ -6782,105 +6704,73 @@ function TabPenetapan({
 
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              Tempat Penetapan <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={tempatPenetapan}
-              onChange={(e) => {
-                setTempatPenetapan(e.target.value);
-                setFormErrors((prev) => ({ ...prev, tempat_penetapan: undefined }));
-              }}
-              placeholder="Contoh: Jakarta"
-              className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${formErrors.tempat_penetapan
-                  ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
-                  : "border-slate-200 focus:border-blue-500"
-                }`}
-            />
-            {formErrors.tempat_penetapan && (
-              <p className="mt-1 text-[11px] text-rose-500 font-medium">
-                {formErrors.tempat_penetapan}
-              </p>
-            )}
-
-          </div>
-
-          {/* Detail Penetapan (Tanggal Berlaku, Sumber, Subject, Status Dokumen) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Tanggal Berlaku <span className="text-rose-500">*</span>
-              </label>
-              <FormDatePicker
-                value={tanggalBerlaku}
-                onChange={(val: string) => setTanggalBerlaku(val)}
-                placeholder="Pilih tanggal berlaku..."
-              />
-
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Sumber
+                Tempat Penetapan <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
-                value={sumber}
-                onChange={(e) => setSumber(e.target.value)}
-                placeholder="Masukkan sumber"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                value={tempatPenetapan}
+                disabled={isFormReadOnly}
+                readOnly={isFormReadOnly}
+                onChange={(e) => {
+                  setTempatPenetapan(e.target.value);
+                  setFormErrors((prev) => ({ ...prev, tempat_penetapan: undefined }));
+                }}
+                placeholder="Contoh: Jakarta"
+                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${isFormReadOnly
+                    ? "border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed"
+                    : formErrors.tempat_penetapan
+                      ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
+                      : "border-slate-200 focus:border-blue-500"
+                  }`}
               />
-
+              {formErrors.tempat_penetapan && (
+                <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                  {formErrors.tempat_penetapan}
+                </p>
+              )}
             </div>
 
             <div>
               <FormSelectSearch
-                label="Subject"
-                placeholder="Pilih subject..."
-                value={subject}
-                options={apiSubject && apiSubject.length > 0 ? apiSubject : []}
-                onSearchApi={(q) => fetchMasterOptions("subject", q)}
-                onChange={(val) => setSubject(val)}
-              />
-
-            </div>
-
-            <div>
-              <FormSelectSearch
-                label="Status Dokumen"
-                placeholder="Pilih status..."
-                value={statusDokumen}
+                label="Kategori"
+                required
+                value={kategori}
+                onChange={(val) => {
+                  setKategori(val);
+                  setFormErrors((prev) => ({ ...prev, kategori: undefined }));
+                }}
                 options={
-                  apiStatus && apiStatus.length > 0
-                    ? apiStatus
-                    : [
-                      { value: "Berlaku", label: "Berlaku" },
-                      { value: "Tidak Berlaku", label: "Tidak Berlaku" },
-                      { value: "Dicabut", label: "Dicabut" },
-                      { value: "Diubah", label: "Diubah" },
-                    ]
+                  apiKategori && apiKategori.length > 0
+                    ? apiKategori
+                    : kategoriOptions
+                        .filter((o) => o.value)
+                        .map((o) => ({ value: o.value, label: o.label }))
                 }
-                onSearchApi={(q) => fetchMasterOptions("status", q)}
-                onChange={(val) => setStatusDokumen(val)}
+                onSearchApi={(q) => fetchMasterOptions("kategori", q)}
+                placeholder="Pilih kategori..."
+                searchPlaceholder="Cari kategori..."
+                error={formErrors.kategori}
+                disabled={isPending || isFormReadOnly}
               />
+            </div>
+          </div>
+
+          {!isFormReadOnly && (
+            <div className="flex justify-end pt-3">
+              <button
+                type="submit"
+                disabled={isPending}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer"
+              >
+                <FileCheck size={16} />
+                {isPending ? "Memproses Penetapan..." : "Tetapkan & Publikasikan ke Internal"}
+              </button>
 
             </div>
-
-          </div>
-
-          <div className="flex justify-end pt-3">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer"
-            >
-              <FileCheck size={16} />
-              {isPending ? "Memproses Penetapan..." : "Tetapkan & Publikasikan ke Internal"}
-            </button>
-
-          </div>
+          )}
         </form>
       )}
       <PenetapanCelebrationModal

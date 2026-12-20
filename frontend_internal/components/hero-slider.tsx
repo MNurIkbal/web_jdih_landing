@@ -71,7 +71,7 @@ export function HeroSlider() {
   if (isLoading) {
     return (
       <section className="relative overflow-hidden w-full">
-        <div className="relative h-[720px] sm:h-[820px] lg:h-[900px] xl:h-[960px] animate-pulse bg-slate-900" />
+        <div className="relative h-[780px] sm:h-[880px] lg:h-[980px] xl:h-[1060px] animate-pulse bg-slate-900" />
       </section>
     );
   }
@@ -81,7 +81,7 @@ export function HeroSlider() {
   return (
     <section className="group/slider relative overflow-hidden w-full select-none">
       {/* Container Slider Gambar */}
-      <div className="relative h-[720px] sm:h-[820px] lg:h-[900px] xl:h-[960px] w-full">
+      <div className="relative h-[780px] sm:h-[880px] lg:h-[980px] xl:h-[1060px] w-full">
         {/* ================= GAMBAR SLIDER ================= */}
         {sliders.map((slider: any, index: number) => {
           const isCurrent = index === active;
@@ -104,9 +104,9 @@ export function HeroSlider() {
                 className="object-cover w-full h-full"
               />
 
-              {/* Overlay hitam halus (tidak terlalu gelap) agar tulisan jelas terbaca di atas gambar */}
-              <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10 sm:from-black/70 sm:via-black/35 sm:to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+              {/* Overlay ringan agar gambar tetap cerah dan tidak terlalu gelap */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/15 to-transparent sm:from-black/30 sm:via-black/10 sm:to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
             </div>
           );
         })}

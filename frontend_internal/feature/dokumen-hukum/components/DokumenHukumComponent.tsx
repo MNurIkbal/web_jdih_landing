@@ -25,8 +25,9 @@ import {
   MapPin,
   Clock,
   BookOpen,
+  History,
 } from "lucide-react";
-import { APP_BASE_URL } from "@/constanta/GlobalConstanta";
+import { DetailTahapanModal } from "@/feature/pengajuan-peraturan/components/PengajuanPeraturanComponent";
 
 import DataTable, {
   type DataTableColumn,
@@ -150,6 +151,33 @@ function DokumenHukumContent() {
 
   const [openDropdownId, setOpenDropdownId] = useState<number | string | null>(null);
   const [detailModalData, setDetailModalData] = useState<DokumenHukum | null>(null);
+  const [historyDraftId, setHistoryDraftId] = useState<number | null>(null);
+  const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
+
+  const backendUrl = process.env.NEXT_PUBLIC_APP_BACKEND_URL || "http://localhost:8080";
+
+  const resolveDocFileUrl = (fileVal?: string | null, preferPengajuanFolder = false) => {
+    if (!fileVal) return "";
+    if (fileVal.startsWith("http://") || fileVal.startsWith("https://")) return fileVal;
+    if (fileVal.includes("uploads/")) {
+      return `${backendUrl}/${fileVal.replace(/^\/+/, "")}`;
+    }
+    if (
+      preferPengajuanFolder ||
+      fileVal.startsWith("file_memorandum-") ||
+      fileVal.startsWith("file_draft-") ||
+      fileVal.startsWith("file_naskah_akademik-") ||
+      fileVal.startsWith("file_notulensi-")
+    ) {
+      return `${backendUrl}/uploads/pengajuan-peraturan/${fileVal.replace(/^\/+/, "")}`;
+    }
+    return `${backendUrl}/uploads/dokumen-hukum/${fileVal.replace(/^\/+/, "")}`;
+  };
+
+  const getDisplayFileName = (fileVal?: string | null) => {
+    if (!fileVal) return "Belum ada file";
+    return fileVal.split("/").pop() || fileVal;
+  };
 
   const session = SessionHook();
   const userRole = (session?.data?.data?.role || "superadmin").toLowerCase();
@@ -379,46 +407,19 @@ function DokumenHukumContent() {
         ),
       },
       {
-        key: "bidang",
-        label: "Bidang",
-        width: "160px",
+        key: "jenis",
+        label: "Jenis & Unit Kerja",
+        width: "190px",
         render: (_val, row) => (
-          <div className="text-xs font-medium text-slate-700">
-            {row.bidang || "-"}
+          <div className="py-1">
+            <div className="text-xs font-semibold text-slate-800">
+              {row.jenis || "-"}
+            </div>
+            <div className="mt-0.5 text-[11px] text-slate-500">
+              {row.pemrakarsa || "-"}
+            </div>
           </div>
         ),
-      },
-      {
-        key: "status",
-        label: "Status",
-        width: "150px",
-        render: (value) => {
-          const isBerlaku =
-            value === "Berlaku" ||
-            value === true ||
-            value === 1 ||
-            String(value).toLowerCase().includes("selesai") ||
-            String(value).toLowerCase().includes("publikasi");
-
-          const statusText = isBerlaku ? "Berlaku" : String(value || "Draft");
-
-          return (
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border shadow-2xs ${
-                isBerlaku
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-slate-100 text-slate-700 border-slate-200"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isBerlaku ? "bg-emerald-500" : "bg-slate-400"
-                }`}
-              />
-              <span>{statusText}</span>
-            </span>
-          );
-        },
       },
       {
         key: "aksi",
@@ -455,6 +456,19 @@ function DokumenHukumContent() {
                       <Eye size={14} className="text-slate-500" />
                       <span>Detail Dokumen</span>
                     </button>
+                    {row.draft_id && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHistoryDraftId(Number(row.draft_id));
+                          setOpenDropdownId(null);
+                        }}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 transition cursor-pointer"
+                      >
+                        <History size={14} className="text-indigo-600" />
+                        <span>History</span>
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -650,252 +664,194 @@ function DokumenHukumContent() {
 
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Tipe Dokumen
+                      Jenis
                     </span>
                     <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.tipe_dokumen || "-"}
+                      {detailModalData.jenis || "-"}
                     </p>
                   </div>
 
                   <div>
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Nomor Rancangan
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.nomor_rancangan || detailModalData.nomor || "-"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Tahun
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.tahun || "-"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Bidang Hukum
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.bidang || "-"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Tempat Penetapan
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.tempat_penetapan || "-"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Unit Kerja / Eselon Pemrakarsa
+                      Unit Kerja
                     </span>
                     <p className="text-xs font-semibold text-slate-800">
                       {detailModalData.pemrakarsa || "-"}
                     </p>
                   </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Penanggung Jawab Substansi (PIC)
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.penanggung_jawab || "-"}
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Dasar Kewenangan Pembentukan Peraturan
-                    </span>
-                    <p className="text-xs font-medium text-slate-700 leading-relaxed bg-slate-50/70 p-3.5 rounded-xl border border-slate-100">
-                      {detailModalData.dasar_hukum || "-"}
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Urgensi & Latar Belakang Perumusan Regulasi
-                    </span>
-                    <div className="text-xs font-medium text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/70 p-4 rounded-xl border border-slate-100">
-                      {detailModalData.urgensi || detailModalData.ringkasan || "-"}
-                    </div>
-                  </div>
                 </div>
               </div>
 
               {/* Card 02: Detail Penetapan */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
-                <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
-                    02
+              {(detailModalData.nomor ||
+                detailModalData.tanggal_penetapan ||
+                detailModalData.tempat_penetapan) && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
+                  <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
+                      02
+                    </div>
+                    <div>
+                      <h3 className="font-extrabold text-slate-900 text-base">Detail Penetapan</h3>
+                      <p className="text-xs text-slate-400">Informasi penetapan resmi dokumen hukum</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-extrabold text-slate-900 text-base">Detail Penetapan</h3>
-                    <p className="text-xs text-slate-400">Informasi tanggal dan status dokumen</p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                        Nomor Dokumen
+                      </span>
+                      <p className="text-xs font-semibold text-slate-800">
+                        {detailModalData.nomor || "-"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                        Tanggal Penetapan
+                      </span>
+                      <p className="text-xs font-semibold text-slate-800">
+                        {formatTanggalIndo(detailModalData.tanggal_penetapan)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                        Tempat Penetapan
+                      </span>
+                      <p className="text-xs font-semibold text-slate-800">
+                        {detailModalData.tempat_penetapan || "-"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Tanggal Penetapan
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {formatTanggalIndo(detailModalData.tanggal_penetapan)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Tanggal Pengundangan
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {formatTanggalIndo(detailModalData.tanggal_pengundangan)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Tanggal Berlaku
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {formatTanggalIndo(detailModalData.tanggal_berlaku)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Sumber
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.sumber || "-"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Subject
-                    </span>
-                    <p className="text-xs font-semibold text-slate-800">
-                      {detailModalData.subject || detailModalData.subjek || "-"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                      Status Dokumen
-                    </span>
-                    <span className="inline-block px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
-                      {detailModalData.status || "Berlaku"}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              )}
 
               {/* Card 03: Berkas Dokumen */}
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-emerald-600">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-xs">
                     03
                   </div>
                   <div>
                     <h3 className="font-bold text-slate-900">Berkas Dokumen</h3>
-                    <p className="text-xs text-slate-400">Dokumen berkas utama dan abstrak</p>
+                    <p className="text-xs text-slate-400">
+                      Dokumen peraturan final dari pembahasan terakhir
+                    </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                        <FileText size={20} />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-800">File Dokumen Utama</p>
-                        <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                          {detailModalData.file_dokumen || "Belum ada file dokumen"}
-                        </p>
-                      </div>
-                    </div>
-                    {detailModalData.file_dokumen && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const url = `${APP_BASE_URL}/uploads/dokumen-hukum/${detailModalData.file_dokumen}`;
-                            window.open(url, "_blank");
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                        >
-                          <Eye size={12} />
-                          Preview
-                        </button>
-                        <a
-                          href={`${APP_BASE_URL}/uploads/dokumen-hukum/${detailModalData.file_dokumen}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          download
-                          className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
-                        >
-                          <Download size={12} />
-                          Download
-                        </a>
-                      </div>
-                    )}
-                  </div>
+                {(() => {
+                  const finalFile =
+                    detailModalData.file_dokumen_final ||
+                    detailModalData.file_dokumen ||
+                    "";
+                  const finalUrl = resolveDocFileUrl(
+                    finalFile,
+                    Boolean(detailModalData.draft_id)
+                  );
 
-                  <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
-                        <BookOpen size={20} />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-800">File Berkas Abstrak</p>
-                        <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                          {detailModalData.file_abstrak || "Belum ada berkas abstrak"}
-                        </p>
+                  return (
+                    <div className="grid grid-cols-1 gap-5">
+                      <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                            <FileText size={20} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-800">
+                              Dokumen Peraturan Final
+                            </p>
+                            <p className="text-[11px] text-slate-400 truncate max-w-[320px] sm:max-w-[500px]">
+                              {getDisplayFileName(finalFile)}
+                            </p>
+                          </div>
+                        </div>
+                        {finalFile && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewModal({
+                                  url: finalUrl,
+                                  title: "Pratinjau Dokumen Peraturan Final",
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                            >
+                              <Eye size={12} />
+                              Preview
+                            </button>
+                            <a
+                              href={finalUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              download
+                              className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
+                            >
+                              <Download size={12} />
+                              Download
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </div>
-                    {detailModalData.file_abstrak && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const url = `${APP_BASE_URL}/uploads/dokumen-hukum/${detailModalData.file_abstrak}`;
-                            window.open(url, "_blank");
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                        >
-                          <Eye size={12} />
-                          Preview
-                        </button>
-                        <a
-                          href={`${APP_BASE_URL}/uploads/dokumen-hukum/${detailModalData.file_abstrak}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          download
-                          className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition cursor-pointer shadow-xs"
-                        >
-                          <Download size={12} />
-                          Download
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  );
+                })()}
               </div>
             </div>
           </div>
+
+          {/* Modal Large Preview Dokumen PDF */}
+          {previewModal && (
+            <div
+              className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+              onClick={() => setPreviewModal(null)}
+            >
+              <div
+                className="flex h-[88vh] w-[92vw] max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                      <FileText size={16} />
+                    </div>
+                    <h4 className="truncate text-sm font-bold text-slate-800">
+                      {previewModal.title}
+                    </h4>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewModal(null)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                    aria-label="Tutup Pratinjau"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+                <div className="flex-1 bg-slate-100">
+                  <iframe
+                    src={previewModal.url}
+                    title={previewModal.title}
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>,
         document.body
+      )}
+
+      {/* MODAL HISTORY 5 TAHAPAN (READONLY) */}
+      {historyDraftId && (
+        <DetailTahapanModal
+          draftId={historyDraftId}
+          forceReadOnly={true}
+          onClose={() => setHistoryDraftId(null)}
+        />
       )}
 
       {/* ======================================================

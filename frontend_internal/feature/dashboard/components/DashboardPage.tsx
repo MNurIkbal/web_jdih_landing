@@ -446,9 +446,6 @@ export default function DashboardPage() {
                   <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
                     Statistik Dokumen Hukum Berdasarkan Tahun
                   </h3>
-                  <p className="text-xs text-slate-400">
-                    Histori publikasi produk hukum resmi ({totalGrafik} total dokumen)
-                  </p>
                 </div>
               </div>
 

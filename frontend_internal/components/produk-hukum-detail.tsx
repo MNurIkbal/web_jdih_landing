@@ -538,8 +538,6 @@ function MetadataView({ produk }: { produk: ProdukHukum }) {
     ["Tipe Dokumen", produk.tipe_dokumen],
     ["Tempat Penetapan", produk.tempat_penetapan],
     ["Tanggal Penetapan", formatTanggal(produk.tanggal_penetapan)],
-    ["Sumber", produk.sumber],
-    ["Subjek", produk.subjek],
     [
       "Dilihat",
       produk.dilihat != null ? `${produk.dilihat} kali` : undefined,

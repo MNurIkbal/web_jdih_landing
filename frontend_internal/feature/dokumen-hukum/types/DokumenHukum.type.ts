@@ -15,6 +15,7 @@ export type DokumenHukum = {
   subject?: string;
   subjek?: string;
   pemrakarsa?: string;
+  jenis?: string;
   penanggung_jawab?: string;
   urgensi?: string;
   dasar_hukum?: string;
@@ -32,6 +33,10 @@ export type DokumenHukum = {
 
   file_abstrak: string | null;
   file_dokumen: string | null;
+  file_dokumen_final?: string | null;
+  file_memorandum?: string | null;
+  file_draft?: string | null;
+  file_naskah_akademik?: string | null;
 };
 
 export type DokumenHukumRequest = {

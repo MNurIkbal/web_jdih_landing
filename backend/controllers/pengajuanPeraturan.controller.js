@@ -559,6 +559,7 @@ const tetapkanDanPublikasikan = async (req, res) => {
             nomor_penetapan,
             tanggal_penetapan,
             tempat_penetapan,
+            kategori,
             bidang,
             tipe_dokumen,
         } = req.body;
@@ -569,6 +570,7 @@ const tetapkanDanPublikasikan = async (req, res) => {
             nomor_penetapan,
             tanggal_penetapan,
             tempat_penetapan,
+            kategori,
             bidang,
             tipe_dokumen,
             file_dokumen_final: fileDokumenFinal,
@@ -1033,7 +1035,6 @@ module.exports = {
     tetapkanDanPublikasikan,
     downloadFilePengajuan,
     extractDraftPdfText,
-    getAnnotatedDraftPdf,
     uploadRevisedPdf,
     remove,
 };

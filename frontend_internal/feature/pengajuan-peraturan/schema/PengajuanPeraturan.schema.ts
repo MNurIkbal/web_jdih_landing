@@ -182,6 +182,10 @@ export const PenetapanPublikasiSchema = z.object({
     .trim()
     .min(1, "Tempat penetapan wajib diisi")
     .max(255, "Tempat penetapan maksimal 255 karakter"),
+  kategori: z
+    .string()
+    .trim()
+    .min(1, "Kategori wajib dipilih"),
 });
 
 export type PenetapanPublikasiFormValues = z.infer<typeof PenetapanPublikasiSchema>;

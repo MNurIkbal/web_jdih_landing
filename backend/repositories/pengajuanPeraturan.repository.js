@@ -7,10 +7,13 @@ const DRAFT_MASTER_JOINS = `
     LEFT JOIN master_tipe_dokumen mt ON d.tipe_dokumen_id = mt.id
     LEFT JOIN master_subjek_dokumen msj ON d.subjek_id = msj.id
     LEFT JOIN master_status_dokumen mst ON d.status_dokumen_id = mst.id
+    LEFT JOIN unit_kerja uk ON CAST(uk.unit_kerja_id AS TEXT) = d.pemrakarsa
 `;
 
 const DRAFT_MASTER_SELECT = `
     d.*,
+    COALESCE(uk.nama, d.pemrakarsa) AS pemrakarsa,
+    d.pemrakarsa AS unit_kerja_id,
     COALESCE(mk.nama, '') AS kategori,
     COALESCE(mb.nama, '') AS bidang,
     COALESCE(mt.nama, '') AS tipe_dokumen,

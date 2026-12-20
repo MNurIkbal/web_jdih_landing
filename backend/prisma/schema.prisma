@@ -157,6 +157,7 @@ model draft_peraturan_pembahasan {
   judul_rapat     String          @db.VarChar(255)
   tanggal_rapat   DateTime        @default(dbgenerated("CURRENT_DATE")) @db.Timestamp(6)
   file_notulensi  String?         @db.VarChar(255)
+  file_dokumentasi Json?
   keterangan      String?
   created_at      DateTime?       @default(now()) @db.Timestamp(6)
   updated_at      DateTime?       @default(now()) @db.Timestamp(6)

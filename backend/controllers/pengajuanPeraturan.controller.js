@@ -277,6 +277,49 @@ const updateTahapan = async (req, res) => {
 };
 
 // Tahap 2: Tambah Rapat Pembahasan
+const getPembahasanList = async (req, res) => {
+    try {
+        const pool = require("../config/database");
+        const draftId = Number(req.params.id);
+        const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+        const limit = Math.max(parseInt(req.query.limit, 10) || 10, 1);
+        const search = String(req.query.search || "").trim();
+        const offset = (page - 1) * limit;
+
+        const conditions = ["draft_id = $1"];
+        const params = [draftId];
+        if (search) {
+            params.push(`%${search}%`);
+            conditions.push(`(judul_rapat ILIKE $${params.length} OR lokasi ILIKE $${params.length} OR keterangan ILIKE $${params.length})`);
+        }
+        const whereSql = conditions.join(" AND ");
+
+        const [countRes, dataRes] = await Promise.all([
+            pool.query(`SELECT COUNT(*)::int AS total FROM draft_peraturan_pembahasan WHERE ${whereSql}`, params),
+            pool.query(
+                `SELECT * FROM draft_peraturan_pembahasan WHERE ${whereSql} ORDER BY id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+                [...params, limit, offset]
+            ),
+        ]);
+
+        const total = countRes.rows[0]?.total || 0;
+
+        return res.status(200).json({
+            success: true,
+            data: dataRes.rows,
+            total,
+            page,
+            limit,
+            totalPages: Math.max(Math.ceil(total / limit), 1),
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
 const addPembahasan = async (req, res) => {
     try {
         const pool = require("../config/database");
@@ -317,6 +360,69 @@ const addPembahasan = async (req, res) => {
         });
     } catch (error) {
         return res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+const uploadPembahasanDokumen = async (req, res) => {
+    try {
+        const pool = require("../config/database");
+        const pembahasanId = Number(req.params.pembahasanId);
+        if (!pembahasanId || Number.isNaN(pembahasanId)) {
+            return res.status(400).json({ success: false, message: "ID pembahasan tidak valid" });
+        }
+
+        const existingRes = await pool.query(
+            "SELECT * FROM draft_peraturan_pembahasan WHERE id = $1 LIMIT 1",
+            [pembahasanId]
+        );
+        const existing = existingRes.rows[0];
+        if (!existing) {
+            return res.status(404).json({ success: false, message: "Data pembahasan tidak ditemukan" });
+        }
+
+        const fileNotulensi = req.files?.file_notulensi?.[0]?.filename || null;
+        const dokumentasiFiles = Array.isArray(req.files?.file_dokumentasi)
+            ? req.files.file_dokumentasi.map((f) => f.filename)
+            : [];
+
+        if (!fileNotulensi && dokumentasiFiles.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Pilih minimal 1 file perbaikan dokumen atau evidence untuk diunggah",
+            });
+        }
+
+        const prevDok = Array.isArray(existing.file_dokumentasi)
+            ? existing.file_dokumentasi
+            : [];
+        const nextNotulensi = fileNotulensi || existing.file_notulensi || null;
+        const nextDok =
+            dokumentasiFiles.length > 0
+                ? [...prevDok, ...dokumentasiFiles]
+                : existing.file_dokumentasi || null;
+
+        const updatedRes = await pool.query(
+            `UPDATE draft_peraturan_pembahasan
+             SET file_notulensi = $1,
+                 file_dokumentasi = $2::jsonb,
+                 updated_at = NOW()
+             WHERE id = $3
+             RETURNING *`,
+            [nextNotulensi, nextDok ? JSON.stringify(nextDok) : null, pembahasanId]
+        );
+
+        await invalidateCache("pengajuan:*");
+
+        return res.status(200).json({
+            success: true,
+            message: "Dokumen & evidence pembahasan berhasil diunggah",
+            data: updatedRes.rows[0],
+        });
+    } catch (error) {
+        return res.status(500).json({
             success: false,
             message: error.message,
         });
@@ -758,12 +864,15 @@ const getAnnotatedDraftPdf = async (req, res) => {
                 }
             ];
 
-            findingsToDraw.slice(0, Math.min(3, pages.length)).forEach((f, idx) => {
-                const targetPageIdx = Math.min((f.pageNumber || (idx + 1)) - 1, pages.length - 1);
+            const pageHighlightCounts = {};
+            findingsToDraw.forEach((f, idx) => {
+                const targetPageIdx = Math.min(Math.max((f.pageNumber || (idx + 1)) - 1, 0), pages.length - 1);
                 const targetPage = pages[targetPageIdx];
                 const { width, height } = targetPage.getSize();
 
-                const boxY = height > 350 ? height - 320 - (idx === 1 ? 40 : 0) : 80;
+                const idxOnPage = pageHighlightCounts[targetPageIdx] || 0;
+                pageHighlightCounts[targetPageIdx] = idxOnPage + 1;
+                const boxY = Math.max(60, height - 280 - idxOnPage * 135);
 
                 // 1. Highlight Kuning Stabilo Murni pada Blok Teks (Tanpa Border Kotak, Opasitas Lembut agar Teks Terbaca Jelas)
                 targetPage.drawRectangle({
@@ -912,7 +1021,9 @@ module.exports = {
     create,
     update,
     updateTahapan,
+    getPembahasanList,
     addPembahasan,
+    uploadPembahasanDokumen,
     extractPembahasanText,
     deletePembahasan,
     submitHarmonisasi,

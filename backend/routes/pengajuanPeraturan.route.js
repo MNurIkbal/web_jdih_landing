@@ -9,11 +9,7 @@ router.get("/", pengajuanController.getAll);
 router.get("/:id", pengajuanController.getById);
 router.get("/:id/download-file/:type", pengajuanController.downloadFilePengajuan);
 router.get("/:id/extract-draft-text", pengajuanController.extractDraftPdfText);
-router.put(
-    "/:id/upload-revised-pdf",
-    upload.single("file_draft"),
-    pengajuanController.uploadRevisedPdf
-);
+router.get("/:id/pembahasan", pengajuanController.getPembahasanList);
 
 // Tahap 1: Pengajuan Baru (Khusus role pengguna saja)
 router.post(
@@ -55,6 +51,15 @@ router.post(
         { name: "file_dokumentasi", maxCount: 10 },
     ]),
     pengajuanController.addPembahasan
+);
+router.put(
+    "/:id/pembahasan/:pembahasanId/dokumen",
+    requireRole("admin", "pengguna"),
+    upload.fields([
+        { name: "file_notulensi", maxCount: 1 },
+        { name: "file_dokumentasi", maxCount: 10 },
+    ]),
+    pengajuanController.uploadPembahasanDokumen
 );
 router.delete("/pembahasan/:pembahasanId", requireRole("admin", "pengguna"), pengajuanController.deletePembahasan);
 router.get("/pembahasan/:pembahasanId/extract-text", pengajuanController.extractPembahasanText);

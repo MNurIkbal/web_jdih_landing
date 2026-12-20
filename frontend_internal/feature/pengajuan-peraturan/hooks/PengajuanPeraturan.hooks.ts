@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { createApiClient } from "@/lib/api";
+
+const masterApi = createApiClient("/master-data");
 import {
   addPejabatPersetujuan,
   addPembahasanRapat,
@@ -92,6 +95,29 @@ export const useUpdateTahapanPengajuan = () => {
 };
 
 // Tahap 2: Pembahasan
+export const usePembahasanList = (
+  draftId: number,
+  params: { page: number; limit: number; search: string }
+) => {
+  return useQuery({
+    queryKey: ["pembahasan-list", draftId, params],
+    enabled: Boolean(draftId),
+    queryFn: async () => {
+      const res = await masterApi.get(
+        `/pengajuan-peraturan/${draftId}/pembahasan`,
+        { params }
+      );
+      return res.data as {
+        data: any[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+      };
+    },
+  });
+};
+
 export const useAddPembahasanRapat = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -100,6 +126,37 @@ export const useAddPembahasanRapat = () => {
     onSuccess: () => {
       toast.success("Hasil notulensi rapat berhasil diunggah");
       qc.invalidateQueries({ queryKey: ["PengajuanPeraturan"] });
+      qc.invalidateQueries({ queryKey: ["pembahasan-list"] });
+    },
+    onError: (error: any) => {
+      toast.error(getErrorMessage(error));
+    },
+  });
+};
+
+export const useUploadPembahasanDokumen = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      draftId,
+      pembahasanId,
+      formData,
+    }: {
+      draftId: number;
+      pembahasanId: number;
+      formData: FormData;
+    }) => {
+      const res = await masterApi.put(
+        `/pengajuan-peraturan/${draftId}/pembahasan/${pembahasanId}/dokumen`,
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Dokumen & evidence pembahasan berhasil diunggah");
+      qc.invalidateQueries({ queryKey: ["PengajuanPeraturan"] });
+      qc.invalidateQueries({ queryKey: ["pembahasan-list"] });
     },
     onError: (error: any) => {
       toast.error(getErrorMessage(error));
@@ -114,6 +171,7 @@ export const useDeletePembahasanRapat = () => {
     onSuccess: () => {
       toast.success("Hasil rapat berhasil dihapus");
       qc.invalidateQueries({ queryKey: ["PengajuanPeraturan"] });
+      qc.invalidateQueries({ queryKey: ["pembahasan-list"] });
     },
     onError: (error: any) => {
       toast.error(getErrorMessage(error));

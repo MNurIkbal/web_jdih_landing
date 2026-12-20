@@ -919,7 +919,9 @@ import {
   ArrowRight,
   Sparkles,
   Bot,
+  LayoutDashboard,
 } from "lucide-react";
+import { SessionHook } from "@/feature/web";
 
 type NavChild = {
   href: string;
@@ -1007,6 +1009,9 @@ function isPathActive(pathname: string, href: string) {
 
 export function Navbar() {
   const pathname = usePathname();
+  const sessionData = SessionHook();
+  const sessionUser = sessionData?.data?.data;
+  const isLoggedIn = Boolean(sessionUser?.id || sessionUser?.email || sessionUser?.nama);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSubOpen, setMobileSubOpen] = useState<string | null>(null);
@@ -1381,11 +1386,15 @@ export function Navbar() {
           })}
 
           <Link
-            href="/auth"
+            href={isLoggedIn ? "/admin/dashboard" : "/auth"}
             className="ml-3 self-center inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-4 text-xs font-bold text-white shadow-md shadow-emerald-950/25 ring-1 ring-emerald-300/40 transition-all duration-200 hover:from-emerald-400 hover:to-teal-500 hover:scale-[1.03] active:scale-[0.98]"
           >
-            <Scale className="h-3.5 w-3.5 text-emerald-100" />
-            <span>E-Harmonisasi</span>
+            {isLoggedIn ? (
+              <LayoutDashboard className="h-3.5 w-3.5 text-emerald-100" />
+            ) : (
+              <Scale className="h-3.5 w-3.5 text-emerald-100" />
+            )}
+            <span>{isLoggedIn ? "Dashboard" : "E-Harmonisasi"}</span>
           </Link>
         </nav>
 
@@ -1562,12 +1571,16 @@ export function Navbar() {
 
           <div className="pt-2">
             <Link
-              href="/auth"
+              href={isLoggedIn ? "/admin/dashboard" : "/auth"}
               onClick={() => setMobileOpen(false)}
               className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-950/25 ring-1 ring-emerald-300/40 transition hover:from-emerald-400 hover:to-teal-500"
             >
-              <Scale className="h-4 w-4 text-emerald-100" />
-              <span>E-Harmonisasi</span>
+              {isLoggedIn ? (
+                <LayoutDashboard className="h-4 w-4 text-emerald-100" />
+              ) : (
+                <Scale className="h-4 w-4 text-emerald-100" />
+              )}
+              <span>{isLoggedIn ? "Dashboard" : "E-Harmonisasi"}</span>
             </Link>
           </div>
         </div>

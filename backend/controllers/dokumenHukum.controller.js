@@ -549,9 +549,12 @@ const downloadWatermarkedFile = async (req, res) => {
             }
         }
 
-        // Lokasi file PDF di uploads/dokumen-hukum
-        const rawFileName = path.basename(dokumen.file_dokumen);
-        const filePath = path.join(process.cwd(), "uploads", "dokumen-hukum", rawFileName);
+        // Lokasi file PDF (prioritaskan file pembahasan terakhir di uploads/pengajuan-peraturan, lalu uploads/dokumen-hukum)
+        const rawLampiran = dokumen.file_dokumen_final || dokumen.file_dokumen;
+        const rawFileName = path.basename(rawLampiran);
+        const pengajuanPath = path.join(process.cwd(), "uploads", "pengajuan-peraturan", rawFileName);
+        const dokumenPath = path.join(process.cwd(), "uploads", "dokumen-hukum", rawFileName);
+        const filePath = fs.existsSync(pengajuanPath) ? pengajuanPath : dokumenPath;
 
         if (!fs.existsSync(filePath)) {
             return res.status(404).json({
@@ -560,11 +563,15 @@ const downloadWatermarkedFile = async (req, res) => {
             });
         }
 
-        // Update counter download
-        try {
-            await dokumenHukumService.serviceDownload(id);
-        } catch (e) {
-            console.error("Gagal update counter download:", e);
+        const isInline = req.query.inline === "1" || req.query.mode === "preview";
+
+        // Update counter download hanya saat mode download (bukan preview inline)
+        if (!isInline) {
+            try {
+                await dokumenHukumService.serviceDownload(id);
+            } catch (e) {
+                console.error("Gagal update counter download:", e);
+            }
         }
 
         // Watermark PDF
@@ -582,7 +589,7 @@ const downloadWatermarkedFile = async (req, res) => {
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader(
             "Content-Disposition",
-            `attachment; filename="${encodeURIComponent(downloadFilename)}"`
+            `${isInline ? "inline" : "attachment"}; filename="${encodeURIComponent(downloadFilename)}"`
         );
         res.setHeader("Content-Length", watermarkedBuffer.length);
 

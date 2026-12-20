@@ -25,8 +25,9 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
-import { useWebSumaryDashboard, useWebSumaryGrafik } from "@/feature/web";
+import { SessionHook, useWebSumaryDashboard, useWebSumaryGrafik } from "@/feature/web";
 import { usePengajuanList } from "@/feature/pengajuan-peraturan/hooks/PengajuanPeraturan.hooks";
+import { useDokumenHukumList } from "@/feature/dokumen-hukum/hooks/DokumenHukum.hooks";
 
 type SummaryCard = {
   title: string;
@@ -58,6 +59,10 @@ type TahunData = {
 };
 
 export default function DashboardPage() {
+  const session = SessionHook();
+  const userRole = (session?.data?.data?.role || "").toLowerCase();
+  const isPengguna = userRole === "pengguna";
+
   const {
     data: summaryResponse,
     isLoading: isLoadingSummary,
@@ -80,28 +85,94 @@ export default function DashboardPage() {
     size: 5,
   });
 
+  const { data: myDokumenResponse } = useDokumenHukumList({
+    page: 1,
+    size: 1000,
+  });
+
   const summaryData = summaryResponse?.data;
-  const totalDokumen = summaryData?.dokumen?.total ?? 0;
-  const { data: allPipelineData } = usePengajuanList({ page: 1, size: 1000 });
-  const pipelineItems = ((allPipelineData as any)?.data || []).filter(
+  const myDokumenItems: any[] = (myDokumenResponse as any)?.data || [];
+  const totalDokumen = isPengguna
+    ? ((myDokumenResponse as any)?.total ?? myDokumenItems.length)
+    : (summaryData?.dokumen?.total ?? 0);
+  const { data: allPipelineData, isLoading: isLoadingPipeline } = usePengajuanList({ page: 1, size: 1000 });
+  const allDraftItems: any[] = (allPipelineData as any)?.data || [];
+  const pipelineItems = allDraftItems.filter(
     (item: any) => item.status !== "Ditetapkan" && item.status !== "Selesai"
   );
-  const countByTahapan = (tahap: string) =>
-    pipelineItems.filter((r: any) => r.tahapan === tahap).length;
+  const countByTahapan = (tahap: string) => {
+    if (tahap === "Penetapan") {
+      return allDraftItems.filter(
+        (r: any) =>
+          r.tahapan === "Penetapan" ||
+          r.status === "Ditetapkan" ||
+          r.status === "Selesai"
+      ).length;
+    }
+    return pipelineItems.filter((r: any) => r.tahapan === tahap).length;
+  };
 
-  const totalPeraturan = summaryData?.dokumen?.peraturan ?? 0;
-  const totalKeputusan = summaryData?.dokumen?.keputusan ?? 0;
-  const totalPerundangUndangan = summaryData?.dokumen?.perundang_undangan ?? 0;
-  const totalInstruksi = summaryData?.dokumen?.instruksi ?? 0;
+  const countMyDokumenByKategori = (keyword: string) =>
+    myDokumenItems.filter((d: any) =>
+      String(d.kategori || "").toLowerCase().includes(keyword.toLowerCase())
+    ).length;
+
+  const totalPeraturan = isPengguna
+    ? countMyDokumenByKategori("peraturan")
+    : (summaryData?.dokumen?.peraturan ?? 0);
+  const totalKeputusan = isPengguna
+    ? countMyDokumenByKategori("keputusan")
+    : (summaryData?.dokumen?.keputusan ?? 0);
+  const totalPerundangUndangan = isPengguna
+    ? countMyDokumenByKategori("perundang")
+    : (summaryData?.dokumen?.perundang_undangan ?? 0);
+  const totalInstruksi = isPengguna
+    ? countMyDokumenByKategori("instruksi")
+    : (summaryData?.dokumen?.instruksi ?? 0);
   const totalBerita = summaryData?.berita?.total ?? 0;
   const pengajuanStats = summaryData?.pengajuan;
+  const totalDrafDalamProses = isPengguna
+    ? pipelineItems.length
+    : (pengajuanStats?.total ?? 0);
 
   const recentDrafts = (pengajuanResponse as any)?.data || [];
 
   const tahunData: TahunData[] = useMemo(() => {
+    if (isPengguna) {
+      const countsByYear = new Map<number, number>();
+      myDokumenItems.forEach((d: any) => {
+        const y = Number(d.tahun);
+        if (Number.isFinite(y) && y > 0) {
+          countsByYear.set(y, (countsByYear.get(y) || 0) + 1);
+        }
+      });
+      return Array.from(countsByYear.entries())
+        .map(([tahun, total]) => ({ tahun, total }))
+        .sort((a, b) => a.tahun - b.tahun);
+    }
     const data = grafikResponse?.data?.tahun ?? [];
     return [...data].sort((a, b) => a.tahun - b.tahun);
-  }, [grafikResponse]);
+  }, [grafikResponse, isPengguna, myDokumenItems]);
+
+  const kategoriChartData = useMemo(() => {
+    const counts = new Map<string, number>();
+    myDokumenItems.forEach((d: any) => {
+      const kat = String(d.kategori || "").trim();
+      if (!kat) return;
+      counts.set(kat, (counts.get(kat) || 0) + 1);
+    });
+    const entries = Array.from(counts.entries());
+    if (entries.length === 0) {
+      return {
+        categories: ["Belum Ada Data"],
+        data: [0],
+      };
+    }
+    return {
+      categories: entries.map(([kat]) => kat),
+      data: entries.map(([, count]) => count),
+    };
+  }, [myDokumenItems]);
 
   const summaryCards: SummaryCard[] = [
     {
@@ -138,18 +209,58 @@ export default function DashboardPage() {
     },
   ];
 
+  const monthlySubmissionData = useMemo(() => {
+    const monthLabels = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des",
+    ];
+    const counts = new Array(12).fill(0);
+    const targetYear =
+      allDraftItems.reduce((latest, d: any) => {
+        const rawDate = d.tanggal_pengajuan || d.created_at;
+        if (!rawDate) return latest;
+        const y = new Date(rawDate).getFullYear();
+        return Number.isFinite(y) && y > latest ? y : latest;
+      }, new Date().getFullYear()) || new Date().getFullYear();
+
+    allDraftItems.forEach((d: any) => {
+      const rawDate = d.tanggal_pengajuan || d.created_at;
+      if (!rawDate) return;
+      const dt = new Date(rawDate);
+      if (isNaN(dt.getTime())) return;
+      if (dt.getFullYear() === targetYear) {
+        counts[dt.getMonth()] += 1;
+      }
+    });
+
+    return monthLabels.map((label, idx) => ({
+      label,
+      total: counts[idx],
+    }));
+  }, [allDraftItems]);
+
   const chartSeries: ChartSeries[] = [
     {
-      name: "Total Dokumen Terbit",
+      name: "Total Pengajuan",
       color: "#2563eb",
-      values: tahunData.map((item) => item.total),
+      values: monthlySubmissionData.map((item) => item.total),
     },
   ];
 
-  const months = tahunData.map((item) => String(item.tahun));
+  const months = monthlySubmissionData.map((item) => item.label);
 
   const maxChartValue = Math.max(
-    ...tahunData.map((item) => item.total),
+    ...monthlySubmissionData.map((item) => item.total),
     0
   );
 
@@ -240,7 +351,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-3xl font-black text-amber-400">
-                    {(pengajuanStats?.total ?? 0).toLocaleString("id-ID")}
+                    {totalDrafDalamProses.toLocaleString("id-ID")}
                   </span>
                   <span className="text-xs text-slate-400">rancangan regulasi</span>
                 </div>
@@ -282,7 +393,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Tahap 1</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Pengajuan</p>
               <p className="text-2xl font-black text-blue-700 mt-2">
-                {isLoadingSummary ? "..." : countByTahapan("Pengajuan")}
+                {isLoadingPipeline ? "..." : countByTahapan("Pengajuan")}
               </p>
               <span className="text-[10px] text-slate-400">Input Data &amp; Dokumen Usulan</span>
             </div>
@@ -291,7 +402,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-purple-800 uppercase tracking-wider">Tahap 2</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Persetujuan</p>
               <p className="text-2xl font-black text-purple-700 mt-2">
-                {isLoadingSummary ? "..." : countByTahapan("Persetujuan")}
+                {isLoadingPipeline ? "..." : countByTahapan("Persetujuan")}
               </p>
               <span className="text-[10px] text-slate-400">Keputusan Persetujuan Admin</span>
             </div>
@@ -300,7 +411,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider">Tahap 3</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Daftar Prosun &amp; Non-Prosun</p>
               <p className="text-2xl font-black text-indigo-700 mt-2">
-                {isLoadingSummary ? "..." : countByTahapan("Pembahasan")}
+                {isLoadingPipeline ? "..." : countByTahapan("Pembahasan")}
               </p>
               <span className="text-[10px] text-slate-400">Klasifikasi &amp; Pengelompokan</span>
             </div>
@@ -309,7 +420,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Tahap 4</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Pembahasan &amp; Harmonisasi</p>
               <p className="text-2xl font-black text-amber-700 mt-2">
-                {isLoadingSummary ? "..." : countByTahapan("Harmonisasi")}
+                {isLoadingPipeline ? "..." : countByTahapan("Harmonisasi")}
               </p>
               <span className="text-[10px] text-slate-400">Rapat &amp; Penyelarasan Norma</span>
             </div>
@@ -318,7 +429,7 @@ export default function DashboardPage() {
               <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Tahap 5</span>
               <p className="text-xs font-bold text-slate-700 mt-0.5">Penetapan</p>
               <p className="text-2xl font-black text-emerald-700 mt-2">
-                {isLoadingSummary ? "..." : countByTahapan("Penetapan")}
+                {isLoadingPipeline ? "..." : countByTahapan("Penetapan")}
               </p>
               <span className="text-[10px] text-slate-400">Pengundangan &amp; Publikasi Resmi</span>
             </div>
@@ -350,12 +461,14 @@ export default function DashboardPage() {
                 height={340}
                 width="100%"
                 series={[
-                  (pengajuanStats?.pengajuan ?? 0) +
-                    (pengajuanStats?.persetujuan ?? 0) +
-                    (pengajuanStats?.pembahasan ?? 0) +
-                    (pengajuanStats?.harmonisasi ?? 0),
-                  (pengajuanStats?.penetapan ?? 0) + (pengajuanStats?.selesai ?? 0),
-                  pengajuanStats?.ditolak ?? 0,
+                  allDraftItems.filter(
+                    (r: any) =>
+                      r.status !== "Ditetapkan" &&
+                      r.status !== "Selesai" &&
+                      r.status !== "Ditolak"
+                  ).length,
+                  totalDokumen,
+                  allDraftItems.filter((r: any) => r.status === "Ditolak").length,
                 ]}
                 options={{
                   labels: [
@@ -403,21 +516,16 @@ export default function DashboardPage() {
                 series={[
                   {
                     name: "Jumlah Dokumen",
-                    data: [
-                      summaryData?.dokumen?.peraturan ?? 0,
-                      summaryData?.dokumen?.keputusan ?? 0,
-                      summaryData?.dokumen?.perundangan ?? 0,
-                      summaryData?.berita?.total ?? 0,
-                    ],
+                    data: kategoriChartData.data,
                   },
                 ]}
                 options={{
                   chart: { toolbar: { show: false } },
                   xaxis: {
-                    categories: ["Peraturan", "Keputusan", "Perundang-Undangan", "Berita"],
+                    categories: kategoriChartData.categories,
                     labels: { style: { fontSize: "11px" } },
                   },
-                  colors: ["#2563eb", "#4f46e5", "#f59e0b", "#10b981"],
+                  colors: ["#2563eb", "#4f46e5", "#f59e0b", "#10b981", "#ec4899", "#06b6d4"],
                   plotOptions: {
                     bar: {
                       distributed: true,
@@ -444,7 +552,7 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h3 className="font-extrabold text-slate-900 text-sm sm:text-base">
-                    Statistik Dokumen Hukum Berdasarkan Tahun
+                    Statistik Pengajuan Peraturan Per Bulan
                   </h3>
                 </div>
               </div>
@@ -457,21 +565,9 @@ export default function DashboardPage() {
             </div>
 
             <div className="pt-2">
-              {isLoadingGrafik ? (
+              {isLoadingPipeline ? (
                 <div className="flex h-[320px] items-center justify-center text-xs text-slate-400">
                   Memuat data statistik grafik...
-                </div>
-              ) : isErrorGrafik || tahunData.length === 0 ? (
-                <div className="flex h-[320px] flex-col items-center justify-center text-center p-6 text-slate-400">
-                  <BarChart3 size={32} className="text-slate-300 mb-2" />
-                  <p className="text-xs font-semibold text-slate-600">Belum ada histori data tahunan</p>
-                  <button
-                    type="button"
-                    onClick={() => refetchGrafik()}
-                    className="mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
-                  >
-                    Segarkan Grafik
-                  </button>
                 </div>
               ) : (
                 <LineChart

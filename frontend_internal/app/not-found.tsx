@@ -25,18 +25,11 @@ export default function NotFoundPage() {
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
-            href="/admin/dashboard"
+            href="/"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md hover:bg-blue-700 transition"
           >
             <Home size={15} />
-            <span>Kembali ke Dashboard</span>
-          </Link>
-          <Link
-            href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800 transition"
-          >
-            <ArrowLeft size={15} />
-            <span>Halaman Utama</span>
+            <span>Kembali ke Beranda</span>
           </Link>
         </div>
       </div>

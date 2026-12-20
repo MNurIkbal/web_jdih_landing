@@ -32,18 +32,28 @@ model berita {
 }
 
 model dokumen_external {
-  id               Int       @id @default(autoincrement())
-  source_id        String    @unique(map: "uq_dokumen_list_source_id") @db.VarChar(100)
-  jenis            String?   @db.VarChar(100)
-  judul            String?
-  nomor            String?   @db.VarChar(100)
-  tahun            String?   @db.VarChar(10)
-  status           String?   @db.VarChar(100)
-  url_detail       String?
-  url_dokumen      String?
-  url_dokumen_lain String?
-  raw_json         String?
-  scraped_at       DateTime? @default(now()) @db.Timestamp(6)
+  id                  Int       @id @default(autoincrement())
+  source_id           String    @unique(map: "uq_dokumen_list_source_id") @db.VarChar(100)
+  jenis               String?   @db.VarChar(100)
+  judul               String?
+  nomor               String?   @db.VarChar(100)
+  tahun               String?   @db.VarChar(10)
+  sumber              String?
+  status              String?   @db.VarChar(100)
+  asal_dokumen        String?   @db.VarChar(255)
+  url_asal_dokumen    String?
+  teu                 String?   @db.VarChar(255)
+  tanggal_diundangkan DateTime? @db.Date
+  tanggal_penetapan   DateTime? @db.Date
+  tanggal_berlaku     DateTime? @db.Date
+  path_dokumen        String?
+  url_detail          String?
+  url_dokumen         String?
+  url_dokumen_lain    String?
+  dilihat             Int       @default(0)
+  download            Int       @default(0)
+  raw_json            String?
+  scraped_at          DateTime? @default(now()) @db.Timestamp(6)
 
   @@index([source_id], map: "ix_dokumen_external_source_id")
 }

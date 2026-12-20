@@ -55,7 +55,7 @@ async function applyWatermark(inputPdf, options = {}) {
 
         // 1. Watermark Tulisan JDIH BIN: Huruf Besar, Tulisan Miring (45 deg) di Tengah Besar
         const centerText = "JDIH BIN";
-        const centerFontSize = Math.min(width, height) * 0.13; // Ukuran besar proporsional
+        const centerFontSize = Math.min(width, height) * 0.19; // Ukuran besar proporsional
         const textWidth = boldFont.widthOfTextAtSize(centerText, centerFontSize);
         const textHeight = boldFont.heightAtSize(centerFontSize);
 
@@ -76,9 +76,18 @@ async function applyWatermark(inputPdf, options = {}) {
             rotate: degrees(45),
         });
 
-        // 2. Info Nama & Tanggal Jam Download: Posisi di POJOK KIRI BAWAH setiap halaman
+        // Tutupi teks footer draf di pojok kiri bawah ("DRAF - Tidak berlaku sebelum ditetapkan")
+        page.drawRectangle({
+            x: 20,
+            y: 10,
+            width: Math.min(300, width * 0.48),
+            height: 28,
+            color: rgb(1, 1, 1),
+        });
+
+        // 2. Info Nama & Tanggal Jam Download: Posisi di POJOK KANAN BAWAH setiap halaman
         const footerFontSize = 9;
-        const marginX = 25; // 25pt dari kiri
+        const marginX = 25; // 25pt dari kanan
         const marginY = 18; // 18pt dari bawah
 
         // Sanitasi karakter Unicode agar aman di-encode oleh standard font Helvetica WinAnsi
@@ -88,8 +97,11 @@ async function applyWatermark(inputPdf, options = {}) {
             .replace(/[\u201C\u201D]/g, '"')
             .replace(/[^\x20-\x7E]/g, " ");
 
+        const footerTextWidth = regularFont.widthOfTextAtSize(safeFooterText, footerFontSize);
+        const footerX = Math.max(marginX, width - marginX - footerTextWidth);
+
         page.drawText(safeFooterText, {
-            x: marginX,
+            x: footerX,
             y: marginY,
             size: footerFontSize,
             font: regularFont,

@@ -36,7 +36,7 @@ import DataTable, {
 import Toast from "@/components/ui/Toast";
 import { DokumenHukum } from "../types/DokumenHukum.type";
 import { useDokumenHukumList } from "../hooks/DokumenHukum.hooks";
-import { SessionHook } from "@/feature/web";
+import { SessionHook, useDownload, usePriview } from "@/feature/web";
 
 /**
  * ============================================================
@@ -153,6 +153,8 @@ function DokumenHukumContent() {
   const [detailModalData, setDetailModalData] = useState<DokumenHukum | null>(null);
   const [historyDraftId, setHistoryDraftId] = useState<number | null>(null);
   const [previewModal, setPreviewModal] = useState<{ url: string; title: string } | null>(null);
+  const { mutate: updatePreview } = usePriview();
+  const { mutate: updateDownload } = useDownload();
 
   const backendUrl = process.env.NEXT_PUBLIC_APP_BACKEND_URL || "http://localhost:8080";
 
@@ -772,12 +774,15 @@ function DokumenHukumContent() {
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
-                              onClick={() =>
+                              onClick={() => {
+                                if (detailModalData.id) {
+                                  updatePreview(Number(detailModalData.id));
+                                }
                                 setPreviewModal({
                                   url: finalUrl,
                                   title: "Pratinjau Dokumen Peraturan Final",
-                                })
-                              }
+                                });
+                              }}
                               className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                             >
                               <Eye size={12} />
@@ -788,6 +793,11 @@ function DokumenHukumContent() {
                               target="_blank"
                               rel="noreferrer"
                               download
+                              onClick={() => {
+                                if (detailModalData.id) {
+                                  updateDownload(Number(detailModalData.id));
+                                }
+                              }}
                               className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
                             >
                               <Download size={12} />

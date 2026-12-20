@@ -9,7 +9,8 @@ import {
   FileText,
   Tag,
 } from "lucide-react";
-import { useWebDokumenHukumHookAll } from "@/feature/web";
+import { useQuery } from "@tanstack/react-query";
+import { fetchDokumenHukum } from "@/feature/dokumen-hukum/api/DokumenHukum.service";
 
 function formatTanggal(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -20,7 +21,10 @@ function formatTanggal(iso: string) {
 }
 
 export function PeraturanList() {
-  const { data, isLoading, isError } = useWebDokumenHukumHookAll();
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["dokumen-external-home-latest"],
+    queryFn: () => fetchDokumenHukum({ page: 1, size: 6 } as any),
+  });
 
   const peraturan = (data as any)?.data ?? [];
 
@@ -351,7 +355,7 @@ export function PeraturanList() {
                 <div className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      {p.tipe_dokumen || ""} - Nomor {p.nomor || ""}
+                      {p.tipe_dokumen || p.jenis || ""} - Nomor {p.nomor || "-"}
                     </p>
                   </div>
 
@@ -362,7 +366,7 @@ export function PeraturanList() {
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-[10px] font-medium text-primary">
                       <Tag className="h-3 w-3" />
-                      {p.kategori || ""}
+                      {p.kategori || p.jenis || ""}
                     </span>
 
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">

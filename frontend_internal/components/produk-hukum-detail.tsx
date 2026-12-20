@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   BookOpen,
   ChevronRight,
@@ -79,6 +81,7 @@ export type ProdukHukum = {
 type ActiveView = "metadata" | "teks" | "preview-abstrak" | "preview-peraturan";
 
 export function ProdukHukumDetail({ id }: { id: number }) {
+  const router = useRouter();
   const { data, isLoading, isError, refetch } = useDokumenHukumWebDetail(id);
   const { data: relatedResponse, isLoading: relatedLoading } =
     useWebDokumenHukumRelated(id);
@@ -86,7 +89,9 @@ export function ProdukHukumDetail({ id }: { id: number }) {
   const [view, setView] = useState<ActiveView>("metadata");
   const { mutate: updatePreview, isPending: isPreviewPending } = usePriview();
   const sessionData = SessionHook();
-  const userName = sessionData?.data?.data?.nama || "";
+  const sessionUser = sessionData?.data?.data;
+  const isLoggedIn = Boolean(sessionUser?.id || sessionUser?.email || sessionUser?.nama);
+  const userName = sessionUser?.nama || sessionUser?.name || sessionUser?.email || "";
 
   const { mutate: updateDownload, isPending: isDownloadPending } =
     useDownload();
@@ -136,7 +141,27 @@ export function ProdukHukumDetail({ id }: { id: number }) {
     );
   }
 
-  const produk = data as any as ProdukHukum;
+  const rawProduk = (data || {}) as any;
+  const backendUrl =
+    process.env.NEXT_PUBLIC_APP_BACKEND_URL || "http://localhost:8080";
+  const rawLampiran =
+    rawProduk.file_dokumen_final || rawProduk.file_dokumen || "";
+  const resolvedLampiranUrl = !rawLampiran
+    ? ""
+    : rawLampiran.startsWith("http://") || rawLampiran.startsWith("https://")
+      ? rawLampiran
+      : rawLampiran.includes("uploads/")
+        ? `${backendUrl}/${rawLampiran.replace(/^\/+/, "")}`
+        : rawProduk.draft_id ||
+            rawLampiran.startsWith("file_notulensi-") ||
+            rawLampiran.startsWith("file_draft-")
+          ? `${backendUrl}/uploads/pengajuan-peraturan/${rawLampiran.replace(/^\/+/, "")}`
+          : `${backendUrl}/uploads/dokumen-hukum/${rawLampiran.replace(/^\/+/, "")}`;
+
+  const produk = {
+    ...rawProduk,
+    file_dokumen: resolvedLampiranUrl,
+  } as ProdukHukum;
 
   return (
     <>
@@ -204,7 +229,10 @@ export function ProdukHukumDetail({ id }: { id: number }) {
             )}
 
             {view === "preview-peraturan" && (
-              <PreviewPeraturanView produk={produk} />
+              <PreviewPeraturanView
+                produk={produk}
+                previewUrl={`${backendUrl}/api/web/dokumen-hukum/${produk.id}/download-file?inline=1&nama=${encodeURIComponent(userName)}`}
+              />
             )}
           </div>
 
@@ -225,47 +253,6 @@ export function ProdukHukumDetail({ id }: { id: number }) {
               <ChevronRight className="h-4 w-4" />
             </button>
 
-            {produk.file_abstrak && (
-              <SidebarSection
-                title="Abstrak"
-                icon={<FileText className="h-4 w-4" />}
-              >
-                <div className="flex flex-wrap gap-2">
-                  <PillButton
-                    active={view === "preview-abstrak"}
-                    onClick={() => setView("preview-abstrak")}
-                    disabled={!produk.file_abstrak}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    Preview
-                  </PillButton>
-
-                  <button
-                    type="button"
-                    disabled={!produk.file_abstrak}
-                    onClick={() => {
-                      if (produk.file_abstrak) {
-                        handleDownloadAbstrak(produk.file_abstrak);
-                      }
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${produk.file_abstrak
-                      ? "bg-secondary text-secondary-foreground hover:bg-border"
-                      : "cursor-not-allowed bg-secondary/50 text-muted-foreground/40"
-                      }`}
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Download
-                  </button>
-                </div>
-
-                {!produk.file_abstrak && (
-                  <p className="mt-2 text-xs italic text-muted-foreground">
-                    File abstrak belum tersedia.
-                  </p>
-                )}
-              </SidebarSection>
-            )}
-
             <SidebarSection
               title="File Lampiran"
               icon={<BookOpen className="h-4 w-4" />}
@@ -274,8 +261,12 @@ export function ProdukHukumDetail({ id }: { id: number }) {
                 <PillButton
                   active={view === "preview-peraturan"}
                   onClick={() => {
+                    if (!isLoggedIn) {
+                      toast.error("Silakan login terlebih dahulu untuk melihat dokumen.");
+                      router.push("/auth");
+                      return;
+                    }
                     setView("preview-peraturan");
-
                     updatePreview((produk as any).id);
                   }}
                   disabled={!produk.file_dokumen || isPreviewPending}
@@ -290,6 +281,11 @@ export function ProdukHukumDetail({ id }: { id: number }) {
                   disabled={!produk.file_dokumen || isDownloadPending}
                   onClick={() => {
                     if (!produk.file_dokumen) return;
+                    if (!isLoggedIn) {
+                      toast.error("Silakan login terlebih dahulu untuk mengunduh dokumen.");
+                      router.push("/auth");
+                      return;
+                    }
 
                     updateDownload((produk as any).id);
 
@@ -751,7 +747,13 @@ function PreviewAbstrakView({ produk }: { produk: ProdukHukum }) {
   );
 }
 
-function PreviewPeraturanView({ produk }: { produk: ProdukHukum }) {
+function PreviewPeraturanView({
+  produk,
+  previewUrl,
+}: {
+  produk: ProdukHukum;
+  previewUrl?: string;
+}) {
   const [loaded, setLoaded] = useState(false);
 
   const [failed, setFailed] = useState(false);
@@ -788,7 +790,7 @@ function PreviewPeraturanView({ produk }: { produk: ProdukHukum }) {
           ) : (
             <iframe
               key={reloadKey}
-              src={produk.file_dokumen}
+              src={previewUrl || produk.file_dokumen}
               title={`Preview peraturan ${produk.judul}`}
               className={`h-full w-full transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"
                 }`}

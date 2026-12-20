@@ -592,6 +592,7 @@ export default function PengajuanPeraturanComponent({
                     <option value={5}>5 per halaman</option>
                     <option value={10}>10 per halaman</option>
                     <option value={20}>20 per halaman</option>
+                    <option value={50}>50 per halaman</option>
                   </select>
 
                 </div>
@@ -860,7 +861,7 @@ export default function PengajuanPeraturanComponent({
           )}
 
           {/* Pagination Controls Modern (Non-Table) */}
-          {totalPages > 1 && (
+          {totalElements > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
               <div className="text-xs text-slate-500">
                 Menampilkan <strong className="text-slate-800">{(page - 1) * size + 1}</strong> -{" "}

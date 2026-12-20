@@ -19,6 +19,7 @@ export function AppSelect({
     <Select
       unstyled
       isClearable
+      isSearchable
       instanceId={placeholder}
       options={options}
       value={value}
@@ -33,7 +34,7 @@ export function AppSelect({
           }`,
         placeholder: () => 'text-sm text-muted-foreground',
         singleValue: () => 'text-sm text-foreground',
-        input: () => 'text-sm text-foreground',
+        input: () => 'text-sm text-foreground min-w-[60px]',
         indicatorsContainer: () => 'gap-0.5',
         dropdownIndicator: () => 'text-muted-foreground px-1',
         clearIndicator: () => 'text-muted-foreground px-1 hover:text-foreground',

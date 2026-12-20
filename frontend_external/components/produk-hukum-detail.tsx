@@ -16,10 +16,9 @@ import {
 } from "lucide-react";
 
 import { APP_BASE_URL } from "@/constanta/GlobalConstanta";
+import { createApiClient } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  useDokumenHukumWebDetail,
-  useDownload,
-  usePriview,
   useWebDokumenHukumRelated,
 } from "@/feature/web";
 import { Navbar } from "./navbar";
@@ -83,16 +82,43 @@ export type ProdukHukum = {
 
 type ActiveView = "metadata" | "status-peraturan" | "teks" | "preview-abstrak" | "preview-peraturan";
 
+const externalDetailApi = createApiClient("");
+
 export function ProdukHukumDetail({ id }: { id: number }) {
-  const { data, isLoading, isError, refetch } = useDokumenHukumWebDetail(id);
+  const queryClient = useQueryClient();
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["dokumen-external-detail", id],
+    queryFn: async () => {
+      const res = await externalDetailApi.get(`/dokumen-external/${id}`);
+      return res.data?.data ?? res.data;
+    },
+    enabled: Number.isInteger(id) && id > 0,
+  });
   const { data: relatedResponse, isLoading: relatedLoading } =
     useWebDokumenHukumRelated(id);
   const relatedData = relatedResponse?.data ?? [];
   const [view, setView] = useState<ActiveView>("metadata");
-  const { mutate: updatePreview, isPending: isPreviewPending } = usePriview();
+  const { mutate: updatePreview, isPending: isPreviewPending } = useMutation({
+    mutationFn: async (docId: number) => {
+      const res = await externalDetailApi.post(`/dokumen-external/${docId}/preview`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dokumen-external-detail", id] });
+      queryClient.invalidateQueries({ queryKey: ["dokumen-external-list"] });
+    },
+  });
 
-  const { mutate: updateDownload, isPending: isDownloadPending } =
-    useDownload();
+  const { mutate: updateDownload, isPending: isDownloadPending } = useMutation({
+    mutationFn: async (docId: number) => {
+      const res = await externalDetailApi.post(`/dokumen-external/${docId}/download`);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["dokumen-external-detail", id] });
+      queryClient.invalidateQueries({ queryKey: ["dokumen-external-list"] });
+    },
+  });
 
   if (isLoading) {
     return (
@@ -139,7 +165,22 @@ export function ProdukHukumDetail({ id }: { id: number }) {
     );
   }
 
-  const produk = data as any as ProdukHukum;
+  const rawProduk = (data || {}) as any;
+  const backendUrl =
+    process.env.NEXT_PUBLIC_APP_BACKEND_URL || "http://localhost:8080";
+  const resolvedPdfUrl = rawProduk.path_dokumen
+    ? rawProduk.path_dokumen.startsWith("http")
+      ? rawProduk.path_dokumen
+      : `${backendUrl}/${String(rawProduk.path_dokumen).replace(/^\/+/, "")}`
+    : rawProduk.file_dokumen || rawProduk.url_dokumen || "";
+
+  const produk = {
+    ...rawProduk,
+    tipe_dokumen: rawProduk.tipe_dokumen || rawProduk.jenis || "",
+    tanggal_pengundangan:
+      rawProduk.tanggal_pengundangan || rawProduk.tanggal_diundangkan,
+    file_dokumen: resolvedPdfUrl,
+  } as ProdukHukum;
 
   return (
     <>
@@ -556,27 +597,34 @@ function MetadataView({ produk }: { produk: ProdukHukum }) {
     ["Judul", produk.judul],
     ["Nomor", produk.nomor],
     ["Tahun", produk.tahun],
-    ["Tipe Dokumen", produk.tipe_dokumen],
+    ["Jenis Peraturan", produk.tipe_dokumen],
     ["Tempat Penetapan", produk.tempat_penetapan],
     ["Tanggal Penetapan", formatTanggal(produk.tanggal_penetapan)],
     ["Tanggal Pengundangan", formatTanggal(produk.tanggal_pengundangan)],
     ["Tanggal Berlaku", formatTanggal(produk.tanggal_berlaku)],
     ["Sumber", produk.sumber],
+    ["Asal Dokumen", (produk as any).asal_dokumen],
+    ["URL Asal Dokumen", (produk as any).url_asal_dokumen],
+    ["T.E.U.", produk.teu],
     ["Subjek", produk.subjek],
     ["Status", produk.status],
     ["Bidang", produk.bidang],
     [
       "Dilihat",
-      produk.dilihat != null ? `${produk.dilihat} kali` : undefined,
+      `${produk.dilihat ?? 0} kali`,
     ],
     ["Diunduh", `${(produk as any).download ?? 0} kali`],
   ];
 
   const optionalFields = new Set([
-    "Tipe Dokumen",
+    "Jenis Peraturan",
     "Tempat Penetapan",
     "Sumber",
+    "Asal Dokumen",
+    "URL Asal Dokumen",
+    "T.E.U.",
     "Subjek",
+    "Bidang",
   ]);
 
   const filteredRows = rows.filter(([label, value]) => {

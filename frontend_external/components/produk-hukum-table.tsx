@@ -15,8 +15,16 @@ import {
 import Link from "next/link";
 
 import { AppSelect, SelectOption } from "./ui/app-select";
-import { useDokumenHukumWebList } from "@/feature/web";
-import { bidangOptions, kategoriOptions, tahunOptions } from "@/constanta/GlobalConstanta";
+import { useQuery } from "@tanstack/react-query";
+import { fetchDokumenHukum } from "@/feature/dokumen-hukum/api/DokumenHukum.service";
+import { createApiClient } from "@/lib/api";
+import { tahunOptions } from "@/constanta/GlobalConstanta";
+
+const externalFilterApi = createApiClient("");
+const DEFAULT_JENIS_OPTION: SelectOption = {
+  value: "",
+  label: "Semua Jenis Peraturan",
+};
 
 function getPageNumbers(
   current: number,
@@ -78,17 +86,12 @@ export function ProdukHukumTable() {
 
   const [jenis, setJenis] =
     useState<SelectOption | null>(
-      kategoriOptions[0],
+      DEFAULT_JENIS_OPTION,
     );
 
   const [tahun, setTahun] =
     useState<SelectOption | null>(
       tahunOptions[0],
-    );
-
-  const [bidang, setBidang] =
-    useState<SelectOption | null>(
-      bidangOptions[0],
     );
 
   const [searchParams, setSearchParams] =
@@ -101,13 +104,48 @@ export function ProdukHukumTable() {
       bidang: "",
     });
 
+  const { data: filtersResponse } = useQuery({
+    queryKey: ["dokumen-external-filters"],
+    queryFn: async () => {
+      const res = await externalFilterApi.get("/dokumen-external/filters");
+      return res.data?.data ?? { jenis: [], tahun: [] };
+    },
+  });
+
+  const jenisOptions: SelectOption[] = useMemo(() => {
+    const list: string[] = filtersResponse?.jenis || [];
+    return [
+      DEFAULT_JENIS_OPTION,
+      ...list.map((j) => ({ value: j, label: j })),
+    ];
+  }, [filtersResponse]);
+
+  const tahunSelectOptions: SelectOption[] = useMemo(() => {
+    const years: SelectOption[] = [];
+    for (let y = 1960; y <= 2100; y++) {
+      years.push({ value: String(y), label: String(y) });
+    }
+    return [
+      { value: "", label: "Pilih tahun" },
+      ...years,
+    ];
+  }, []);
+
   const {
     data,
     isLoading,
     isError,
-  } = useDokumenHukumWebList(
-    searchParams,
-  );
+  } = useQuery({
+    queryKey: ["dokumen-external-list", searchParams],
+    queryFn: () =>
+      fetchDokumenHukum({
+        page: searchParams.page,
+        size: searchParams.size,
+        search: searchParams.search,
+        kategori: searchParams.kategori,
+        tahun: searchParams.tahun,
+      } as any),
+  });
 
 
   const peraturan = useMemo(() => {
@@ -175,21 +213,16 @@ export function ProdukHukumTable() {
           ? String(tahun.value)
           : "",
 
-      bidang:
-        bidang?.value
-          ? String(bidang.value)
-          : "",
+      bidang: "",
     });
   };
 
   const handleReset = () => {
     setKeyword("");
 
-    setJenis(kategoriOptions[0]);
+    setJenis(DEFAULT_JENIS_OPTION);
 
     setTahun(tahunOptions[0]);
-
-    setBidang(bidangOptions[0]);
 
     setSearchParams({
       search: "",
@@ -305,7 +338,7 @@ export function ProdukHukumTable() {
               onKeyDown={
                 handleKeyDown
               }
-              placeholder="Cari judul, nomor, kategori..."
+              placeholder="Cari judul dokumen..."
               className="
                 w-full
                 bg-transparent
@@ -319,42 +352,27 @@ export function ProdukHukumTable() {
 
           <div className="hidden h-8 w-px bg-border lg:block" />
 
-          <div className="lg:w-48">
+          <div className="lg:w-64">
             <AppSelect
               options={
-                kategoriOptions
+                jenisOptions
               }
               value={jenis}
               onChange={setJenis}
-              placeholder="Kategori"
+              placeholder="Jenis Peraturan"
             />
           </div>
 
           <div className="hidden h-8 w-px bg-border lg:block" />
 
-          <div className="lg:w-32">
+          <div className="lg:w-40">
             <AppSelect
               options={
-                tahunOptions
+                tahunSelectOptions
               }
               value={tahun}
               onChange={setTahun}
               placeholder="Tahun"
-            />
-          </div>
-
-          <div className="hidden h-8 w-px bg-border lg:block" />
-
-          {/* BIDANG */}
-
-          <div className="lg:min-w-[16rem] lg:flex-1">
-            <AppSelect
-              options={
-                bidangOptions
-              }
-              value={bidang}
-              onChange={setBidang}
-              placeholder="Bidang Hukum"
             />
           </div>
 
@@ -804,10 +822,8 @@ export function ProdukHukumTable() {
                         text-muted-foreground
                       "
                     >
-                      {p.tipe_dokumen ||
-                        ""}
-
-                        - Nomor { " " + p.nomor}
+                      {p.tipe_dokumen || p.jenis || ""}
+                        - Nomor { " " + (p.nomor || "-")}
                     </p>
 
                     <h4
@@ -838,7 +854,7 @@ export function ProdukHukumTable() {
                         gap-2
                       "
                     >
-                      {p.kategori && (
+                      {(p.kategori || p.jenis) && (
                         <span
                           className="
                             inline-flex
@@ -857,7 +873,7 @@ export function ProdukHukumTable() {
                         >
                           <Tag className="h-3 w-3" />
 
-                          {p.kategori}
+                          {p.kategori || p.jenis}
                         </span>
                       )}
 

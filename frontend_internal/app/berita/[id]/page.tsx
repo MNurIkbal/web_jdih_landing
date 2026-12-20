@@ -796,7 +796,7 @@ export default function BeritaDetailPage({ params }: PageProps) {
                   </div>
 
                   {/* LIST */}
-                  <div className="mt-5 space-y-4">
+                  <div className="mt-5 space-y-3.5">
                     {/* LOADING */}
                     {relatedLoading ? (
                       <>
@@ -830,13 +830,18 @@ export default function BeritaDetailPage({ params }: PageProps) {
                           href={`/berita/${item.berita_id}`}
                           className="
                       group
-                      -m-1.5
                       flex
-                      gap-3
+                      items-start
+                      gap-3.5
                       rounded-xl
-                      p-1.5
-                      transition-colors
-                      hover:bg-muted/50
+                      border
+                      border-border/40
+                      bg-background/50
+                      p-2.5
+                      transition-all
+                      hover:border-primary/30
+                      hover:bg-muted/40
+                      hover:shadow-xs
                     "
                         >
                           {/* GAMBAR */}

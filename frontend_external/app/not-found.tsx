@@ -30,13 +30,6 @@ export default function NotFoundPage() {
             <Home size={15} />
             <span>Kembali ke Beranda</span>
           </Link>
-          <Link
-            href="/produk-hukum"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-800 transition"
-          >
-            <ArrowLeft size={15} />
-            <span>Lihat Dokumen Hukum</span>
-          </Link>
         </div>
       </div>
     </div>

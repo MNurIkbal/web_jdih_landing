@@ -127,37 +127,8 @@ export const PembahasanRapatSchema = z.object({
     .min(1, "Tanggal rapat wajib diisi"),
   lokasi: z.string().trim().max(255, "Lokasi maksimal 255 karakter").optional(),
   keterangan: z.string().trim().optional(),
-  file_notulensi: z
-    .any()
-    .refine((file) => file !== null && file !== undefined, "File notulensi / berita acara wajib diunggah")
-    .refine((file) => !(file instanceof File) || file.size <= 30 * 1024 * 1024, "Ukuran file notulensi maksimal 30 MB")
-    .refine(
-      (file) => !(file instanceof File) || file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"),
-      "Format file notulensi harus berformat PDF"
-    ),
-  file_dokumentasi: z
-    .array(z.any())
-    .optional()
-    .refine(
-      (files) =>
-        !files ||
-        files.every(
-          (file) =>
-            !(file instanceof File) || file.size <= 10 * 1024 * 1024
-        ),
-      "Ukuran setiap file dokumentasi/evidence maksimal 10 MB"
-    )
-    .refine(
-      (files) =>
-        !files ||
-        files.every((file) => {
-          if (!(file instanceof File)) return true;
-          const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "application/pdf"];
-          const allowedExt = /\.(png|jpe?g|pdf)$/i.test(file.name);
-          return allowedTypes.includes(file.type) || allowedExt;
-        }),
-      "Format file dokumentasi/evidence hanya boleh PNG, JPEG, JPG, atau PDF"
-    ),
+  file_notulensi: z.any().optional().nullable(),
+  file_dokumentasi: z.array(z.any()).optional(),
 });
 
 export type PembahasanRapatFormValues = z.infer<typeof PembahasanRapatSchema>;

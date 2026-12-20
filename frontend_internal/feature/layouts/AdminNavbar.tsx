@@ -234,6 +234,7 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                   {menuMode === "sidebar" ? <PanelTop size={16} /> : <PanelLeft size={16} />}
                 </button>
 
+                {false && (
                 <div className="relative">
                   <button
                     type="button"
@@ -281,6 +282,7 @@ export default function AdminNavbar({ onMenuClick }: AdminNavbarProps) {
                     </>
                   )}
                 </div>
+                )}
 
                 <button
                   type="button"

@@ -480,7 +480,7 @@ export default function LoginPage() {
                 const isActive = idx === activeSlide;
                 return (
                   <button
-                    key={slide.image}
+                    key={`${slide.image}-${idx}`}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
@@ -585,7 +585,7 @@ export default function LoginPage() {
           <div className="relative mb-6 h-44 w-full overflow-hidden rounded-2xl bg-[#08182E] lg:hidden">
             {LOGIN_SLIDES.map((slide, idx) => (
               <Image
-                key={slide.image}
+                key={`${slide.image}-${idx}`}
                 src={slide.image}
                 alt={slide.alt}
                 fill
@@ -607,7 +607,7 @@ export default function LoginPage() {
               <div className="flex items-center gap-1.5 pb-1">
                 {LOGIN_SLIDES.map((slide, idx) => (
                   <button
-                    key={slide.image}
+                    key={`${slide.image}-${idx}`}
                     type="button"
                     aria-label={`Slide ${idx + 1}`}
                     onClick={() => setActiveSlide(idx)}

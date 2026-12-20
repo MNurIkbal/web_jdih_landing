@@ -106,7 +106,7 @@ const FormCKEditorClient = dynamic(
       <div className="flex h-64 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-400">
         Memuat CKEditor...
 
-    </div>
+      </div>
     ),
   }
 );
@@ -154,7 +154,7 @@ export default function PengajuanPeraturanComponent({
     activeModule === "HDH" ? "Harmonisasi" : ""
   );
   const [statusFilter, setStatusFilter] = useState("");
-  
+
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [sort, setSort] = useState("");
@@ -241,15 +241,15 @@ export default function PengajuanPeraturanComponent({
               <div className="text-xs font-semibold text-slate-800">
                 {formatTanggalIndo(row.tanggal_pengajuan || (row as any).created_at)}
 
-    </div>
+              </div>
               {nomor && (
                 <div className="mt-0.5 text-xs text-slate-500">
                   Nomor: <span className="font-medium text-slate-700">{nomor}</span>
 
-    </div>
+                </div>
               )}
 
-    </div>
+            </div>
           );
         },
       },
@@ -263,9 +263,9 @@ export default function PengajuanPeraturanComponent({
             <div className="font-semibold text-slate-900 line-clamp-2 hover:text-blue-700 transition">
               {row.judul}
 
-    </div>
+            </div>
 
-    </div>
+          </div>
         ),
       },
       {
@@ -276,7 +276,7 @@ export default function PengajuanPeraturanComponent({
           <div className="text-xs font-medium text-slate-700">
             {row.kategori || "-"}
 
-    </div>
+          </div>
         ),
       },
       {
@@ -288,13 +288,13 @@ export default function PengajuanPeraturanComponent({
             <div className="text-xs font-semibold text-slate-800">
               {(row as any).jenis || "-"}
 
-    </div>
+            </div>
             <div className="mt-0.5 text-[11px] text-slate-500">
               {row.pemrakarsa || "-"}
 
-    </div>
+            </div>
 
-    </div>
+          </div>
         ),
       },
       {
@@ -473,11 +473,11 @@ export default function PengajuanPeraturanComponent({
                       </>
                     )}
 
-    </div>
+                  </div>
                 </>
               )}
 
-    </div>
+            </div>
           );
         },
       },
@@ -498,7 +498,7 @@ export default function PengajuanPeraturanComponent({
                   <Activity size={14} className="text-blue-600 animate-pulse" />
                   <span>Real-time Timeline Tracking</span>
 
-    </div>
+                </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                   Monitoring Progres & Alur 5 Tahapan Regulasi
                 </h3>
@@ -506,7 +506,7 @@ export default function PengajuanPeraturanComponent({
                   Pantau pergerakan rancangan produk hukum dari perumusan awal, notulensi pembahasan, harmonisasi keselarasan norma, persetujuan pejabat, hingga pengundangan resmi.
                 </p>
 
-    </div>
+              </div>
 
               {/* Total Card Counter */}
               <div className="flex items-center gap-3 shrink-0">
@@ -514,22 +514,22 @@ export default function PengajuanPeraturanComponent({
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Total Draf</span>
                   <span className="text-2xl font-black text-blue-700">{totalElements}</span>
 
-    </div>
+                </div>
                 <div className="rounded-2xl border border-white bg-white/80 backdrop-blur-md px-5 py-3.5 shadow-sm text-center min-w-[110px]">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Halaman</span>
                   <span className="text-2xl font-black text-slate-800">{page} <span className="text-sm font-semibold text-slate-400">/ {totalPages}</span></span>
 
-    </div>
+                </div>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
 
             {/* Background Decorative Blur */}
             <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-blue-400/10 blur-2xl pointer-events-none" />
             <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-indigo-400/10 blur-2xl pointer-events-none" />
 
-    </div>
+          </div>
 
           {/* Filter Bar: Pencarian, Filter Tahapan, & Sort */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs space-y-3">
@@ -560,7 +560,7 @@ export default function PengajuanPeraturanComponent({
                   </button>
                 )}
 
-    </div>
+              </div>
 
               {/* Action Buttons: Refresh & Pilihan Page Size */}
               <div className="flex items-center gap-2 shrink-0">
@@ -590,11 +590,11 @@ export default function PengajuanPeraturanComponent({
                     <option value={20}>20 per halaman</option>
                   </select>
 
-    </div>
+                </div>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
 
             {/* Quick Filter Chips Tahapan */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin pt-1 border-t border-slate-100">
@@ -607,11 +607,10 @@ export default function PengajuanPeraturanComponent({
                   setTahapanFilter("");
                   setPage(1);
                 }}
-                className={`rounded-xl px-3 py-1 text-xs font-bold transition shrink-0 cursor-pointer ${
-                  !tahapanFilter
+                className={`rounded-xl px-3 py-1 text-xs font-bold transition shrink-0 cursor-pointer ${!tahapanFilter
                     ? "bg-blue-600 text-white shadow-xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
-                }`}
+                  }`}
               >
                 Semua Tahap
               </button>
@@ -625,11 +624,10 @@ export default function PengajuanPeraturanComponent({
                       setTahapanFilter(isSelected ? "" : s.stage);
                       setPage(1);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition shrink-0 cursor-pointer ${
-                      isSelected
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition shrink-0 cursor-pointer ${isSelected
                         ? "bg-blue-600 text-white shadow-xs"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
-                    }`}
+                      }`}
                   >
                     <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-600"}`}>
                       {s.number}
@@ -639,24 +637,23 @@ export default function PengajuanPeraturanComponent({
                 );
               })}
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
-          {/* List Card Progres Modern */}
           {isLoading || isFetching ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-xs">
               <div className="inline-flex h-10 w-10 animate-spin items-center justify-center rounded-full border-2 border-blue-600 border-t-transparent text-blue-600 mb-3" />
               <p className="text-xs font-bold text-slate-700">Memuat data monitoring progres...</p>
               <p className="text-[11px] text-slate-400 mt-1">Menghubungkan ke basis data dokumen hukum</p>
 
-    </div>
+            </div>
           ) : items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center shadow-xs">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
                 <FileText size={26} />
 
-    </div>
+              </div>
               <h4 className="text-sm font-bold text-slate-800">Tidak Ada Data Dokumen Ditemukan</h4>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                 {search
@@ -674,7 +671,7 @@ export default function PengajuanPeraturanComponent({
                 </button>
               )}
 
-    </div>
+            </div>
           ) : (
             <div className="space-y-4">
               {items.map((row) => {
@@ -715,13 +712,13 @@ export default function PengajuanPeraturanComponent({
                             </>
                           )}
 
-    </div>
+                        </div>
 
                         <h4 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-blue-700 transition leading-snug">
                           {row.judul}
                         </h4>
 
-    </div>
+                      </div>
 
                       {/* Tombol Aksi Detail & Kelola Tahapan */}
                       <div className="flex items-center gap-2.5 shrink-0 self-start lg:self-center">
@@ -743,9 +740,9 @@ export default function PengajuanPeraturanComponent({
                           <ArrowRight size={14} />
                         </button>
 
-    </div>
+                      </div>
 
-    </div>
+                    </div>
 
                     {/* Progress Bar & Status Badges */}
                     <div className="mt-4 pt-1">
@@ -754,48 +751,46 @@ export default function PengajuanPeraturanComponent({
                           <span className="font-semibold text-slate-500">Tahap Berjalan:</span>
                           <span className="rounded-lg bg-blue-50 px-2.5 py-0.5 text-xs font-extrabold text-blue-800 border border-blue-200">
                             Tahap {currentStepIdx + 1}:{" "}
-                          {row.tahapan === "Pembahasan"
-                            ? "Daftar Prosun & Non-Prosun"
-                            : row.tahapan === "Harmonisasi"
-                              ? "Pembahasan & Harmonisasi"
-                              : row.tahapan}
+                            {row.tahapan === "Pembahasan"
+                              ? "Daftar Prosun & Non-Prosun"
+                              : row.tahapan === "Harmonisasi"
+                                ? "Pembahasan & Harmonisasi"
+                                : row.tahapan}
                           </span>
                           <span className="text-xs text-slate-400 font-medium">({progressPercentage}% Selesai)</span>
 
-    </div>
+                        </div>
 
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-slate-500">Status Dokumen:</span>
                           <span
-                            className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold ${
-                              isRejectedOrRevision
+                            className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-extrabold ${isRejectedOrRevision
                                 ? "bg-rose-50 text-rose-700 border-rose-200 animate-pulse"
                                 : row.status === "Draft"
-                                ? "bg-slate-100 text-slate-700 border-slate-200"
-                                : row.status === "Submit Dokumen" || row.status === "Review"
-                                ? "bg-amber-50 text-amber-800 border-amber-200"
-                                : "bg-emerald-50 text-emerald-800 border-emerald-200"
-                            }`}
+                                  ? "bg-slate-100 text-slate-700 border-slate-200"
+                                  : row.status === "Submit Dokumen" || row.status === "Review"
+                                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                                    : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              }`}
                           >
                             {row.status}
                           </span>
 
-    </div>
+                        </div>
 
-    </div>
+                      </div>
 
                       {/* Line Progress Bar Visual */}
                       <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
                         <div
-                          className={`h-full transition-all duration-500 rounded-full ${
-                            isRejectedOrRevision
+                          className={`h-full transition-all duration-500 rounded-full ${isRejectedOrRevision
                               ? "bg-gradient-to-r from-blue-500 via-amber-500 to-rose-500"
                               : "bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500"
-                          }`}
+                            }`}
                           style={{ width: `${progressPercentage}%` }}
                         />
 
-    </div>
+                      </div>
 
                       {/* Visual 5 Stages Stepper Cards */}
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
@@ -806,27 +801,25 @@ export default function PengajuanPeraturanComponent({
                           return (
                             <div
                               key={s.number}
-                              className={`rounded-2xl p-3 border text-left transition-all ${
-                                isCurrent
+                              className={`rounded-2xl p-3 border text-left transition-all ${isCurrent
                                   ? isRejectedOrRevision
                                     ? "border-rose-400 bg-rose-50/70 text-rose-950 ring-1 ring-rose-400 shadow-xs"
                                     : "border-blue-500 bg-blue-50/70 text-blue-950 ring-1 ring-blue-500 shadow-xs"
                                   : isDone
-                                  ? "border-emerald-200 bg-emerald-50/50 text-emerald-900"
-                                  : "border-slate-100 bg-slate-50/60 text-slate-400"
-                              }`}
+                                    ? "border-emerald-200 bg-emerald-50/50 text-emerald-900"
+                                    : "border-slate-100 bg-slate-50/60 text-slate-400"
+                                }`}
                             >
                               <div className="flex items-center justify-between mb-1">
                                 <span
-                                  className={`flex h-5 w-5 items-center justify-center rounded-lg text-[10px] font-black ${
-                                    isDone
+                                  className={`flex h-5 w-5 items-center justify-center rounded-lg text-[10px] font-black ${isDone
                                       ? "bg-emerald-600 text-white"
                                       : isCurrent
-                                      ? isRejectedOrRevision
-                                        ? "bg-rose-600 text-white"
-                                        : "bg-blue-600 text-white"
-                                      : "bg-slate-200 text-slate-500"
-                                  }`}
+                                        ? isRejectedOrRevision
+                                          ? "bg-rose-600 text-white"
+                                          : "bg-blue-600 text-white"
+                                        : "bg-slate-200 text-slate-500"
+                                    }`}
                                 >
                                   {isDone ? <Check size={11} strokeWidth={3} /> : s.number}
                                 </span>
@@ -834,9 +827,8 @@ export default function PengajuanPeraturanComponent({
                                   <span className="text-[10px] font-extrabold text-emerald-600">Selesai</span>
                                 ) : isCurrent ? (
                                   <span
-                                    className={`text-[10px] font-extrabold ${
-                                      isRejectedOrRevision ? "text-rose-600" : "text-blue-600"
-                                    }`}
+                                    className={`text-[10px] font-extrabold ${isRejectedOrRevision ? "text-rose-600" : "text-blue-600"
+                                      }`}
                                   >
                                     Aktif
                                   </span>
@@ -844,23 +836,23 @@ export default function PengajuanPeraturanComponent({
                                   <span className="text-[10px] font-medium text-slate-400">Menunggu</span>
                                 )}
 
-    </div>
+                              </div>
                               <p className="truncate text-xs font-bold leading-tight mt-1">{s.label}</p>
                               <p className="truncate text-[10px] text-slate-400 mt-0.5">{s.desc}</p>
 
-    </div>
+                            </div>
                           );
                         })}
 
-    </div>
+                      </div>
 
-    </div>
+                    </div>
 
-    </div>
+                  </div>
                 );
               })}
 
-    </div>
+            </div>
           )}
 
           {/* Pagination Controls Modern (Non-Table) */}
@@ -871,7 +863,7 @@ export default function PengajuanPeraturanComponent({
                 <strong className="text-slate-800">{Math.min(page * size, totalElements)}</strong> dari{" "}
                 <strong className="text-slate-800">{totalElements}</strong> draf regulasi
 
-    </div>
+              </div>
 
               <div className="flex items-center gap-1.5">
                 <button
@@ -899,11 +891,10 @@ export default function PengajuanPeraturanComponent({
                           key={pageNum}
                           type="button"
                           onClick={() => setPage(pageNum)}
-                          className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black transition cursor-pointer ${
-                            isCurrent
+                          className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-black transition cursor-pointer ${isCurrent
                               ? "bg-blue-600 text-white shadow-xs"
                               : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                          }`}
+                            }`}
                         >
                           {pageNum}
                         </button>
@@ -918,7 +909,7 @@ export default function PengajuanPeraturanComponent({
                     return null;
                   })}
 
-    </div>
+                </div>
 
                 <button
                   type="button"
@@ -930,104 +921,103 @@ export default function PengajuanPeraturanComponent({
                   <ChevronRight size={14} />
                 </button>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
           )}
 
-    </div>
+        </div>
       ) : (
         <>
-      {/* 5 Card Filter Status */}
-      <div
-        
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4"
-      >
-        {[
-          { value: "Pengajuan", num: 1, label: "Pengajuan", desc: "Input Data & Usulan", icon: FileText, badge: "bg-blue-50 text-blue-600" },
-          { value: "Persetujuan", num: 2, label: "Persetujuan", desc: "Keputusan Admin", icon: CheckCircle2, badge: "bg-purple-50 text-purple-600" },
-          { value: "Pembahasan", num: 3, label: "Daftar Prosun & Non-Prosun", desc: "Klasifikasi & Pengelompokan", icon: Scale, badge: "bg-indigo-50 text-indigo-600" },
-          { value: "Harmonisasi", num: 4, label: "Pembahasan & Harmonisasi", desc: "Rapat & Penyelarasan", icon: Sparkles, badge: "bg-amber-50 text-amber-600" },
-          { value: "Penetapan", num: 5, label: "Penetapan", desc: "Pengundangan Resmi", icon: BookOpen, badge: "bg-emerald-50 text-emerald-600" },
-        ].map((card) => {
-          const isSelected = tahapanFilter === card.value;
-          const IconComp = card.icon;
-          return (
-            <button
-              key={card.value}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setTahapanFilter(isSelected ? "" : card.value);
-                setStatusFilter("");
-                setPage(1);
-              }}
-              className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
-                isSelected
-                  ? "border-blue-500 bg-blue-500/10 shadow-sm ring-1 ring-blue-500/30"
-                  : "border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm shadow-2xs"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${isSelected ? "bg-blue-600 text-white shadow-xs" : card.badge}`}>
-                  <IconComp size={15} />
+          {/* 5 Card Filter Status */}
+          <div
 
-    </div>
-                <span className="text-lg font-black text-slate-800">
-                  {allItemsForCount.filter((r: any) => r.tahapan === card.value || (card.value === "Draft" && r.tahapan === "Pengajuan")).length}
-                </span>
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4"
+          >
+            {[
+              { value: "Pengajuan", num: 1, label: "Pengajuan", desc: "Input Data & Usulan", icon: FileText, badge: "bg-blue-50 text-blue-600" },
+              { value: "Persetujuan", num: 2, label: "Persetujuan", desc: "Keputusan Admin", icon: CheckCircle2, badge: "bg-purple-50 text-purple-600" },
+              { value: "Pembahasan", num: 3, label: "Daftar Prosun & Non-Prosun", desc: "Klasifikasi & Pengelompokan", icon: Scale, badge: "bg-indigo-50 text-indigo-600" },
+              { value: "Harmonisasi", num: 4, label: "Pembahasan & Harmonisasi", desc: "Rapat & Penyelarasan", icon: Sparkles, badge: "bg-amber-50 text-amber-600" },
+              { value: "Penetapan", num: 5, label: "Penetapan", desc: "Pengundangan Resmi", icon: BookOpen, badge: "bg-emerald-50 text-emerald-600" },
+            ].map((card) => {
+              const isSelected = tahapanFilter === card.value;
+              const IconComp = card.icon;
+              return (
+                <button
+                  key={card.value}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTahapanFilter(isSelected ? "" : card.value);
+                    setStatusFilter("");
+                    setPage(1);
+                  }}
+                  className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${isSelected
+                      ? "border-blue-500 bg-blue-500/10 shadow-sm ring-1 ring-blue-500/30"
+                      : "border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm shadow-2xs"
+                    }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${isSelected ? "bg-blue-600 text-white shadow-xs" : card.badge}`}>
+                      <IconComp size={15} />
 
-    </div>
-              <p className="text-xs font-bold text-slate-800 truncate">{card.label}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5 truncate">{card.desc}</p>
-            </button>
-          );
-        })}
+                    </div>
+                    <span className="text-lg font-black text-slate-800">
+                      {allItemsForCount.filter((r: any) => r.tahapan === card.value || (card.value === "Draft" && r.tahapan === "Pengajuan")).length}
+                    </span>
 
-    </div>
-        <DataTable
-          data={items}
-          columns={columns}
-          getRowId={(row) => row.id}
-          title={activeModule === "HDH" ? "Harmonisasi Dokumen Hukum" : "Pengajuan Peraturan"}
-          description={
-            activeModule === "HDH"
-              ? "Penyelarasan & harmonisasi materi rancangan hukum dengan peraturan perundang-undangan."
-              : "Daftar permohonan rancangan peraturan hukum yang diajukan beserta status verifikasi proses."
-          }
-          searchPlaceholder="Cari judul, kategori, jenis, atau unit kerja..."
-          addButtonText={
-            activeModule === "JDIH" && userRole === "pengguna"
-              ? "Buat Pengajuan Baru"
-              : undefined
-          }
-          onAdd={
-            activeModule === "JDIH" && userRole === "pengguna"
-              ? () => setIsCreateOpen(true)
-              : undefined
-          }
-          onRefresh={() => refetch()}
-          loading={isLoading || isFetching}
-          page={page - 1}
-          size={size}
-          totalElements={totalElements}
-          totalPages={totalPages}
-          currentSearch={search}
-          currentSort={sort}
-          onPageChange={(newPage) => setPage(newPage + 1)}
-          onSizeChange={(newSize) => {
-            setSize(newSize);
-            setPage(1);
-          }}
-          onSearch={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          onSort={(key, direction) => {
-            setSort(direction ? `${key},${direction}` : "");
-            setPage(1);
-          }}
-        />
+                  </div>
+                  <p className="text-xs font-bold text-slate-800 truncate">{card.label}</p>
+                  <p className="text-[10px] text-slate-400 mt-0.5 truncate">{card.desc}</p>
+                </button>
+              );
+            })}
+
+          </div>
+          <DataTable
+            data={items}
+            columns={columns}
+            getRowId={(row) => row.id}
+            title={activeModule === "HDH" ? "Harmonisasi Dokumen Hukum" : "Pengajuan Peraturan"}
+            description={
+              activeModule === "HDH"
+                ? "Penyelarasan & harmonisasi materi rancangan hukum dengan peraturan perundang-undangan."
+                : "Daftar permohonan rancangan peraturan hukum yang diajukan beserta status verifikasi proses."
+            }
+            searchPlaceholder="Cari judul, kategori, jenis, atau unit kerja..."
+            addButtonText={
+              activeModule === "JDIH" && userRole === "pengguna"
+                ? "Buat Pengajuan Baru"
+                : undefined
+            }
+            onAdd={
+              activeModule === "JDIH" && userRole === "pengguna"
+                ? () => setIsCreateOpen(true)
+                : undefined
+            }
+            onRefresh={() => refetch()}
+            loading={isLoading || isFetching}
+            page={page - 1}
+            size={size}
+            totalElements={totalElements}
+            totalPages={totalPages}
+            currentSearch={search}
+            currentSort={sort}
+            onPageChange={(newPage) => setPage(newPage + 1)}
+            onSizeChange={(newSize) => {
+              setSize(newSize);
+              setPage(1);
+            }}
+            onSearch={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            onSort={(key, direction) => {
+              setSort(direction ? `${key},${direction}` : "");
+              setPage(1);
+            }}
+          />
         </>
       )}
 
@@ -1118,7 +1108,7 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
             <FileText size={24} />
 
-    </div>
+          </div>
           <div>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
               Pengajuan Dokumen Hukum Baru
@@ -1127,9 +1117,9 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
               Lengkapi formulir standar Dokumen Hukum untuk mengajukan rancangan peraturan baru.
             </p>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -1138,7 +1128,7 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
           <X size={20} />
         </button>
 
-    </div>
+      </div>
 
       {/* Form Body Menggunakan DokumenHukumForm Asli */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-6 sm:p-10 lg:p-12">
@@ -1151,9 +1141,9 @@ function CreatePengajuanModal({ onClose }: { onClose: () => void }) {
             }}
           />
 
-    </div>
+        </div>
 
-    </div>
+      </div>
     </div>,
     document.body
   );
@@ -1215,7 +1205,7 @@ function ReadonlyDetailModal({
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-500/20">
             <Eye size={24} />
 
-    </div>
+          </div>
           <div>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
               Detail Dokumen Pengajuan
@@ -1224,9 +1214,9 @@ function ReadonlyDetailModal({
               Rincian lengkap rancangan peraturan: {draft.judul}
             </p>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -1235,7 +1225,7 @@ function ReadonlyDetailModal({
           <X size={20} />
         </button>
 
-    </div>
+      </div>
 
       <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-6 sm:p-10 lg:p-12">
         <div className="w-full space-y-8">
@@ -1245,14 +1235,14 @@ function ReadonlyDetailModal({
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white shadow-xs">
                 01
 
-    </div>
+              </div>
               <div>
                 <h3 className="font-extrabold text-slate-900 text-base">Informasi Dokumen</h3>
                 <p className="text-xs text-slate-400">Informasi dasar dokumen hukum</p>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
@@ -1263,7 +1253,7 @@ function ReadonlyDetailModal({
                   {draft.judul}
                 </p>
 
-    </div>
+              </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1273,7 +1263,7 @@ function ReadonlyDetailModal({
                   {draft.kategori || "-"}
                 </span>
 
-    </div>
+              </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1283,7 +1273,7 @@ function ReadonlyDetailModal({
                   {(draft as any).jenis || "-"}
                 </p>
 
-    </div>
+              </div>
 
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
@@ -1293,92 +1283,92 @@ function ReadonlyDetailModal({
                   {draft.pemrakarsa || "-"}
                 </p>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
           {/* Card 02: Detail Penetapan (Hanya muncul jika sudah masuk tahap Penetapan) */}
           {(draft.tahapan === "Penetapan" || draft.status === "Ditetapkan") && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
-            <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
-                02
+            <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
+              <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
+                  02
 
-    </div>
-              <div>
-                <h3 className="font-extrabold text-slate-900 text-base">Detail Penetapan</h3>
-                <p className="text-xs text-slate-400">Informasi tanggal dan klasifikasi dokumen</p>
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 text-base">Detail Penetapan</h3>
+                  <p className="text-xs text-slate-400">Informasi tanggal dan klasifikasi dokumen</p>
 
-    </div>
+                </div>
 
-    </div>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Tanggal Penetapan
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {formatDate(draft.tanggal_penetapan || draft.target_penetapan || draft.tanggal_pengajuan)}
-                </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Tanggal Penetapan
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {formatDate(draft.tanggal_penetapan || draft.target_penetapan || draft.tanggal_pengajuan)}
+                  </p>
 
-    </div>
+                </div>
 
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Tanggal Pengundangan
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {formatDate(draft.tanggal_pengundangan || draft.tanggal_pengajuan)}
-                </p>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Tanggal Pengundangan
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {formatDate(draft.tanggal_pengundangan || draft.tanggal_pengajuan)}
+                  </p>
 
-    </div>
+                </div>
 
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Tanggal Berlaku
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {formatDate(draft.tanggal_berlaku || draft.target_penetapan || draft.tanggal_pengajuan)}
-                </p>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Tanggal Berlaku
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {formatDate(draft.tanggal_berlaku || draft.target_penetapan || draft.tanggal_pengajuan)}
+                  </p>
 
-    </div>
+                </div>
 
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Sumber
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {(draft as any).sumber || "-"}
-                </p>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Sumber
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {(draft as any).sumber || "-"}
+                  </p>
 
-    </div>
+                </div>
 
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Subject
-                </span>
-                <p className="text-xs font-semibold text-slate-800">
-                  {(draft as any).subject || (draft as any).subjek || "-"}
-                </p>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Subject
+                  </span>
+                  <p className="text-xs font-semibold text-slate-800">
+                    {(draft as any).subject || (draft as any).subjek || "-"}
+                  </p>
 
-    </div>
+                </div>
 
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-                  Status Dokumen
-                </span>
-                <span className="inline-block px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
-                  {draft.status_dokumen || "Berlaku"}
-                </span>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Status Dokumen
+                  </span>
+                  <span className="inline-block px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
+                    {draft.status_dokumen || "Berlaku"}
+                  </span>
 
-    </div>
+                </div>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
           )}
 
           {/* Card 03: Berkas Dokumen */}
@@ -1387,14 +1377,14 @@ function ReadonlyDetailModal({
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-xs">
                 03
 
-    </div>
+              </div>
               <div>
                 <h3 className="font-bold text-slate-900">Berkas Dokumen</h3>
                 <p className="text-xs text-slate-400">Dokumen draft dan naskah akademik yang diunggah</p>
 
-    </div>
+              </div>
 
-    </div>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
@@ -1402,16 +1392,16 @@ function ReadonlyDetailModal({
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
                     <FileText size={20} />
 
-    </div>
+                  </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800">Memorandum Pimpinan</p>
                     <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                       {(draft as any).file_memorandum || "Belum ada file"}
                     </p>
 
-    </div>
+                  </div>
 
-    </div>
+                </div>
                 {(draft as any).file_memorandum && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
@@ -1434,26 +1424,26 @@ function ReadonlyDetailModal({
                       Download
                     </a>
 
-    </div>
+                  </div>
                 )}
 
-    </div>
+              </div>
 
               <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                     <FileText size={20} />
 
-    </div>
+                  </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800">Rancangan Peraturan dan Keputusan</p>
                     <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                       {draft.file_draft || "Belum ada file"}
                     </p>
 
-    </div>
+                  </div>
 
-    </div>
+                </div>
                 {draft.file_draft && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
@@ -1475,26 +1465,26 @@ function ReadonlyDetailModal({
                       Download
                     </a>
 
-    </div>
+                  </div>
                 )}
 
-    </div>
+              </div>
 
               <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
                     <BookOpen size={20} />
 
-    </div>
+                  </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-800">Naskah Urgensi dan Akademik</p>
                     <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
                       {draft.file_naskah_akademik || "Belum ada file"}
                     </p>
 
-    </div>
+                  </div>
 
-    </div>
+                </div>
                 {draft.file_naskah_akademik && (
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
@@ -1516,18 +1506,18 @@ function ReadonlyDetailModal({
                       Download
                     </a>
 
-    </div>
+                  </div>
                 )}
 
-    </div>
+              </div>
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
 
-    </div>
+      </div>
 
       {/* Modal Large Preview Dokumen PDF */}
       {previewModal && (
@@ -1544,12 +1534,12 @@ function ReadonlyDetailModal({
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                   <FileText size={16} />
 
-    </div>
+                </div>
                 <h4 className="truncate text-sm font-bold text-slate-800">
                   {previewModal.title}
                 </h4>
 
-    </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setPreviewModal(null)}
@@ -1559,7 +1549,7 @@ function ReadonlyDetailModal({
                 <X size={16} />
               </button>
 
-    </div>
+            </div>
             <div className="flex-1 bg-slate-100">
               <iframe
                 src={previewModal.url}
@@ -1567,11 +1557,11 @@ function ReadonlyDetailModal({
                 className="h-full w-full border-0"
               />
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       )}
     </div>,
     document.body
@@ -1609,7 +1599,7 @@ function EditPengajuanModal({
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-600 text-white shadow-md shadow-amber-500/20">
             <Pencil size={24} />
 
-    </div>
+          </div>
           <div>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
               Edit Pengajuan Peraturan
@@ -1618,9 +1608,9 @@ function EditPengajuanModal({
               Perbarui rincian informasi dan berkas pengajuan peraturan: {currentData.judul}
             </p>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -1629,7 +1619,7 @@ function EditPengajuanModal({
           <X size={20} />
         </button>
 
-    </div>
+      </div>
 
       {/* Form Body Menggunakan DokumenHukumForm Mode Edit */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar p-6 sm:p-10 lg:p-12">
@@ -1638,7 +1628,7 @@ function EditPengajuanModal({
             <div className="flex items-center justify-center p-12 text-sm font-semibold text-slate-500">
               Memuat data lengkap pengajuan...
 
-    </div>
+            </div>
           ) : (
             <DokumenHukumForm
               mode="edit"
@@ -1650,9 +1640,9 @@ function EditPengajuanModal({
             />
           )}
 
-    </div>
+        </div>
 
-    </div>
+      </div>
     </div>,
     document.body
   );
@@ -1716,9 +1706,9 @@ function DetailTahapanModal({
         <div className="rounded-2xl bg-white p-8 text-center text-sm font-semibold text-slate-600 shadow-xl">
           Memuat data pengajuan peraturan...
 
-    </div>
+        </div>
 
-    </div>,
+      </div>,
       document.body
     );
   }
@@ -1736,7 +1726,7 @@ function DetailTahapanModal({
               {draft.judul}
             </h2>
 
-    </div>
+          </div>
           <button
             onClick={onClose}
             className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 shadow-sm cursor-pointer"
@@ -1745,7 +1735,7 @@ function DetailTahapanModal({
             <X size={18} className="sm:w-5 sm:h-5" />
           </button>
 
-    </div>
+        </div>
 
         {/* Stepper Navigation */}
         <div className="border-b border-slate-200 bg-white px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 shadow-xs">
@@ -1762,16 +1752,15 @@ function DetailTahapanModal({
               // - Modul JDIH: Tab Harmonisasi selalu di-disable.
               // - Tab Persetujuan tetap dapat diakses (isPast || isActive) agar pengguna/admin dapat meninjau rincian penolakan, pesan catatan, dan berkas lampiran yang diunggah oleh pejabat yang menolak.
               let isStepAccessible = false;
-              if (isPengguna) {
-                // Unit Kerja hanya dapat mengakses Tahap 1 (Pengajuan)
+              if (isPengguna && draft.status === "Ditolak") {
                 isStepAccessible = step.stage === "Pengajuan";
               } else {
                 isStepAccessible = isPast || isActive;
               }
 
               const getDisabledTitle = () => {
-                if (isPengguna && step.stage !== "Pengajuan") {
-                  return "Tahap ini hanya dapat diproses oleh Admin";
+                if (isPengguna && draft.status === "Ditolak" && step.stage !== "Pengajuan") {
+                  return "Pengajuan ditolak, tahap ini tidak dapat diakses";
                 }
                 return undefined;
               };
@@ -1785,22 +1774,22 @@ function DetailTahapanModal({
                   }}
                   title={getDisabledTitle()}
                   className={`flex flex-1 min-w-[145px] sm:min-w-[170px] items-center gap-2 sm:gap-3 rounded-xl border p-2 sm:p-3 text-left transition shrink-0 ${isActive
-                      ? activeModule === "HDH"
-                        ? "border-amber-600 bg-amber-50/60 text-amber-800 shadow-sm ring-1 ring-amber-500 cursor-pointer"
-                        : "border-blue-600 bg-blue-50/60 text-blue-800 shadow-sm ring-1 ring-blue-500 cursor-pointer"
-                      : isStepAccessible
-                        ? "border-slate-200/80 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                        : "border-slate-100 bg-slate-50/60 text-slate-400 opacity-60 cursor-not-allowed"
+                    ? activeModule === "HDH"
+                      ? "border-amber-600 bg-amber-50/60 text-amber-800 shadow-sm ring-1 ring-amber-500 cursor-pointer"
+                      : "border-blue-600 bg-blue-50/60 text-blue-800 shadow-sm ring-1 ring-blue-500 cursor-pointer"
+                    : isStepAccessible
+                      ? "border-slate-200/80 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      : "border-slate-100 bg-slate-50/60 text-slate-400 opacity-60 cursor-not-allowed"
                     }`}
                 >
                   <div
                     className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${isActive
-                        ? activeModule === "HDH"
-                          ? "bg-amber-600 text-white"
-                          : "bg-blue-600 text-white"
-                        : isPast
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-slate-200 text-slate-400"
+                      ? activeModule === "HDH"
+                        ? "bg-amber-600 text-white"
+                        : "bg-blue-600 text-white"
+                      : isPast
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-slate-200 text-slate-400"
                       }`}
                   >
                     {isPast && !isActive ? (
@@ -1809,7 +1798,7 @@ function DetailTahapanModal({
                       step.number
                     )}
 
-    </div>
+                  </div>
                   <div className="min-w-0">
                     <p className="truncate text-xs font-bold leading-tight">
                       {step.label}
@@ -1818,14 +1807,14 @@ function DetailTahapanModal({
                       {step.desc}
                     </p>
 
-    </div>
+                  </div>
                 </button>
               );
             })}
 
-    </div>
+          </div>
 
-    </div>
+        </div>
 
         {/* Stage Content Area Fullscreen - Full width & scrollbar di pojok kanan layar */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden w-full custom-scrollbar">
@@ -1847,6 +1836,7 @@ function DetailTahapanModal({
             {activeTab === "Pembahasan" && (
               <TabProsunView
                 draft={draft}
+                readOnly={isPengguna}
                 onNext={() => setActiveTab("Harmonisasi")}
               />
             )}
@@ -1859,11 +1849,11 @@ function DetailTahapanModal({
             )}
             {activeTab === "Penetapan" && <TabPenetapan draft={draft} onClose={onClose} />}
 
-    </div>
+          </div>
 
-    </div>
+        </div>
 
-    </div>
+      </div>
     </div>,
     document.body
   );
@@ -1925,7 +1915,7 @@ function TabPengajuan({
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
               <AlertTriangle size={18} />
 
-    </div>
+            </div>
             <div>
               <h4 className="text-sm font-bold text-rose-900">
                 Catatan Penolakan dari Verifikator:
@@ -1934,11 +1924,11 @@ function TabPengajuan({
                 {(draft as any).catatan_verifikasi || (draft as any).catatan_revisi}
               </p>
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       )}
 
       {/* Action Header Card */}
@@ -1951,12 +1941,12 @@ function TabPengajuan({
             Status pengajuan:{" "}
             <span
               className={`inline-block font-bold px-2 py-0.5 rounded-md text-[11px] border ${draft.status === "Draft"
-                  ? "bg-slate-100 text-slate-700 border-slate-300"
-                  : isDitolak
-                    ? "bg-rose-100 text-rose-800 border-rose-300"
-                    : draft.status === "Review"
-                      ? "bg-amber-100 text-amber-800 border-amber-300"
-                      : "bg-blue-100 text-blue-800 border-blue-300"
+                ? "bg-slate-100 text-slate-700 border-slate-300"
+                : isDitolak
+                  ? "bg-rose-100 text-rose-800 border-rose-300"
+                  : draft.status === "Review"
+                    ? "bg-amber-100 text-amber-800 border-amber-300"
+                    : "bg-blue-100 text-blue-800 border-blue-300"
                 }`}
             >
               {draft.status}
@@ -1966,7 +1956,7 @@ function TabPengajuan({
             {isSudahLanjut && ` — Telah diverifikasi dan berada pada Tahap ${draft.tahapan}.`}
           </p>
 
-    </div>
+        </div>
 
         {/* Tombol Aksi Verifikator vs Pengguna */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
@@ -2009,174 +1999,174 @@ function TabPengajuan({
             </span>
           )}
 
-    </div>
+        </div>
 
-    </div>
+      </div>
 
       {/* Rincian Lengkap Data Pengajuan */}
       <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Judul Rancangan</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.judul}</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <p className="text-xs text-slate-400">Judul Rancangan</p>
+            <p className="mt-1 font-semibold text-slate-800">{draft.judul}</p>
 
-    </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Kategori</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.kategori || "-"}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <p className="text-xs text-slate-400">Kategori</p>
+            <p className="mt-1 font-semibold text-slate-800">{draft.kategori || "-"}</p>
 
-    </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Jenis</p>
-              <p className="mt-1 font-semibold text-slate-800">{(draft as any).jenis || "-"}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <p className="text-xs text-slate-400">Jenis</p>
+            <p className="mt-1 font-semibold text-slate-800">{(draft as any).jenis || "-"}</p>
 
-    </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Unit Kerja</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.pemrakarsa || "-"}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <p className="text-xs text-slate-400">Unit Kerja</p>
+            <p className="mt-1 font-semibold text-slate-800">{draft.pemrakarsa || "-"}</p>
 
-    </div>
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <p className="text-xs text-slate-400">Status</p>
-              <p className="mt-1 font-semibold text-slate-800">{draft.status} ({draft.tahapan})</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <p className="text-xs text-slate-400">Status</p>
+            <p className="mt-1 font-semibold text-slate-800">{draft.status} ({draft.tahapan})</p>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                  <FileText size={20} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <FileText size={20} />
 
-    </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">Memorandum Pimpinan</p>
-                  <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
-                    {(draft as any).file_memorandum || "Belum ada file"}
-                  </p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-800">Memorandum Pimpinan</p>
+                <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                  {(draft as any).file_memorandum || "Belum ada file"}
+                </p>
 
-    </div>
+              </div>
 
-    </div>
-              {(draft as any).file_memorandum && (
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const url = `${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`;
-                      setPreviewModal({ url, title: "Pratinjau Memorandum Pimpinan" });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                    title="Pratinjau Dokumen"
-                  >
-                    <Eye size={12} />
-                    <span>Preview</span>
-                  </button>
-                  <a
-                    href={`${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`}
-                    download
-                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs"
-                  >
-                    <Download size={12} />
-                    <span>Download</span>
-                  </a>
+            </div>
+            {(draft as any).file_memorandum && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = `${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`;
+                    setPreviewModal({ url, title: "Pratinjau Memorandum Pimpinan" });
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  title="Pratinjau Dokumen"
+                >
+                  <Eye size={12} />
+                  <span>Preview</span>
+                </button>
+                <a
+                  href={`${backendUrl}/uploads/pengajuan-peraturan/${(draft as any).file_memorandum}`}
+                  download
+                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 transition cursor-pointer shadow-xs"
+                >
+                  <Download size={12} />
+                  <span>Download</span>
+                </a>
 
-    </div>
-              )}
+              </div>
+            )}
 
-    </div>
+          </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                  <FileText size={20} />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <FileText size={20} />
 
-    </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">Rancangan Peraturan dan Keputusan</p>
-                  <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
-                    {draft.file_draft || "Belum ada file"}
-                  </p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-800">Rancangan Peraturan dan Keputusan</p>
+                <p className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                  {draft.file_draft || "Belum ada file"}
+                </p>
 
-    </div>
+              </div>
 
-    </div>
-              {draft.file_draft && (
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_draft}`;
-                      setPreviewModal({ url, title: "Pratinjau Rancangan Peraturan dan Keputusan" });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                    title="Pratinjau Dokumen"
-                  >
-                    <Eye size={12} />
-                    <span>Preview</span>
-                  </button>
-                  <a
-                    href={`${backendUrl}/api/master-data/pengajuan-peraturan/${draft.id}/download-file/draft`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
-                    title="Download dengan Watermark JDIH BIN"
-                  >
-                    <Download size={12} />
-                    <span>Download</span>
-                  </a>
+            </div>
+            {draft.file_draft && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_draft}`;
+                    setPreviewModal({ url, title: "Pratinjau Rancangan Peraturan dan Keputusan" });
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  title="Pratinjau Dokumen"
+                >
+                  <Eye size={12} />
+                  <span>Preview</span>
+                </button>
+                <a
+                  href={`${backendUrl}/api/master-data/pengajuan-peraturan/${draft.id}/download-file/draft`}
+                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition cursor-pointer shadow-xs"
+                  title="Download dengan Watermark JDIH BIN"
+                >
+                  <Download size={12} />
+                  <span>Download</span>
+                </a>
 
-    </div>
-              )}
+              </div>
+            )}
 
-    </div>
+          </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                  <BookOpen size={20} />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 bg-slate-50/30">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                <BookOpen size={20} />
 
-    </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800">Berkas / Dokumen Pendukung</p>
-                  <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
-                    {draft.file_naskah_akademik || "Belum ada berkas pendukung"}
-                  </p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-800">Berkas / Dokumen Pendukung</p>
+                <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
+                  {draft.file_naskah_akademik || "Belum ada berkas pendukung"}
+                </p>
 
-    </div>
+              </div>
 
-    </div>
-              {draft.file_naskah_akademik && (
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_naskah_akademik}`;
-                      setPreviewModal({ url, title: "Pratinjau Naskah Urgensi dan Akademik" });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-                    title="Pratinjau Dokumen"
-                  >
-                    <Eye size={12} />
-                    <span>Preview</span>
-                  </button>
-                  <a
-                    href={`${backendUrl}/api/master-data/pengajuan-peraturan/${draft.id}/download-file/akademik`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition cursor-pointer shadow-xs"
-                    title="Download dengan Watermark JDIH BIN"
-                  >
-                    <Download size={12} />
-                    <span>Download</span>
-                  </a>
+            </div>
+            {draft.file_naskah_akademik && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = `${backendUrl}/uploads/pengajuan-peraturan/${draft.file_naskah_akademik}`;
+                    setPreviewModal({ url, title: "Pratinjau Naskah Urgensi dan Akademik" });
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  title="Pratinjau Dokumen"
+                >
+                  <Eye size={12} />
+                  <span>Preview</span>
+                </button>
+                <a
+                  href={`${backendUrl}/api/master-data/pengajuan-peraturan/${draft.id}/download-file/akademik`}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 transition cursor-pointer shadow-xs"
+                  title="Download dengan Watermark JDIH BIN"
+                >
+                  <Download size={12} />
+                  <span>Download</span>
+                </a>
 
-    </div>
-              )}
+              </div>
+            )}
 
-    </div>
+          </div>
 
-    </div>
+        </div>
 
-    </div>
+      </div>
 
       {previewModal && (
         <div
@@ -2192,12 +2182,12 @@ function TabPengajuan({
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                   <FileText size={16} />
 
-    </div>
+                </div>
                 <h4 className="truncate text-sm font-bold text-slate-800">
                   {previewModal.title}
                 </h4>
 
-    </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setPreviewModal(null)}
@@ -2207,7 +2197,7 @@ function TabPengajuan({
                 <X size={16} />
               </button>
 
-    </div>
+            </div>
             <div className="flex-1 bg-slate-100">
               <iframe
                 src={previewModal.url}
@@ -2215,11 +2205,11 @@ function TabPengajuan({
                 className="h-full w-full border-0"
               />
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       )}
     </div>
   );
@@ -2340,7 +2330,7 @@ function TabPembahasan({
             Pilih klasifikasi rancangan peraturan (Program Penyusunan atau Non-Program Penyusunan) untuk melanjutkan ke Tahap 4: Pembahasan &amp; Harmonisasi.
           </p>
 
-    </div>
+        </div>
 
         {isBelumMasukProsun ? (
           <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-100 px-3.5 py-2 text-xs font-bold text-amber-800 border border-amber-200 shrink-0">
@@ -2357,11 +2347,10 @@ function TabPembahasan({
             type="button"
             disabled={isUpdatingTahap || !selectedKategori || (isChangedByAdmin && !alasanPerubahan.trim())}
             onClick={handleLanjutKeHarmonisasi}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-sm transition shrink-0 ${
-              !selectedKategori || (isChangedByAdmin && !alasanPerubahan.trim())
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-sm transition shrink-0 ${!selectedKategori || (isChangedByAdmin && !alasanPerubahan.trim())
                 ? "bg-slate-200 text-slate-400 cursor-not-allowed"
                 : "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
-            }`}
+              }`}
           >
             <span>
               {isUpdatingTahap
@@ -2372,7 +2361,7 @@ function TabPembahasan({
           </button>
         )}
 
-    </div>
+      </div>
 
       {isBelumMasukProsun && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-900">
@@ -2383,9 +2372,9 @@ function TabPembahasan({
               Dokumen belum disetujui pada <strong>Tahap 2: Persetujuan</strong>. Selesaikan persetujuan admin terlebih dahulu.
             </p>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -2393,27 +2382,24 @@ function TabPembahasan({
           type="button"
           disabled={isBelumMasukProsun || isSudahLanjutHarmonisasi}
           onClick={() => handleSelectKategori("Prosun")}
-          className={`group relative flex flex-col items-start text-left rounded-2xl border-2 p-6 transition-all ${
-            selectedKategori === "Prosun"
+          className={`group relative flex flex-col items-start text-left rounded-2xl border-2 p-6 transition-all ${selectedKategori === "Prosun"
               ? "border-blue-600 bg-blue-50/60 shadow-md ring-2 ring-blue-500/20"
               : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50/50 shadow-sm"
-          } ${
-            isBelumMasukProsun || isSudahLanjutHarmonisasi
+            } ${isBelumMasukProsun || isSudahLanjutHarmonisasi
               ? "opacity-60 cursor-not-allowed"
               : "cursor-pointer"
-          }`}
+            }`}
         >
           <div className="flex w-full items-center justify-between mb-4">
             <div
-              className={`flex h-12 w-12 items-center justify-center rounded-xl transition ${
-                selectedKategori === "Prosun"
+              className={`flex h-12 w-12 items-center justify-center rounded-xl transition ${selectedKategori === "Prosun"
                   ? "bg-blue-600 text-white"
                   : "bg-blue-50 text-blue-600 group-hover:bg-blue-100"
-              }`}
+                }`}
             >
               <Scale size={22} />
 
-    </div>
+            </div>
             {selectedKategori === "Prosun" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-3 py-1 text-[11px] font-bold text-white">
                 <CheckCircle2 size={13} />
@@ -2421,12 +2407,12 @@ function TabPembahasan({
               </span>
             )}
 
-    </div>
+          </div>
           <h5 className="text-base font-bold text-slate-900">
             Program Penyusunan Peraturan
           </h5>
           <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-            Rancangan peraturan perundang-undangan yang telah terdaftar dan direncanakan dalam daftar Program Penyusunan tahun berjalan.
+            Rancangan peraturan perundang-undangan yang telah terdaftar dan direncanakan dalam daftar Program Penyusunan Peraturan tahun berjalan.
           </p>
         </button>
 
@@ -2434,27 +2420,24 @@ function TabPembahasan({
           type="button"
           disabled={isBelumMasukProsun || isSudahLanjutHarmonisasi}
           onClick={() => handleSelectKategori("Non-Prosun")}
-          className={`group relative flex flex-col items-start text-left rounded-2xl border-2 p-6 transition-all ${
-            selectedKategori === "Non-Prosun"
+          className={`group relative flex flex-col items-start text-left rounded-2xl border-2 p-6 transition-all ${selectedKategori === "Non-Prosun"
               ? "border-indigo-600 bg-indigo-50/60 shadow-md ring-2 ring-indigo-500/20"
               : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50/50 shadow-sm"
-          } ${
-            isBelumMasukProsun || isSudahLanjutHarmonisasi
+            } ${isBelumMasukProsun || isSudahLanjutHarmonisasi
               ? "opacity-60 cursor-not-allowed"
               : "cursor-pointer"
-          }`}
+            }`}
         >
           <div className="flex w-full items-center justify-between mb-4">
             <div
-              className={`flex h-12 w-12 items-center justify-center rounded-xl transition ${
-                selectedKategori === "Non-Prosun"
+              className={`flex h-12 w-12 items-center justify-center rounded-xl transition ${selectedKategori === "Non-Prosun"
                   ? "bg-indigo-600 text-white"
                   : "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100"
-              }`}
+                }`}
             >
-              <Sparkles size={22} />
+              <FileText size={22} />
 
-    </div>
+            </div>
             {selectedKategori === "Non-Prosun" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white">
                 <CheckCircle2 size={13} />
@@ -2462,16 +2445,16 @@ function TabPembahasan({
               </span>
             )}
 
-    </div>
+          </div>
           <h5 className="text-base font-bold text-slate-900">
             Non Program Penyusunan Peraturan
           </h5>
           <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-            Rancangan peraturan di luar daftar Program Penyusunan yang diajukan berdasarkan kebutuhan mendesak atau usulan insidental.
+            Rancangan peraturan di luar daftar Program Penyusunan Peraturan yang diajukan berdasarkan kebutuhan mendesak atau usulan insidental.
           </p>
         </button>
 
-    </div>
+      </div>
 
       {isChangedByAdmin && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5 space-y-2.5">
@@ -3062,8 +3045,8 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
               kategoriBenturan: issueText.toLowerCase().includes("kewenangan")
                 ? "Tumpang Tindih Kewenangan"
                 : issueText.toLowerCase().includes("lengkap")
-                ? "Klausul Tidak Lengkap / Celah Norma"
-                : "Penyelarasan Materi Muatan",
+                  ? "Klausul Tidak Lengkap / Celah Norma"
+                  : "Penyelarasan Materi Muatan",
               regulasiAcuan: refReg.slice(0, 60),
               alasan: issueText || "Ditemukan catatan penyelarasan materi muatan.",
               rekomendasiRevisi: revisiText || "Harmonisasikan rumusan klausul agar selaras.",
@@ -3217,8 +3200,8 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
           draftContentText = draft.ringkasan || draft.judul;
         }
 
-        const snippetDraft = draftContentText.length > 2500 
-          ? draftContentText.slice(0, 2500) + "\n...[dipersingkat untuk efisiensi komparasi]" 
+        const snippetDraft = draftContentText.length > 2500
+          ? draftContentText.slice(0, 2500) + "\n...[dipersingkat untuk efisiensi komparasi]"
           : draftContentText;
 
         finalPrompt = `Anda adalah AI Analis Dokumen Hukum yang memiliki keahlian dalam bidang peraturan perundang-undangan, analisis norma hukum, komparasi regulasi, dan harmonisasi peraturan di lingkungan Badan Intelijen Negara (BIN).
@@ -3591,9 +3574,9 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
           setPdfTimestamp(Date.now());
           setStatusHarmonisasi("Harmonisasi Selesai Disetujui");
           setHasTestedHarmonisasi(true);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(`harmonisasi_tested_${draft.id}`, "true");
-      }
+          if (typeof window !== "undefined") {
+            window.localStorage.setItem(`harmonisasi_tested_${draft.id}`, "true");
+          }
           setSelectedRevisedFile(null);
           setRevisedFilePreviewUrl(null);
           if (revisedFileInputRef.current) revisedFileInputRef.current.value = "";
@@ -3697,7 +3680,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-xs">
             <AlertTriangle size={18} />
 
-    </div>
+          </div>
           <div className="flex-1 text-xs">
             <h5 className="font-bold text-rose-900 text-sm flex items-center gap-2">
               <span>Dokumen Dikembalikan dari Tahap Persetujuan</span>
@@ -3716,7 +3699,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   {rejectedPersetujuan?.catatan || draft.catatan_harmonisasi}
                 </p>
 
-    </div>
+              </div>
             )}
             {rejectedPersetujuan?.file_lampiran && (
               <div className="mt-2.5 flex items-center gap-2">
@@ -3730,62 +3713,32 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <span>Unduh File Lampiran Catatan Revisi</span>
                 </a>
 
-    </div>
+              </div>
             )}
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       )}
 
-      <div
-        onClick={() => setIsHarmonisasiOpen((prev) => !prev)}
-        className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/70 via-blue-50/50 to-indigo-50/60 p-4 sm:p-5 shadow-xs cursor-pointer"
-      >
+      <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-3 sm:gap-3.5">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white shadow-md shadow-amber-600/20">
-              <Scale size={20} className="sm:w-[22px] sm:h-[22px]" />
-
-    </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  Tahap 4: Pembahasan &amp; Harmonisasi
-                </h4>
-
-    </div>
-              <p className="mt-1 text-xs text-slate-600 max-w-2xl leading-relaxed">
-                Pengujian keselarasan norma draf rancangan terhadap seluruh peraturan hukum yang telah terpublikasi. Sistem memvalidasi agar tidak ada aturan yang tumpang tindih, bertentangan, atau bentrok wewenang.
-              </p>
-
-    </div>
-
-    </div>
+          <div>
+            <h4 className="text-sm font-bold text-blue-900">
+              Tahap 4: Pembahasan &amp; Harmonisasi
+            </h4>
+            <p className="mt-1 text-xs text-blue-700 max-w-2xl leading-relaxed">
+              Pengujian keselarasan norma draf rancangan terhadap seluruh peraturan hukum yang telah terpublikasi. Sistem memvalidasi agar tidak ada aturan yang tumpang tindih, bertentangan, atau bentrok wewenang.
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {isHarmonisasiOpen && !isSudahPenetapan && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleAutoAnalyze();
-                }}
-                disabled={isAiLoading || isSudahLanjutPembahasan}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs font-bold text-white shadow-md hover:bg-amber-700 transition disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-                title={isSudahLanjutPembahasan ? "Dokumen telah dilanjutkan ke Tahap Pembahasan" : "Lakukan pengujian komparasi"}
-              >
-                <Sparkles size={14} className="sm:w-[15px] sm:h-[15px]" />
-                <span>{isAiLoading ? "Sedang Mengomparasi..." : "Uji Harmonisasi"}</span>
-              </button>
-            )}
-
             {isSudahPenetapan ? (
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 px-3.5 py-2 text-xs font-bold text-emerald-800 border border-emerald-300">
                 <CheckCircle2 size={14} className="text-emerald-600" />
                 <span>Telah Dilanjutkan ke Penetapan</span>
               </span>
-            ) : pembahasanList.length > 0 ? (
+            ) : isAdmin && pembahasanList.length > 0 ? (
               <button
                 type="button"
                 onClick={(e) => {
@@ -3824,608 +3777,624 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               </span>
             )}
 
-            <button
-              type="button"
-              onClick={() => setIsHarmonisasiOpen((prev) => !prev)}
-              className="p-1.5 text-slate-500 hover:text-slate-800 transition cursor-pointer"
-              title={isHarmonisasiOpen ? "Tutup" : "Buka"}
-            >
-              <ChevronRight
-                size={18}
-                className={`transition-transform ${isHarmonisasiOpen ? "rotate-90" : ""}`}
-              />
-            </button>
+          </div>
 
-    </div>
+        </div>
 
-    </div>
+      </div>
 
-    </div>
-
-      {isHarmonisasiOpen && (
+      {true && (
         <>
 
-      {aiWarningAlert && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 p-3.5 sm:p-4 shadow-sm animate-in fade-in duration-200">
-          <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
-            <ShieldAlert size={18} className="sm:w-5 sm:h-5" />
+          {aiWarningAlert && (
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50/95 p-3.5 sm:p-4 shadow-sm animate-in fade-in duration-200">
+              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+                <ShieldAlert size={18} className="sm:w-5 sm:h-5" />
 
-    </div>
-          <div className="flex-1 text-xs">
-            <h5 className="font-bold text-amber-900 text-xs sm:text-sm flex items-center gap-1.5">
-              <span>Peringatan Harmonisasi: Potensi Tumpang Tindih / Benturan Norma Terdeteksi!</span>
-            </h5>
-            <p className="mt-1 text-amber-800 leading-relaxed font-medium">
-              {aiWarningAlert}
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-amber-200/80 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-amber-900">
-                Status Validasi: Tombol Persetujuan Dinonaktifkan
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveRightTab("editor")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer"
-              >
-                <Upload size={12} />
-                <span>Buka Tab Perbaikan Dokumen</span>
-              </button>
-
-    </div>
-
-    </div>
-          <button
-            type="button"
-            onClick={() => setAiWarningAlert(null)}
-            className="text-amber-500 hover:text-amber-700 p-1 rounded-lg"
-          >
-            <X size={16} />
-          </button>
-
-    </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <div className="lg:col-span-5 xl:col-span-5 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-[620px] sm:h-[700px] lg:h-[780px]">
-          <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 sm:px-5 py-3 sm:py-3.5">
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white shadow-xs">
-                <Scale size={16} className="sm:w-[18px] sm:h-[18px]" />
-
-    </div>
-              <div className="min-w-0">
-                <h5 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 truncate">
-                  <span>Asisten Chat </span>
-                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              </div>
+              <div className="flex-1 text-xs">
+                <h5 className="font-bold text-amber-900 text-xs sm:text-sm flex items-center gap-1.5">
+                  <span>Peringatan Harmonisasi: Potensi Tumpang Tindih / Benturan Norma Terdeteksi!</span>
                 </h5>
-                <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Komparasi draf terhadap dokumen hukum yang telah terbit</p>
-
-    </div>
-
-    </div>
-
-    </div>
-
-          {/* Chat Message List */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 custom-scrollbar bg-slate-50/30">
-            {chatMessages.map((msg) => {
-              const isUser = msg.role === "user";
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex items-start gap-2 sm:gap-2.5 ${isUser ? "flex-row-reverse" : "flex-row"}`}
-                >
-                  <div
-                    className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${isUser
-                        ? "bg-blue-600 text-white shadow-xs"
-                        : "bg-amber-600 text-white shadow-xs"
-                      }`}
+                <p className="mt-1 text-amber-800 leading-relaxed font-medium">
+                  {aiWarningAlert}
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-amber-200/80 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-amber-900">
+                    Status Validasi: Tombol Persetujuan Dinonaktifkan
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveRightTab("editor")}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer"
                   >
-                    {isUser ? <User size={15} className="sm:w-4 sm:h-4 text-white" /> : <Scale size={14} className="sm:w-4 sm:h-4" />}
+                    <Upload size={12} />
+                    <span>Buka Tab Perbaikan Dokumen</span>
+                  </button>
 
-    </div>
-                  <div
-                    className={`group relative max-w-[92%] sm:max-w-[85%] rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs leading-relaxed shadow-2xs ${isUser
-                        ? "bg-blue-600 text-white rounded-tr-xs"
-                        : msg.conflictDetected
-                          ? "bg-amber-50/90 text-slate-800 border border-amber-200 rounded-tl-xs"
-                          : "bg-white text-slate-800 border border-slate-200 rounded-tl-xs"
-                      }`}
-                  >
-                    {!isUser && (
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-1.5 mb-2 gap-1.5">
-                        <span className="font-bold text-amber-800 text-[10px] sm:text-[11px] flex items-center gap-1">
-                          <CheckCircle2 size={12} className="text-amber-600" />
-                          Asisten Chat
-                        </span>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[10px] text-slate-400">{msg.time}</span>
+                </div>
 
-    </div>
-
-    </div>
-                    )}
-                    <div className={`prose prose-xs max-w-none text-xs break-words overflow-x-auto leading-relaxed ${isUser ? "text-white" : "text-slate-800"}`}>
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={{
-                          table: ({ children }) => (
-                            <div className="my-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
-                              <table className="w-full text-left text-xs border-collapse">
-                                {children}
-                              </table>
-
-    </div>
-                          ),
-                          thead: ({ children }) => (
-                            <thead className="border-b border-slate-200 bg-amber-50/70 text-slate-900 font-bold">
-                              {children}
-                            </thead>
-                          ),
-                          th: ({ children }) => (
-                            <th className="border-r border-slate-200 last:border-r-0 px-3.5 py-2.5 font-bold text-slate-900 text-xs">
-                              {children}
-                            </th>
-                          ),
-                          td: ({ children }) => (
-                            <td className="border-t border-r border-slate-100 last:border-r-0 px-3.5 py-2.5 align-top text-xs text-slate-700 leading-relaxed">
-                              {children}
-                            </td>
-                          ),
-                          h1: ({ children }) => (
-                            <h1 className={`text-sm font-bold mt-3 mb-1.5 ${isUser ? "text-white" : "text-slate-900"}`}>{children}</h1>
-                          ),
-                          h2: ({ children }) => (
-                            <h2 className={`text-xs font-bold mt-2.5 mb-1 ${isUser ? "text-white" : "text-slate-900"}`}>{children}</h2>
-                          ),
-                          h3: ({ children }) => (
-                            <h3 className={`text-xs font-semibold mt-2 mb-1 ${isUser ? "text-white" : "text-slate-800"}`}>{children}</h3>
-                          ),
-                          p: ({ children }) => (
-                            <p className="mb-2 leading-relaxed text-xs">{children}</p>
-                          ),
-                          ul: ({ children }) => (
-                            <ul className="list-disc pl-4 mb-2 space-y-1">{children}</ul>
-                          ),
-                          ol: ({ children }) => (
-                            <ol className="list-decimal pl-4 mb-2 space-y-1">{children}</ol>
-                          ),
-                          li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-                          strong: ({ children }) => (
-                            <strong className={`font-bold ${isUser ? "text-white" : "text-slate-900"}`}>{children}</strong>
-                          ),
-                        }}
-                      >
-                        {msg.text}
-                      </ReactMarkdown>
-
-    </div>
-
-    </div>
-
-    </div>
-              );
-            })}
-
-            {isAiLoading && (
-              <div className="flex items-start gap-2.5">
-                <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs animate-pulse">
-                  <Scale size={16} />
-
-    </div>
-                <div className="rounded-2xl rounded-tl-xs border border-slate-200 bg-white px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                    <span className="inline-block h-2 w-2 rounded-full bg-amber-600 animate-ping" />
-                    <span>Masih Memproses Pertanyaan Anda...</span>
-
-    </div>
-
-    </div>
-
-    </div>
-            )}
-            <div ref={chatBottomRef} />
-
-    </div>
-          {/* Chat Input */}
-          <div className="border-t border-slate-200 bg-white p-2.5 sm:p-3">
-            {isSudahLanjutPembahasan ? (
-              <div className="flex items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs">
-                <span>Dokumen telah diajukan ke tahap persetujuan. Sesi chat harmonisasi dinonaktifkan.</span>
-
-    </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendPrompt();
-                }}
-                className="flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={inputPrompt}
-                  onChange={(e) => setInputPrompt(e.target.value)}
-                  placeholder="Ketik instruksi uji komparasi terhadap peraturan terpublikasi..."
-                  className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 sm:px-4 py-2 sm:py-2.5 text-xs focus:border-amber-500 focus:bg-white focus:outline-none transition min-w-0"
-                />
-                <button
-                  type="submit"
-                  disabled={!inputPrompt.trim() || isAiLoading}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs hover:bg-amber-700 transition disabled:opacity-40 cursor-pointer"
-                >
-                  <Send size={15} />
-                </button>
-              </form>
-            )}
-
-    </div>
-
-    </div>
-
-        {/* Kolom Kanan: Pratinjau Dokumen dengan Coretan Background / Form Editor Perbaikan / Simpan Hasil */}
-        <div className="lg:col-span-7 xl:col-span-7 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-[620px] sm:h-[700px] lg:h-[780px]">
-          {/* Tab Navigation Kolom Kanan - Responsive Scroll/Wrap */}
-          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/90 px-3 sm:px-4 py-2 sm:py-2.5 gap-2">
-            <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-thin max-w-full pb-0.5">
+              </div>
               <button
                 type="button"
-                onClick={() => setActiveRightTab("preview")}
-                className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition cursor-pointer shrink-0 ${activeRightTab === "preview"
-                    ? "bg-white text-blue-700 shadow-xs border border-slate-200"
-                    : "text-slate-600 hover:text-slate-900"
-                  }`}
+                onClick={() => setAiWarningAlert(null)}
+                className="text-amber-500 hover:text-amber-700 p-1 rounded-lg"
               >
-                <FileText size={13} className="text-blue-600 sm:w-[14px] sm:h-[14px]" />
-                <span className="whitespace-nowrap">Pratinjau Lembar Draf</span>
-                {conflictFindings.length > 0 && (
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] text-white font-black animate-pulse">
-                    {conflictFindings.length}
-                  </span>
-                )}
+                <X size={16} />
               </button>
 
-    </div>
+            </div>
+          )}
 
-    </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <h5 className="text-sm font-bold text-slate-800">
+                  Komparasi &amp; Pratinjau Draf Harmonisasi
+                </h5>
+                <p className="text-xs text-slate-500">
+                  Gunakan Asisten Chat atau tombol Uji Harmonisasi untuk memvalidasi keselarasan draf rancangan.
+                </p>
+              </div>
+              {isAdmin && !isSudahPenetapan && (
+                <button
+                  type="button"
+                  onClick={handleAutoAnalyze}
+                  disabled={isAiLoading || isSudahLanjutPembahasan}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                  title={isSudahLanjutPembahasan ? "Dokumen telah dilanjutkan ke Tahap Pembahasan" : "Lakukan pengujian komparasi"}
+                >
+                  <Sparkles size={14} />
+                  <span>{isAiLoading ? "Sedang Mengomparasi..." : "Uji Harmonisasi"}</span>
+                </button>
+              )}
+            </div>
 
-          {/* Konten Tab Kanan */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar bg-slate-50/40">
-            {activeRightTab === "preview" && (
-              <div className="space-y-4">
-                {/* List Kartu Suggestions / Temuan Harmonisasi di Atas PDF Preview */}
-                {conflictFindings.length > 0 && (
-                  <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50/90 via-orange-50/70 to-yellow-50/80 p-3.5 sm:p-4 shadow-xs space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-white shadow-xs">
-                          <AlertTriangle size={15} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <div className="lg:col-span-5 xl:col-span-5 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-[620px] sm:h-[700px] lg:h-[780px]">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 sm:px-5 py-3 sm:py-3.5">
+                <div className="flex items-center gap-2 sm:gap-2.5">
+                  <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-amber-700 text-white shadow-xs">
+                    <Scale size={16} className="sm:w-[18px] sm:h-[18px]" />
 
-    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <h5 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 truncate">
+                      <span>Asisten Chat </span>
+                      <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                    </h5>
+                    <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">Komparasi draf terhadap dokumen hukum yang telah terbit</p>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* Chat Message List */}
+              <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 custom-scrollbar bg-slate-50/30">
+                {chatMessages.map((msg) => {
+                  const isUser = msg.role === "user";
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`flex items-start gap-2 sm:gap-2.5 ${isUser ? "flex-row-reverse" : "flex-row"}`}
+                    >
+                      <div
+                        className={`flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${isUser
+                          ? "bg-blue-600 text-white shadow-xs"
+                          : "bg-amber-600 text-white shadow-xs"
+                          }`}
+                      >
+                        {isUser ? <User size={15} className="sm:w-4 sm:h-4 text-white" /> : <Scale size={14} className="sm:w-4 sm:h-4" />}
+
+                      </div>
+                      <div
+                        className={`group relative max-w-[92%] sm:max-w-[85%] rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs leading-relaxed shadow-2xs ${isUser
+                          ? "bg-blue-600 text-white rounded-tr-xs"
+                          : msg.conflictDetected
+                            ? "bg-amber-50/90 text-slate-800 border border-amber-200 rounded-tl-xs"
+                            : "bg-white text-slate-800 border border-slate-200 rounded-tl-xs"
+                          }`}
+                      >
+                        {!isUser && (
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-1.5 mb-2 gap-1.5">
+                            <span className="font-bold text-amber-800 text-[10px] sm:text-[11px] flex items-center gap-1">
+                              <CheckCircle2 size={12} className="text-amber-600" />
+                              Asisten Chat
+                            </span>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[10px] text-slate-400">{msg.time}</span>
+
+                            </div>
+
+                          </div>
+                        )}
+                        <div className={`prose prose-xs max-w-none text-xs break-words overflow-x-auto leading-relaxed ${isUser ? "text-white" : "text-slate-800"}`}>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              table: ({ children }) => (
+                                <div className="my-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+                                  <table className="w-full text-left text-xs border-collapse">
+                                    {children}
+                                  </table>
+
+                                </div>
+                              ),
+                              thead: ({ children }) => (
+                                <thead className="border-b border-slate-200 bg-amber-50/70 text-slate-900 font-bold">
+                                  {children}
+                                </thead>
+                              ),
+                              th: ({ children }) => (
+                                <th className="border-r border-slate-200 last:border-r-0 px-3.5 py-2.5 font-bold text-slate-900 text-xs">
+                                  {children}
+                                </th>
+                              ),
+                              td: ({ children }) => (
+                                <td className="border-t border-r border-slate-100 last:border-r-0 px-3.5 py-2.5 align-top text-xs text-slate-700 leading-relaxed">
+                                  {children}
+                                </td>
+                              ),
+                              h1: ({ children }) => (
+                                <h1 className={`text-sm font-bold mt-3 mb-1.5 ${isUser ? "text-white" : "text-slate-900"}`}>{children}</h1>
+                              ),
+                              h2: ({ children }) => (
+                                <h2 className={`text-xs font-bold mt-2.5 mb-1 ${isUser ? "text-white" : "text-slate-900"}`}>{children}</h2>
+                              ),
+                              h3: ({ children }) => (
+                                <h3 className={`text-xs font-semibold mt-2 mb-1 ${isUser ? "text-white" : "text-slate-800"}`}>{children}</h3>
+                              ),
+                              p: ({ children }) => (
+                                <p className="mb-2 leading-relaxed text-xs">{children}</p>
+                              ),
+                              ul: ({ children }) => (
+                                <ul className="list-disc pl-4 mb-2 space-y-1">{children}</ul>
+                              ),
+                              ol: ({ children }) => (
+                                <ol className="list-decimal pl-4 mb-2 space-y-1">{children}</ol>
+                              ),
+                              li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                              strong: ({ children }) => (
+                                <strong className={`font-bold ${isUser ? "text-white" : "text-slate-900"}`}>{children}</strong>
+                              ),
+                            }}
+                          >
+                            {msg.text}
+                          </ReactMarkdown>
+
+                        </div>
+
+                      </div>
+
+                    </div>
+                  );
+                })}
+
+                {isAiLoading && (
+                  <div className="flex items-start gap-2.5">
+                    <div className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs animate-pulse">
+                      <Scale size={16} />
+
+                    </div>
+                    <div className="rounded-2xl rounded-tl-xs border border-slate-200 bg-white px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-2xs">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                        <span className="inline-block h-2 w-2 rounded-full bg-amber-600 animate-ping" />
+                        <span>Masih Memproses Pertanyaan Anda...</span>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+                )}
+                <div ref={chatBottomRef} />
+
+              </div>
+              {/* Chat Input */}
+              <div className="border-t border-slate-200 bg-white p-2.5 sm:p-3">
+                {!isAdmin ? (
+                  <div className="flex items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs">
+                    <span>Mode lihat saja. Hanya Admin yang dapat mengirim pesan atau menguji harmonisasi.</span>
+                  </div>
+                ) : isSudahLanjutPembahasan ? (
+                  <div className="flex items-center justify-center p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs">
+                    <span>Dokumen telah diajukan ke tahap persetujuan. Sesi chat harmonisasi dinonaktifkan.</span>
+
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendPrompt();
+                    }}
+                    className="flex items-center gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={inputPrompt}
+                      onChange={(e) => setInputPrompt(e.target.value)}
+                      placeholder="Ketik instruksi uji komparasi terhadap peraturan terpublikasi..."
+                      className="flex-1 rounded-xl border border-slate-200 bg-slate-50/60 px-3 sm:px-4 py-2 sm:py-2.5 text-xs focus:border-amber-500 focus:bg-white focus:outline-none transition min-w-0"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!inputPrompt.trim() || isAiLoading}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs hover:bg-amber-700 transition disabled:opacity-40 cursor-pointer"
+                    >
+                      <Send size={15} />
+                    </button>
+                  </form>
+                )}
+
+              </div>
+
+            </div>
+
+            {/* Kolom Kanan: Pratinjau Dokumen dengan Coretan Background / Form Editor Perbaikan / Simpan Hasil */}
+            <div className="lg:col-span-7 xl:col-span-7 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden h-[620px] sm:h-[700px] lg:h-[780px]">
+              {/* Tab Navigation Kolom Kanan - Responsive Scroll/Wrap */}
+              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/90 px-3 sm:px-4 py-2 sm:py-2.5 gap-2">
+                <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-thin max-w-full pb-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveRightTab("preview")}
+                    className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold transition cursor-pointer shrink-0 ${activeRightTab === "preview"
+                      ? "bg-white text-blue-700 shadow-xs border border-slate-200"
+                      : "text-slate-600 hover:text-slate-900"
+                      }`}
+                  >
+                    <FileText size={13} className="text-blue-600 sm:w-[14px] sm:h-[14px]" />
+                    <span className="whitespace-nowrap">Pratinjau Lembar Draf</span>
+                    {conflictFindings.length > 0 && (
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] text-white font-black animate-pulse">
+                        {conflictFindings.length}
+                      </span>
+                    )}
+                  </button>
+
+                </div>
+
+              </div>
+
+              {/* Konten Tab Kanan */}
+              <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar bg-slate-50/40">
+                {activeRightTab === "preview" && (
+                  <div className="space-y-4">
+                    {/* List Kartu Suggestions / Temuan Harmonisasi di Atas PDF Preview */}
+                    {conflictFindings.length > 0 && (
+                      <div className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50/90 via-orange-50/70 to-yellow-50/80 p-3.5 sm:p-4 shadow-xs space-y-3">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2.5">
+                          <div className="flex items-center gap-2">
+                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500 text-white shadow-xs">
+                              <AlertTriangle size={15} />
+
+                            </div>
+                            <div>
+                              <h5 className="font-extrabold text-amber-950 text-xs sm:text-sm">
+                                Daftar Catatan & Petunjuk Perbaikan Draf ({conflictFindings.length} Klausul)
+                              </h5>
+                              <p className="text-[11px] text-amber-800">
+                                Klik salah satu kartu di bawah ini untuk mengarahkan pratinjau PDF ke klausul bertanda kuning stabilo.
+                              </p>
+
+                            </div>
+
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveRightTab("editor")}
+                            className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
+                          >
+                            <Upload size={13} />
+                            <span>Upload File Perbaikan</span>
+                          </button>
+
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                          {paginatedConflicts.map((cf, idx) => {
+                            const globalIdx = (safeConflictPage - 1) * CONFLICT_PAGE_SIZE + idx;
+                            const isSelected = selectedConflict?.id === cf.id;
+                            return (
+                              <div
+                                key={cf.id}
+                                onClick={() => {
+                                  setSelectedConflict(cf);
+                                  if (cf.pageNumber) {
+                                    setSelectedPdfPage(cf.pageNumber);
+                                  }
+                                }}
+                                className={`p-3 rounded-xl border text-xs cursor-pointer transition-all duration-150 shadow-2xs relative flex flex-col justify-between ${isSelected
+                                    ? "border-amber-500 bg-amber-100/95 ring-2 ring-amber-400 shadow-sm"
+                                    : "border-amber-200 bg-white/95 hover:bg-amber-50/80 hover:border-amber-300"
+                                  }`}
+                              >
+                                <div>
+                                  <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                                    <span className="font-extrabold text-amber-950 flex items-center gap-1.5">
+                                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-500 text-white text-[10px] font-bold">
+                                        {globalIdx + 1}
+                                      </span>
+                                      <span className="bg-yellow-200/90 text-amber-950 px-1.5 py-0.5 rounded font-bold border border-yellow-300">
+                                        {cf.pasal}
+                                      </span>
+                                    </span>
+                                    <span className="text-[10px] font-bold text-amber-900 bg-amber-200/90 px-2 py-0.5 rounded-md shrink-0">
+                                      Hal. {cf.pageNumber || 1}
+                                    </span>
+
+                                  </div>
+
+                                  <div className="inline-block rounded-md bg-rose-100 text-rose-800 border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold mb-1.5">
+                                    {cf.kategoriBenturan}
+
+                                  </div>
+
+                                  <p className="text-[11px] text-slate-700 leading-snug">
+                                    <strong className="text-slate-900">Acuan:</strong> {cf.regulasiAcuan}
+                                  </p>
+                                  <div className="mt-1.5 rounded-lg bg-yellow-100/90 border border-yellow-300/80 p-2 text-[11px] text-amber-950 font-semibold">
+                                    <span className="text-rose-700 font-bold block mb-0.5">Petunjuk Perbaikan:</span>
+                                    {cf.rekomendasiRevisi}
+
+                                  </div>
+
+                                </div>
+
+                                <div className="mt-2 pt-2 border-t border-amber-200/60 flex items-center justify-between text-[10px]">
+                                  <span className="text-amber-800 font-semibold flex items-center gap-1">
+                                    <span>🎯 Klik untuk melompat ke halaman {cf.pageNumber || 1}</span>
+                                  </span>
+                                  {isSelected && (
+                                    <span className="font-bold text-emerald-700 flex items-center gap-0.5">
+                                      <CheckCircle2 size={12} /> Sedang Ditinjau
+                                    </span>
+                                  )}
+
+                                </div>
+
+                              </div>
+                            );
+                          })}
+
+                        </div>
+
+                        {totalConflictPages > 1 && (
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/80 pt-3 text-[11px]">
+                            <span className="font-medium text-amber-900">
+                              Menampilkan {(safeConflictPage - 1) * CONFLICT_PAGE_SIZE + 1}–
+                              {Math.min(safeConflictPage * CONFLICT_PAGE_SIZE, conflictFindings.length)} dari{" "}
+                              <strong>{conflictFindings.length}</strong> klausul
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={safeConflictPage <= 1}
+                                onClick={() => setConflictPage((p) => Math.max(1, p - 1))}
+                                className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                              >
+                                Sebelumnya
+                              </button>
+                              {Array.from({ length: totalConflictPages }, (_, i) => i + 1).map((pageNum) => (
+                                <button
+                                  key={pageNum}
+                                  type="button"
+                                  onClick={() => setConflictPage(pageNum)}
+                                  className={`h-7 w-7 rounded-lg font-bold transition cursor-pointer ${pageNum === safeConflictPage
+                                      ? "bg-amber-600 text-white shadow-xs"
+                                      : "border border-amber-200 bg-white text-amber-900 hover:bg-amber-100"
+                                    }`}
+                                >
+                                  {pageNum}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                disabled={safeConflictPage >= totalConflictPages}
+                                onClick={() => setConflictPage((p) => Math.min(totalConflictPages, p + 1))}
+                                className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                              >
+                                Berikutnya
+                              </button>
+
+                            </div>
+
+                          </div>
+                        )}
+
+                      </div>
+                    )}
+
+                    <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                      <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
+                        <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                          <FileText size={15} className="text-blue-600" />
+                          <span>Rancangan Peraturan dan Keputusan</span>
+                          {conflictFindings.length > 0 && (
+                            <span className="rounded bg-yellow-100 text-amber-900 border border-yellow-400 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1">
+                              <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                              Penanda Background Kuning Stabilo ({conflictFindings.length} Petunjuk Perbaikan)
+                            </span>
+                          )}
+
+                        </div>
+                        {conflictFindings.length > 0 && selectedPdfPage && (
+                          <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300">
+                            Menampilkan Halaman {selectedPdfPage}
+                          </span>
+                        )}
+
+                      </div>
+
+                      <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
+                        {draftFileUrl || pdfPreviewUrl ? (
+                          <iframe
+                            key={`pdf-viewer-${selectedPdfPage}-${conflictFindings.length}`}
+                            src={`${draftFileUrl || pdfPreviewUrl}#page=${selectedPdfPage}&toolbar=1&navpanes=0&scrollbar=1`}
+                            title="Pratinjau PDF Rancangan Peraturan dan Keputusan"
+                            className="w-full h-[520px] sm:h-[600px] rounded-lg border border-slate-200 shadow-inner bg-white"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center justify-center text-slate-400 gap-2 py-12">
+                            <FileText size={32} className="animate-pulse text-slate-300" />
+                            <p className="text-xs font-medium">Sedang menyiapkan viewer PDF...</p>
+
+                          </div>
+                        )}
+
+                      </div>
+
+                    </div>
+
+                  </div>
+                )}
+
+                {activeRightTab === "editor" && (
+                  <div className="space-y-4 flex flex-col h-full">
+                    {/* Header Toolbar Perbaikan Dokumen (Upload Berkas PDF Perbaikan) */}
+                    <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 to-blue-50/70 p-4 sm:p-5 shadow-xs space-y-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+                          <Upload size={18} />
+
+                        </div>
                         <div>
-                          <h5 className="font-extrabold text-amber-950 text-xs sm:text-sm">
-                            Daftar Catatan & Petunjuk Perbaikan Draf ({conflictFindings.length} Klausul)
-                          </h5>
-                          <p className="text-[11px] text-amber-800">
-                            Klik salah satu kartu di bawah ini untuk mengarahkan pratinjau PDF ke klausul bertanda kuning stabilo.
+                          <h4 className="text-sm font-bold text-slate-900">
+                            Upload Perbaikan Dokumen (PDF)
+                          </h4>
+                          <p className="text-xs text-slate-500">
+                            Unggah berkas PDF naskah draf yang telah diselaraskan / diperbaiki. Berkas ini akan langsung memperbarui pratinjau lembar draf resmi.
                           </p>
 
-    </div>
+                        </div>
 
-    </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveRightTab("editor")}
-                        className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
-                      >
-                        <Upload size={13} />
-                        <span>Upload File Perbaikan</span>
-                      </button>
+                      </div>
 
-    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {paginatedConflicts.map((cf, idx) => {
-                        const globalIdx = (safeConflictPage - 1) * CONFLICT_PAGE_SIZE + idx;
-                        const isSelected = selectedConflict?.id === cf.id;
-                        return (
-                          <div
-                            key={cf.id}
-                            onClick={() => {
-                              setSelectedConflict(cf);
-                              if (cf.pageNumber) {
-                                setSelectedPdfPage(cf.pageNumber);
-                              }
-                            }}
-                            className={`p-3 rounded-xl border text-xs cursor-pointer transition-all duration-150 shadow-2xs relative flex flex-col justify-between ${
-                              isSelected
-                                ? "border-amber-500 bg-amber-100/95 ring-2 ring-amber-400 shadow-sm"
-                                : "border-amber-200 bg-white/95 hover:bg-amber-50/80 hover:border-amber-300"
-                            }`}
-                          >
-                            <div>
-                              <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                                <span className="font-extrabold text-amber-950 flex items-center gap-1.5">
-                                  <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-500 text-white text-[10px] font-bold">
-                                    {globalIdx + 1}
-                                  </span>
-                                  <span className="bg-yellow-200/90 text-amber-950 px-1.5 py-0.5 rounded font-bold border border-yellow-300">
-                                    {cf.pasal}
-                                  </span>
-                                </span>
-                                <span className="text-[10px] font-bold text-amber-900 bg-amber-200/90 px-2 py-0.5 rounded-md shrink-0">
-                                  Hal. {cf.pageNumber || 1}
-                                </span>
-
-    </div>
-
-                              <div className="inline-block rounded-md bg-rose-100 text-rose-800 border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold mb-1.5">
-                                {cf.kategoriBenturan}
-
-    </div>
-
-                              <p className="text-[11px] text-slate-700 leading-snug">
-                                <strong className="text-slate-900">Acuan:</strong> {cf.regulasiAcuan}
-                              </p>
-                              <div className="mt-1.5 rounded-lg bg-yellow-100/90 border border-yellow-300/80 p-2 text-[11px] text-amber-950 font-semibold">
-                                <span className="text-rose-700 font-bold block mb-0.5">Petunjuk Perbaikan:</span>
-                                {cf.rekomendasiRevisi}
-
-    </div>
-
-    </div>
-
-                            <div className="mt-2 pt-2 border-t border-amber-200/60 flex items-center justify-between text-[10px]">
-                              <span className="text-amber-800 font-semibold flex items-center gap-1">
-                                <span>🎯 Klik untuk melompat ke halaman {cf.pageNumber || 1}</span>
-                              </span>
-                              {isSelected && (
-                                <span className="font-bold text-emerald-700 flex items-center gap-0.5">
-                                  <CheckCircle2 size={12} /> Sedang Ditinjau
-                                </span>
-                              )}
-
-    </div>
-
-    </div>
-                        );
-                      })}
-
-    </div>
-
-                    {totalConflictPages > 1 && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/80 pt-3 text-[11px]">
-                        <span className="font-medium text-amber-900">
-                          Menampilkan {(safeConflictPage - 1) * CONFLICT_PAGE_SIZE + 1}–
-                          {Math.min(safeConflictPage * CONFLICT_PAGE_SIZE, conflictFindings.length)} dari{" "}
-                          <strong>{conflictFindings.length}</strong> klausul
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={safeConflictPage <= 1}
-                            onClick={() => setConflictPage((p) => Math.max(1, p - 1))}
-                            className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
-                          >
-                            Sebelumnya
-                          </button>
-                          {Array.from({ length: totalConflictPages }, (_, i) => i + 1).map((pageNum) => (
-                            <button
-                              key={pageNum}
-                              type="button"
-                              onClick={() => setConflictPage(pageNum)}
-                              className={`h-7 w-7 rounded-lg font-bold transition cursor-pointer ${
-                                pageNum === safeConflictPage
-                                  ? "bg-amber-600 text-white shadow-xs"
-                                  : "border border-amber-200 bg-white text-amber-900 hover:bg-amber-100"
-                              }`}
-                            >
-                              {pageNum}
-                            </button>
-                          ))}
-                          <button
-                            type="button"
-                            disabled={safeConflictPage >= totalConflictPages}
-                            onClick={() => setConflictPage((p) => Math.min(totalConflictPages, p + 1))}
-                            className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
-                          >
-                            Berikutnya
-                          </button>
-
-    </div>
-
-    </div>
-                    )}
-
-    </div>
-                )}
-
-                <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
-                    <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                      <FileText size={15} className="text-blue-600" />
-                      <span>Rancangan Peraturan dan Keputusan</span>
-                      {conflictFindings.length > 0 && (
-                        <span className="rounded bg-yellow-100 text-amber-900 border border-yellow-400 px-2 py-0.5 text-[10px] font-bold flex items-center gap-1">
-                          <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                          Penanda Background Kuning Stabilo ({conflictFindings.length} Petunjuk Perbaikan)
-                        </span>
-                      )}
-
-    </div>
-                    {conflictFindings.length > 0 && selectedPdfPage && (
-                      <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-lg border border-amber-300">
-                        Menampilkan Halaman {selectedPdfPage}
-                      </span>
-                    )}
-
-    </div>
-
-                  <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
-                    {draftFileUrl || pdfPreviewUrl ? (
-                      <iframe
-                        key={`pdf-viewer-${selectedPdfPage}-${conflictFindings.length}`}
-                        src={`${draftFileUrl || pdfPreviewUrl}#page=${selectedPdfPage}&toolbar=1&navpanes=0&scrollbar=1`}
-                        title="Pratinjau PDF Rancangan Peraturan dan Keputusan"
-                        className="w-full h-[520px] sm:h-[600px] rounded-lg border border-slate-200 shadow-inner bg-white"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center text-slate-400 gap-2 py-12">
-                        <FileText size={32} className="animate-pulse text-slate-300" />
-                        <p className="text-xs font-medium">Sedang menyiapkan viewer PDF...</p>
-
-    </div>
-                    )}
-
-    </div>
-
-    </div>
-
-    </div>
-            )}
-
-            {activeRightTab === "editor" && (
-              <div className="space-y-4 flex flex-col h-full">
-                {/* Header Toolbar Perbaikan Dokumen (Upload Berkas PDF Perbaikan) */}
-                <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 to-blue-50/70 p-4 sm:p-5 shadow-xs space-y-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-                      <Upload size={18} />
-
-    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900">
-                        Upload Perbaikan Dokumen (PDF)
-                      </h4>
-                      <p className="text-xs text-slate-500">
-                        Unggah berkas PDF naskah draf yang telah diselaraskan / diperbaiki. Berkas ini akan langsung memperbarui pratinjau lembar draf resmi.
-                      </p>
-
-    </div>
-
-    </div>
-
-                  <div
-                    onClick={() => revisedFileInputRef.current?.click()}
-                    className="group rounded-xl border border-dashed border-emerald-300 bg-white p-4 sm:p-5 text-center space-y-3 hover:border-emerald-500 hover:bg-emerald-50/30 transition cursor-pointer"
-                  >
-                    <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition">
-                        <FileText size={24} />
-
-    </div>
-                      <div className="text-xs">
-                        <span className="font-bold text-emerald-700 group-hover:text-emerald-800 group-hover:underline">
-                          Klik untuk memilih berkas PDF
-                        </span>{" "}
-                        <span className="text-slate-500">atau tarik dan lepas file di sini</span>
-
-    </div>
-                      <p className="text-[11px] text-slate-400">
-                        Hanya format naskah PDF (.pdf), maksimal 30 MB
-                      </p>
-
-    </div>
-
-                    <input
-                      ref={revisedFileInputRef}
-                      id="upload-perbaikan-pdf-input"
-                      type="file"
-                      accept=".pdf,application/pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0] || null;
-                        handleSelectRevisedPdfFile(file);
-                      }}
-                      className="hidden"
-                    />
-
-                    {selectedRevisedFile && (
                       <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/90 p-3 text-left cursor-default"
+                        onClick={() => revisedFileInputRef.current?.click()}
+                        className="group rounded-xl border border-dashed border-emerald-300 bg-white p-4 sm:p-5 text-center space-y-3 hover:border-emerald-500 hover:bg-emerald-50/30 transition cursor-pointer"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <FileText size={18} className="text-emerald-700 shrink-0" />
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-emerald-950 truncate">
-                              {selectedRevisedFile.name}
-                            </p>
-                            <p className="text-[10px] text-emerald-700 font-medium">
-                              {(selectedRevisedFile.size / 1024 / 1024).toFixed(2)} MB • Berkas siap disimpan
-                            </p>
+                        <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 group-hover:scale-105 transition">
+                            <FileText size={24} />
 
-    </div>
+                          </div>
+                          <div className="text-xs">
+                            <span className="font-bold text-emerald-700 group-hover:text-emerald-800 group-hover:underline">
+                              Klik untuk memilih berkas PDF
+                            </span>{" "}
+                            <span className="text-slate-500">atau tarik dan lepas file di sini</span>
 
-    </div>
+                          </div>
+                          <p className="text-[11px] text-slate-400">
+                            Hanya format naskah PDF (.pdf), maksimal 30 MB
+                          </p>
+
+                        </div>
+
+                        <input
+                          ref={revisedFileInputRef}
+                          id="upload-perbaikan-pdf-input"
+                          type="file"
+                          accept=".pdf,application/pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] || null;
+                            handleSelectRevisedPdfFile(file);
+                          }}
+                          className="hidden"
+                        />
+
+                        {selectedRevisedFile && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/90 p-3 text-left cursor-default"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <FileText size={18} className="text-emerald-700 shrink-0" />
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-emerald-950 truncate">
+                                  {selectedRevisedFile.name}
+                                </p>
+                                <p className="text-[10px] text-emerald-700 font-medium">
+                                  {(selectedRevisedFile.size / 1024 / 1024).toFixed(2)} MB • Berkas siap disimpan
+                                </p>
+
+                              </div>
+
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedRevisedFile(null);
+                                setRevisedFilePreviewUrl(null);
+                                if (revisedFileInputRef.current) revisedFileInputRef.current.value = "";
+                              }}
+                              className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                              title="Hapus pilihan"
+                            >
+                              <X size={16} />
+                            </button>
+
+                          </div>
+                        )}
+
+                      </div>
+
+                      <div className="flex justify-end pt-1">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedRevisedFile(null);
-                            setRevisedFilePreviewUrl(null);
-                            if (revisedFileInputRef.current) revisedFileInputRef.current.value = "";
-                          }}
-                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
-                          title="Hapus pilihan"
+                          onClick={handleSimpanUploadPerbaikanPdf}
+                          disabled={!selectedRevisedFile || isUploadingPdf}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <X size={16} />
+                          <CheckCircle2 size={15} />
+                          <span>{isUploadingPdf ? "Menyimpan Berkas..." : "Simpan Dokumen Perbaikan"}</span>
                         </button>
 
-    </div>
+                      </div>
+
+                    </div>
+
+                    {/* Pratinjau Berkas PDF: Hanya Muncul Ketika File Berhasil Dipilih/Diupload */}
+                    {revisedFilePreviewUrl && (
+                      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs flex-1 min-h-[460px] sm:min-h-[520px] animate-in fade-in duration-200">
+                        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                            <FileText size={15} className="text-blue-600" />
+                            <span>Pratinjau Berkas PDF yang Dipilih</span>
+
+                          </div>
+                          <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                            Siap Disimpan
+                          </span>
+
+                        </div>
+
+                        <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
+                          <iframe
+                            src={`${revisedFilePreviewUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+                            title="Pratinjau PDF Perbaikan"
+                            className="w-full h-[520px] sm:h-[600px] rounded-lg border border-slate-200 shadow-inner bg-white"
+                          />
+
+                        </div>
+
+                      </div>
                     )}
 
-    </div>
-
-                  <div className="flex justify-end pt-1">
-                    <button
-                      type="button"
-                      onClick={handleSimpanUploadPerbaikanPdf}
-                      disabled={!selectedRevisedFile || isUploadingPdf}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <CheckCircle2 size={15} />
-                      <span>{isUploadingPdf ? "Menyimpan Berkas..." : "Simpan Dokumen Perbaikan"}</span>
-                    </button>
-
-    </div>
-
-    </div>
-
-                {/* Pratinjau Berkas PDF: Hanya Muncul Ketika File Berhasil Dipilih/Diupload */}
-                {revisedFilePreviewUrl && (
-                  <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs flex-1 min-h-[460px] sm:min-h-[520px] animate-in fade-in duration-200">
-                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                        <FileText size={15} className="text-blue-600" />
-                        <span>Pratinjau Berkas PDF yang Dipilih</span>
-
-    </div>
-                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                        Siap Disimpan
-                      </span>
-
-    </div>
-
-                    <div className="w-full bg-slate-100 min-h-[460px] sm:min-h-[520px] flex items-center justify-center p-1 sm:p-2">
-                      <iframe
-                        src={`${revisedFilePreviewUrl}#toolbar=1&navpanes=0&scrollbar=1`}
-                        title="Pratinjau PDF Perbaikan"
-                        className="w-full h-[520px] sm:h-[600px] rounded-lg border border-slate-200 shadow-inner bg-white"
-                      />
-
-    </div>
-
-    </div>
+                  </div>
                 )}
 
-    </div>
-            )}
+              </div>
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
-    </div>
+          </div>
 
         </>
       )}
@@ -4433,7 +4402,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
       {/* Bagian Pembahasan (Tombol Tambah Pembahasan Modal + Riwayat Rapat Pembahasan) */}
       <div className="space-y-4 pt-2 border-t border-slate-200">
         <div className="flex items-center justify-end">
-          {!isSudahPenetapan && (
+          {isAdmin && !isSudahPenetapan && (
             <button
               type="button"
               onClick={() => setIsPembahasanModalOpen(true)}
@@ -4444,7 +4413,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
             </button>
           )}
 
-    </div>
+        </div>
 
         {/* Modal Form Tambah Pembahasan */}
         {isPembahasanModalOpen &&
@@ -4463,12 +4432,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
                       <Upload size={16} />
 
-    </div>
+                    </div>
                     <h5 className="text-sm font-bold text-slate-800">
                       Tambah Pembahasan &amp; Notulensi Rapat
                     </h5>
 
-    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setIsPembahasanModalOpen(false)}
@@ -4477,7 +4446,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     <X size={18} />
                   </button>
 
-    </div>
+                </div>
                 <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
                   <form
                     onSubmit={handleUploadRapat}
@@ -4495,29 +4464,27 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             setMetodeRapat("Offline");
                             setLokasi("");
                           }}
-                          className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition cursor-pointer ${
-                            metodeRapat === "Offline"
+                          className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition cursor-pointer ${metodeRapat === "Offline"
                               ? "border-blue-600 bg-blue-50/70 shadow-xs"
                               : "border-slate-200 bg-white hover:border-blue-300"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                              metodeRapat === "Offline"
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${metodeRapat === "Offline"
                                 ? "bg-blue-600 text-white"
                                 : "bg-slate-100 text-slate-500"
-                            }`}
+                              }`}
                           >
                             <MapPin size={17} />
 
-    </div>
+                          </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-slate-900">Rapat Offline</p>
                             <p className="text-[11px] text-slate-500 truncate">
                               Pertemuan tatap muka di ruang rapat
                             </p>
 
-    </div>
+                          </div>
                           {metodeRapat === "Offline" && (
                             <CheckCircle2 size={16} className="text-blue-600 shrink-0" />
                           )}
@@ -4529,496 +4496,330 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                             setMetodeRapat("Online");
                             setLokasi("");
                           }}
-                          className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition cursor-pointer ${
-                            metodeRapat === "Online"
+                          className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition cursor-pointer ${metodeRapat === "Online"
                               ? "border-indigo-600 bg-indigo-50/70 shadow-xs"
                               : "border-slate-200 bg-white hover:border-indigo-300"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                              metodeRapat === "Online"
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${metodeRapat === "Online"
                                 ? "bg-indigo-600 text-white"
                                 : "bg-slate-100 text-slate-500"
-                            }`}
+                              }`}
                           >
                             <ExternalLink size={17} />
 
-    </div>
+                          </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-bold text-slate-900">Rapat Online</p>
                             <p className="text-[11px] text-slate-500 truncate">
                               Pertemuan daring melalui Zoom / Google Meet
                             </p>
 
-    </div>
+                          </div>
                           {metodeRapat === "Online" && (
                             <CheckCircle2 size={16} className="text-indigo-600 shrink-0" />
                           )}
                         </button>
 
-    </div>
+                      </div>
 
-    </div>
+                    </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Judul Rapat / Agenda <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={judulRapat}
-                onChange={(e) => {
-                  setJudulRapat(e.target.value);
-                  if (pembahasanErrors.judul_rapat) {
-                    setPembahasanErrors((prev) => ({ ...prev, judul_rapat: undefined }));
-                  }
-                }}
-                placeholder="Contoh: Rapat Pleno I Pembahasan Pasal 1-10"
-                className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:ring-2 transition ${pembahasanErrors.judul_rapat
-                    ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
-                    : "border-slate-200 focus:border-blue-500 focus:ring-blue-500/10"
-                  }`}
-              />
-              {pembahasanErrors.judul_rapat && (
-                <p className="mt-1 text-[11px] font-medium text-rose-600 flex items-center gap-1">
-                  <AlertCircle size={12} /> {pembahasanErrors.judul_rapat}
-                </p>
-              )}
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          Judul Rapat / Agenda <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={judulRapat}
+                          onChange={(e) => {
+                            setJudulRapat(e.target.value);
+                            if (pembahasanErrors.judul_rapat) {
+                              setPembahasanErrors((prev) => ({ ...prev, judul_rapat: undefined }));
+                            }
+                          }}
+                          placeholder="Contoh: Rapat Pleno I Pembahasan Pasal 1-10"
+                          className={`w-full rounded-xl border bg-slate-50/50 px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:ring-2 transition ${pembahasanErrors.judul_rapat
+                            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
+                            : "border-slate-200 focus:border-blue-500 focus:ring-blue-500/10"
+                            }`}
+                        />
+                        {pembahasanErrors.judul_rapat && (
+                          <p className="mt-1 text-[11px] font-medium text-rose-600 flex items-center gap-1">
+                            <AlertCircle size={12} /> {pembahasanErrors.judul_rapat}
+                          </p>
+                        )}
 
-    </div>
+                      </div>
 
-            <div className="relative z-[9999]">
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Tanggal &amp; Waktu Rapat <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsDateTimeOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs text-slate-700 hover:border-blue-400 focus:border-blue-500 focus:bg-white transition cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 font-medium">
-                    <Calendar size={15} className="text-blue-600 shrink-0" />
-                    <span>
-                      {tanggalRapat
-                        ? `${formatTanggalIndo(tanggalRapat.split("T")[0])} • ${
-                            tanggalRapat.split("T")[1] || "09:00"
-                          } WIB`
-                        : "Pilih tanggal & waktu rapat..."}
-                    </span>
-                  </span>
-                  <Clock size={14} className="text-slate-400 shrink-0" />
-                </button>
-
-                {isDateTimeOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-[9998]"
-                      onClick={() => setIsDateTimeOpen(false)}
-                    />
-                    <div className="absolute left-0 top-full mt-2 z-[9999] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl flex flex-col sm:flex-row gap-3 w-[340px] sm:w-[430px]">
-                    <div className="flex-1">
-                      {(() => {
-                        const dateStr =
-                          tanggalRapat.split("T")[0] ||
-                          new Date().toISOString().split("T")[0];
-                        const [yr, mo, dy] = dateStr.split("-").map(Number);
-                        const daysInMonth = new Date(yr, mo, 0).getDate();
-                        const firstDay = new Date(yr, mo - 1, 1).getDay();
-                        const monthName = new Intl.DateTimeFormat("id-ID", {
-                          month: "long",
-                          year: "numeric",
-                        }).format(new Date(yr, mo - 1, 1));
-                        const changeMonth = (delta: number) => {
-                          const d = new Date(yr, mo - 1 + delta, 1);
-                          const nextDate = `${d.getFullYear()}-${String(
-                            d.getMonth() + 1
-                          ).padStart(2, "0")}-${String(
-                            Math.min(dy, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())
-                          ).padStart(2, "0")}`;
-                          const timePart = tanggalRapat.split("T")[1] || "09:00";
-                          setTanggalRapat(`${nextDate}T${timePart}`);
-                        };
-                        return (
-                          <div>
-                            <div className="flex items-center justify-between mb-2">
-                              <button
-                                type="button"
-                                onClick={() => changeMonth(-1)}
-                                className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
-                              >
-                                <ChevronLeft size={14} />
-                              </button>
-                              <span className="text-xs font-bold text-slate-800 capitalize">
-                                {monthName}
+                      <div className="relative z-[9999]">
+                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                          Tanggal &amp; Waktu Rapat <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setIsDateTimeOpen((prev) => !prev)}
+                            className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs text-slate-700 hover:border-blue-400 focus:border-blue-500 focus:bg-white transition cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2 font-medium">
+                              <Calendar size={15} className="text-blue-600 shrink-0" />
+                              <span>
+                                {tanggalRapat
+                                  ? `${formatTanggalIndo(tanggalRapat.split("T")[0])} • ${tanggalRapat.split("T")[1] || "09:00"
+                                  } WIB`
+                                  : "Pilih tanggal & waktu rapat..."}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => changeMonth(1)}
-                                className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
-                              >
-                                <ChevronRight size={14} />
-                              </button>
+                            </span>
+                            <Clock size={14} className="text-slate-400 shrink-0" />
+                          </button>
 
-    </div>
-                            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
-                              {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d) => (
-                                <div key={d}>{d}</div>
-                              ))}
+                          {isDateTimeOpen && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-[9998]"
+                                onClick={() => setIsDateTimeOpen(false)}
+                              />
+                              <div className="absolute left-0 top-full mt-2 z-[9999] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xl flex flex-col sm:flex-row gap-3 w-[340px] sm:w-[430px]">
+                                <div className="flex-1">
+                                  {(() => {
+                                    const dateStr =
+                                      tanggalRapat.split("T")[0] ||
+                                      new Date().toISOString().split("T")[0];
+                                    const [yr, mo, dy] = dateStr.split("-").map(Number);
+                                    const daysInMonth = new Date(yr, mo, 0).getDate();
+                                    const firstDay = new Date(yr, mo - 1, 1).getDay();
+                                    const monthName = new Intl.DateTimeFormat("id-ID", {
+                                      month: "long",
+                                      year: "numeric",
+                                    }).format(new Date(yr, mo - 1, 1));
+                                    const changeMonth = (delta: number) => {
+                                      const d = new Date(yr, mo - 1 + delta, 1);
+                                      const nextDate = `${d.getFullYear()}-${String(
+                                        d.getMonth() + 1
+                                      ).padStart(2, "0")}-${String(
+                                        Math.min(dy, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())
+                                      ).padStart(2, "0")}`;
+                                      const timePart = tanggalRapat.split("T")[1] || "09:00";
+                                      setTanggalRapat(`${nextDate}T${timePart}`);
+                                    };
+                                    return (
+                                      <div>
+                                        <div className="flex items-center justify-between mb-2">
+                                          <button
+                                            type="button"
+                                            onClick={() => changeMonth(-1)}
+                                            className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                                          >
+                                            <ChevronLeft size={14} />
+                                          </button>
+                                          <span className="text-xs font-bold text-slate-800 capitalize">
+                                            {monthName}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() => changeMonth(1)}
+                                            className="p-1 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
+                                          >
+                                            <ChevronRight size={14} />
+                                          </button>
 
-    </div>
-                            <div className="grid grid-cols-7 gap-1 text-center">
-                              {Array.from({ length: firstDay }).map((_, idx) => (
-                                <div key={`empty-${idx}`} />
-                              ))}
-                              {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(
-                                (dayNum) => {
-                                  const isSelected = dayNum === dy;
-                                  return (
-                                    <button
-                                      key={dayNum}
-                                      type="button"
-                                      onClick={() => {
-                                        const nextDate = `${yr}-${String(mo).padStart(
-                                          2,
-                                          "0"
-                                        )}-${String(dayNum).padStart(2, "0")}`;
-                                        const timePart = tanggalRapat.split("T")[1] || "09:00";
-                                        setTanggalRapat(`${nextDate}T${timePart}`);
-                                      }}
-                                      className={`h-7 w-7 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                                        isSelected
-                                          ? "bg-blue-600 text-white"
-                                          : "text-slate-700 hover:bg-blue-50"
-                                      }`}
-                                    >
-                                      {dayNum}
-                                    </button>
-                                  );
-                                }
-                              )}
+                                        </div>
+                                        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                                          {["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].map((d) => (
+                                            <div key={d}>{d}</div>
+                                          ))}
 
-    </div>
+                                        </div>
+                                        <div className="grid grid-cols-7 gap-1 text-center">
+                                          {Array.from({ length: firstDay }).map((_, idx) => (
+                                            <div key={`empty-${idx}`} />
+                                          ))}
+                                          {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(
+                                            (dayNum) => {
+                                              const isSelected = dayNum === dy;
+                                              return (
+                                                <button
+                                                  key={dayNum}
+                                                  type="button"
+                                                  onClick={() => {
+                                                    const nextDate = `${yr}-${String(mo).padStart(
+                                                      2,
+                                                      "0"
+                                                    )}-${String(dayNum).padStart(2, "0")}`;
+                                                    const timePart = tanggalRapat.split("T")[1] || "09:00";
+                                                    setTanggalRapat(`${nextDate}T${timePart}`);
+                                                  }}
+                                                  className={`h-7 w-7 rounded-lg text-xs font-semibold transition cursor-pointer ${isSelected
+                                                      ? "bg-blue-600 text-white"
+                                                      : "text-slate-700 hover:bg-blue-50"
+                                                    }`}
+                                                >
+                                                  {dayNum}
+                                                </button>
+                                              );
+                                            }
+                                          )}
 
-    </div>
-                        );
-                      })()}
+                                        </div>
 
-    </div>
-                    <div className="flex flex-col border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-3">
-                      <div className="grid grid-cols-2 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                        <span>Jam</span>
-                        <span>Menit</span>
+                                      </div>
+                                    );
+                                  })()}
 
-    </div>
-                      <div className="flex gap-1.5">
-                      <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
-                        {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0")).map(
-                          (h) => {
-                            const activeH = (tanggalRapat.split("T")[1] || "09:00").split(":")[0];
-                            return (
-                              <button
-                                key={h}
-                                type="button"
-                                onClick={() => {
-                                  const datePart =
-                                    tanggalRapat.split("T")[0] ||
-                                    new Date().toISOString().split("T")[0];
-                                  const minPart =
-                                    (tanggalRapat.split("T")[1] || "09:00").split(":")[1] || "00";
-                                  setTanggalRapat(`${datePart}T${h}:${minPart}`);
-                                }}
-                                className={`w-full rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                                  activeH === h
-                                    ? "bg-blue-600 text-white"
-                                    : "text-slate-700 hover:bg-blue-50"
-                                }`}
-                              >
-                                {h}
-                              </button>
-                            );
-                          }
+                                </div>
+                                <div className="flex flex-col border-t sm:border-t-0 sm:border-l border-slate-100 pt-2 sm:pt-0 sm:pl-3">
+                                  <div className="grid grid-cols-2 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                    <span>Jam</span>
+                                    <span>Menit</span>
+
+                                  </div>
+                                  <div className="flex gap-1.5">
+                                    <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
+                                      {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0")).map(
+                                        (h) => {
+                                          const activeH = (tanggalRapat.split("T")[1] || "09:00").split(":")[0];
+                                          return (
+                                            <button
+                                              key={h}
+                                              type="button"
+                                              onClick={() => {
+                                                const datePart =
+                                                  tanggalRapat.split("T")[0] ||
+                                                  new Date().toISOString().split("T")[0];
+                                                const minPart =
+                                                  (tanggalRapat.split("T")[1] || "09:00").split(":")[1] || "00";
+                                                setTanggalRapat(`${datePart}T${h}:${minPart}`);
+                                              }}
+                                              className={`w-full rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${activeH === h
+                                                  ? "bg-blue-600 text-white"
+                                                  : "text-slate-700 hover:bg-blue-50"
+                                                }`}
+                                            >
+                                              {h}
+                                            </button>
+                                          );
+                                        }
+                                      )}
+
+                                    </div>
+                                    <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
+                                      {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0")).map(
+                                        (m) => {
+                                          const activeM =
+                                            (tanggalRapat.split("T")[1] || "09:00").split(":")[1] || "00";
+                                          return (
+                                            <button
+                                              key={m}
+                                              type="button"
+                                              onClick={() => {
+                                                const datePart =
+                                                  tanggalRapat.split("T")[0] ||
+                                                  new Date().toISOString().split("T")[0];
+                                                const hourPart =
+                                                  (tanggalRapat.split("T")[1] || "09:00").split(":")[0] || "09";
+                                                setTanggalRapat(`${datePart}T${hourPart}:${m}`);
+                                              }}
+                                              className={`w-full rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${activeM === m
+                                                  ? "bg-blue-600 text-white"
+                                                  : "text-slate-700 hover:bg-blue-50"
+                                                }`}
+                                            >
+                                              {m}
+                                            </button>
+                                          );
+                                        }
+                                      )}
+
+                                    </div>
+
+                                  </div>
+
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsDateTimeOpen(false)}
+                                  className="sm:hidden w-full rounded-xl bg-blue-600 py-1.5 text-xs font-bold text-white"
+                                >
+                                  Selesai
+                                </button>
+
+                              </div>
+                            </>
+                          )}
+
+                        </div>
+                        {pembahasanErrors.tanggal_rapat && (
+                          <p className="mt-1 text-[11px] font-medium text-rose-600 flex items-center gap-1">
+                            <AlertCircle size={12} /> {pembahasanErrors.tanggal_rapat}
+                          </p>
                         )}
 
-    </div>
-                      <div className="w-12 max-h-52 overflow-y-auto custom-scrollbar space-y-1 pr-1">
-                        {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0")).map(
-                          (m) => {
-                            const activeM =
-                              (tanggalRapat.split("T")[1] || "09:00").split(":")[1] || "00";
-                            return (
-                              <button
-                                key={m}
-                                type="button"
-                                onClick={() => {
-                                  const datePart =
-                                    tanggalRapat.split("T")[0] ||
-                                    new Date().toISOString().split("T")[0];
-                                  const hourPart =
-                                    (tanggalRapat.split("T")[1] || "09:00").split(":")[0] || "09";
-                                  setTanggalRapat(`${datePart}T${hourPart}:${m}`);
-                                }}
-                                className={`w-full rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                                  activeM === m
-                                    ? "bg-blue-600 text-white"
-                                    : "text-slate-700 hover:bg-blue-50"
-                                }`}
-                              >
-                                {m}
-                              </button>
-                            );
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          {metodeRapat === "Offline" ? "Lokasi / Tempat Rapat" : "Link Meeting Online"}
+                        </label>
+                        <input
+                          type={metodeRapat === "Online" ? "url" : "text"}
+                          value={lokasi}
+                          onChange={(e) => setLokasi(e.target.value)}
+                          placeholder={
+                            metodeRapat === "Offline"
+                              ? "Contoh: Ruang Rapat Biro Hukum"
+                              : "Contoh: https://zoom.us/j/... atau https://meet.google.com/..."
                           }
-                        )}
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10"
+                        />
 
-    </div>
+                      </div>
 
-    </div>
 
-    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsDateTimeOpen(false)}
-                      className="sm:hidden w-full rounded-xl bg-blue-600 py-1.5 text-xs font-bold text-white"
-                    >
-                      Selesai
-                    </button>
+                      <div className="md:col-span-3">
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          Keterangan &amp; Catatan Rapat
+                        </label>
+                        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+                          <FormCKEditorClient
+                            value={keterangan}
+                            onChange={(val: string) => setKeterangan(val)}
+                          />
 
-    </div>
-                  </>
-                )}
+                        </div>
 
-    </div>
-              {pembahasanErrors.tanggal_rapat && (
-                <p className="mt-1 text-[11px] font-medium text-rose-600 flex items-center gap-1">
-                  <AlertCircle size={12} /> {pembahasanErrors.tanggal_rapat}
-                </p>
-              )}
+                      </div>
 
-    </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                {metodeRapat === "Offline" ? "Lokasi / Tempat Rapat" : "Link Meeting Online"}
-              </label>
-              <input
-                type={metodeRapat === "Online" ? "url" : "text"}
-                value={lokasi}
-                onChange={(e) => setLokasi(e.target.value)}
-                placeholder={
-                  metodeRapat === "Offline"
-                    ? "Contoh: Ruang Rapat Biro Hukum"
-                    : "Contoh: https://zoom.us/j/... atau https://meet.google.com/..."
-                }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10"
-              />
+                    </div>
 
-    </div>
-
-            <div className="md:col-span-3">
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Unggah Dokumentasi &amp; Evidence Rapat (Foto / PDF)
-              </label>
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 transition hover:border-blue-400 hover:bg-blue-50/30">
-                <div className="flex flex-col items-center justify-center text-center">
-                  <Upload size={16} className="mb-1.5 text-blue-600" />
-                  <p className="text-xs font-bold text-slate-700">
-                    {fileDokumentasi.length > 0
-                      ? `${fileDokumentasi.length} file dokumentasi/evidence dipilih`
-                      : "Pilih foto dokumentasi atau evidence rapat"}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Bisa pilih lebih dari 1 file • JPG, PNG, atau PDF
-                  </p>
-
-    </div>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*,application/pdf"
-                  onChange={(e) => {
-                    const files = Array.from(e.target.files || []);
-                    const validFiles: File[] = [];
-                    for (const f of files) {
-                      const isAllowedType =
-                        ["image/png", "image/jpeg", "image/jpg", "application/pdf"].includes(f.type) ||
-                        /\.(png|jpe?g|pdf)$/i.test(f.name);
-                      if (!isAllowedType) {
-                        toast.error(`File "${f.name}" ditolak: format harus PNG, JPEG, JPG, atau PDF`);
-                        continue;
-                      }
-                      if (f.size > 10 * 1024 * 1024) {
-                        toast.error(`File "${f.name}" ditolak: ukuran maksimal 10 MB`);
-                        continue;
-                      }
-                      validFiles.push(f);
-                    }
-                    if (validFiles.length > 0) {
-                      setFileDokumentasi((prev) => [...prev, ...validFiles]);
-                    }
-                    e.target.value = "";
-                  }}
-                  className="hidden"
-                />
-              </label>
-              {fileDokumentasi.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {fileDokumentasi.map((docFile, idx) => (
-                    <div
-                      key={`${docFile.name}-${idx}`}
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-                    >
-                      <span className="truncate max-w-[180px]">{docFile.name}</span>
+                    <div className="mt-4 flex justify-end gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          const objectUrl = URL.createObjectURL(docFile);
-                          setPreviewPdfUrl(objectUrl);
-                          setPreviewPdfTitle(`Preview Dokumentasi: ${docFile.name}`);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-600 hover:bg-blue-100 cursor-pointer"
-                        title="Preview file"
+                        onClick={() => setIsPembahasanModalOpen(false)}
+                        className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                       >
-                        <Eye size={12} />
-                        <span>Preview</span>
+                        Batal
                       </button>
                       <button
-                        type="button"
-                        onClick={() =>
-                          setFileDokumentasi((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                        type="submit"
+                        disabled={isAddingPembahasan}
+                        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                       >
-                        <X size={13} />
+                        <Plus size={14} />
+                        <span>{isAddingPembahasan ? "Menyimpan..." : "Simpan Hasil Rapat"}</span>
                       </button>
 
-    </div>
-                  ))}
+                    </div>
+                  </form>
 
-    </div>
-              )}
+                </div>
 
-    </div>
+              </div>
 
-            <div className="md:col-span-3">
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Keterangan &amp; Catatan Rapat
-              </label>
-              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
-                <FormCKEditorClient
-                  value={keterangan}
-                  onChange={(val: string) => setKeterangan(val)}
-                />
-
-    </div>
-
-    </div>
-
-            <div className="md:col-span-3">
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Upload File  <span className="text-rose-500">*</span>
-              </label>
-              <label
-                className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 transition ${pembahasanErrors.file_notulensi
-                    ? "border-rose-400 bg-rose-50/30 hover:bg-rose-50/50"
-                    : "border-slate-300 bg-slate-50 hover:border-blue-400 hover:bg-blue-50/30"
-                  }`}
-              >
-                <div className="flex flex-col items-center justify-center text-center">
-                  <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                    <Upload size={18} />
-
-    </div>
-                  <p className="text-xs font-bold text-slate-700">
-                    {fileNotulensi ? fileNotulensi.name : "Pilih file PDF"}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Klik untuk memilih file • PDF Maksimal 30 MB
-                  </p>
-
-    </div>
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(e) => {
-                    const selected = e.target.files?.[0] || null;
-                    setFileNotulensi(selected);
-                    if (selected && pembahasanErrors.file_notulensi) {
-                      setPembahasanErrors((prev) => ({ ...prev, file_notulensi: undefined }));
-                    }
-                  }}
-                  className="hidden"
-                />
-              </label>
-              {fileNotulensi && (
-                <div className="mt-2.5 flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 px-3.5 py-2.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-blue-900 truncate">
-                    <FileText size={15} className="text-blue-600 shrink-0" />
-                    <span className="truncate">{fileNotulensi.name}</span>
-
-    </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const objectUrl = URL.createObjectURL(fileNotulensi);
-                        setPreviewPdfUrl(objectUrl);
-                        setPreviewPdfTitle(`Preview: ${fileNotulensi.name}`);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition cursor-pointer"
-                    >
-                      <Eye size={13} />
-                      <span>Preview PDF</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFileNotulensi(null)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                      title="Hapus file terpilih"
-                    >
-                      <X size={13} />
-                    </button>
-
-    </div>
-
-    </div>
-              )}
-              {pembahasanErrors.file_notulensi && (
-                <p className="mt-1.5 text-[11px] font-medium text-rose-600 flex items-center gap-1">
-                  <AlertCircle size={12} /> {pembahasanErrors.file_notulensi}
-                </p>
-              )}
-
-    </div>
-
-    </div>
-
-          <div className="mt-4 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPembahasanModalOpen(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={isAddingPembahasan}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-            >
-              <Plus size={14} />
-              <span>{isAddingPembahasan ? "Menyimpan..." : "Simpan Hasil Rapat"}</span>
-            </button>
-
-    </div>
-        </form>
-
-    </div>
-
-    </div>
-
-    </div>,
+            </div>,
             document.body
           )}
 
@@ -5029,361 +4830,123 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
               Riwayat Rapat Pembahasan ({pembahasanList.length})
             </h5>
 
-    </div>
+          </div>
 
-          {pembahasanList.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-10 text-center">
-              <MessageSquare className="mx-auto mb-2 text-slate-300" size={32} />
-              <p className="text-sm font-semibold text-slate-600">
-                Belum ada data rapat pembahasan
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Silakan tambahkan hasil rapat dan notulensi pada formulir di atas.
-              </p>
-
-    </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3">
-              {pembahasanList.map((item) => {
-                const fileUrl = item.file_notulensi
-                  ? item.file_notulensi.startsWith("http")
-                    ? item.file_notulensi
-                    : item.file_notulensi.includes("uploads/")
-                    ? `${backendUrl}/${item.file_notulensi.replace(/^\/+/, "")}`
-                    : `${backendUrl}/uploads/pengajuan-peraturan/${item.file_notulensi.replace(/^\/+/, "")}`
-                  : null;
-                const isExpanded = !!expandedRapatIds[item.id];
-
-                return (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl border border-slate-200 bg-white shadow-2xs transition hover:border-blue-200 overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedRapatIds((prev) => ({
-                          ...prev,
-                          [item.id]: !prev[item.id],
-                        }))
-                      }
-                      className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-slate-50/70 transition cursor-pointer"
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="w-14 px-4 py-3">No</th>
+                  <th className="px-4 py-3">Judul Rapat</th>
+                  <th className="px-4 py-3">Tanggal Rapat</th>
+                  <th className="px-4 py-3">Lokasi / Link</th>
+                  <th className="px-4 py-3">Keterangan</th>
+                  <th className="px-4 py-3">Lampiran</th>
+                  {isAdmin && (
+                    <th className="w-20 px-4 py-3 text-center">Aksi</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {pembahasanList.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={isAdmin ? 7 : 6}
+                      className="px-4 py-10 text-center text-xs text-slate-500"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                          <FileText size={14} />
-                        </span>
-                        <div className="min-w-0">
-                          <h6 className="text-sm font-bold text-slate-800 truncate">
-                            {item.judul_rapat}
-                          </h6>
-                          <span className="flex items-center gap-1 text-[11px] text-slate-500 mt-0.5">
-                            <Calendar size={11} /> {formatTanggalIndo(item.tanggal_rapat)}
-                          </span>
+                      Belum ada data rapat pembahasan.
+                    </td>
+                  </tr>
+                ) : (
+                  pembahasanList.map((item, idx) => {
+                    const fileUrl = item.file_notulensi
+                      ? item.file_notulensi.startsWith("http")
+                        ? item.file_notulensi
+                        : item.file_notulensi.includes("uploads/")
+                          ? `${backendUrl}/${item.file_notulensi.replace(/^\/+/, "")}`
+                          : `${backendUrl}/uploads/pengajuan-peraturan/${item.file_notulensi.replace(/^\/+/, "")}`
+                      : null;
 
-    </div>
-
-    </div>
-                      <ChevronRight
-                        size={16}
-                        className={`text-slate-500 shrink-0 transition-transform ${isExpanded ? "rotate-90" : ""}`}
-                      />
-                    </button>
-
-                    {isExpanded && (
-                      <div className="border-t border-slate-100 bg-slate-50/40 p-4 space-y-4">
-                        {/* Info Tanggal, Lokasi, Keterangan + Action */}
-                        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 text-xs">
-                            <div>
-                              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                Tanggal Rapat
-                              </span>
-                              <span className="mt-1 flex items-center gap-1.5 font-semibold text-slate-700">
-                                <Calendar size={13} className="text-blue-600" />
-                                {formatTanggalIndo(item.tanggal_rapat)}
-                              </span>
-
-    </div>
-                            <div>
-                              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                Lokasi / Link Rapat
-                              </span>
-                              <span className="mt-1 flex items-center gap-1.5 font-semibold text-slate-700">
-                                <MapPin size={13} className="text-blue-600 shrink-0" />
-                                {(item as any).lokasi ? (
-                                  /^https?:\/\//i.test(String((item as any).lokasi).trim()) ? (
-                                    <a
-                                      href={String((item as any).lokasi).trim()}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-blue-600 hover:underline truncate"
-                                    >
-                                      {(item as any).lokasi}
-                                    </a>
-                                  ) : (
-                                    <span>{(item as any).lokasi}</span>
-                                  )
-                                ) : (
-                                  <span className="text-slate-400">-</span>
-                                )}
-                              </span>
-
-    </div>
-                            {item.keterangan && (
-                              <div className="sm:col-span-2 pt-1 border-t border-slate-100">
-                                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                                  Keterangan &amp; Catatan Rapat
-                                </span>
-                                <div
-                                  className="prose prose-xs max-w-none text-xs text-slate-600"
-                                  dangerouslySetInnerHTML={{ __html: item.keterangan }}
-                                />
-
-    </div>
-                            )}
-
-    </div>
-
-                          <div className="flex items-center gap-2 shrink-0 self-end lg:self-start">
-                            {isAdmin && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setDeleteRapatTarget({
-                                    id: item.id,
-                                    title: item.judul_rapat,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition cursor-pointer"
-                                title="Hapus"
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-50/70 transition">
+                        <td className="px-4 py-3 text-xs text-slate-500">
+                          {idx + 1}
+                        </td>
+                        <td className="px-4 py-3 text-xs font-bold text-slate-800">
+                          {item.judul_rapat}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                          {formatTanggalIndo(item.tanggal_rapat)}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600">
+                          {(item as any).lokasi ? (
+                            /^https?:\/\//i.test(String((item as any).lokasi).trim()) ? (
+                              <a
+                                href={String((item as any).lokasi).trim()}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:underline"
                               >
-                                <Trash2 size={13} />
-                              </button>
-                            )}
-
-    </div>
-
-    </div>
-
-                        {/* Tampilan Pembahasan & Harmonisasi (Asisten Chat + Pratinjau PDF) */}
-                        {fileUrl && (
-                          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col h-[680px] overflow-hidden">
-                              <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white">
-                                    <Scale size={15} />
-
-    </div>
-                                  <div className="min-w-0">
-                                    <h6 className="text-xs font-bold text-slate-800">
-                                      Asisten Chat
-                                    </h6>
-                                    <p className="text-[10px] text-slate-500 truncate">
-                                      Komparasi dokumen pembahasan: {item.judul_rapat}
-                                    </p>
-
-    </div>
-
-    </div>
-                                <button
-                                  type="button"
-                                  disabled={
-                                    !!pembahasanLoading[item.id] ||
-                                    isAiLoading ||
-                                    Object.values(pembahasanLoading).some(Boolean)
-                                  }
-                                  onClick={() =>
-                                    handleSendPembahasanChat(
-                                      item,
-                                      "Uji harmonisasi masih dalam proses, harap tunggu...",
-                                      true
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700 disabled:opacity-50 transition cursor-pointer shrink-0"
-                                >
-                                  <Sparkles size={12} />
-                                  <span>
-                                    {pembahasanLoading[item.id]
-                                      ? "Sedang Mengomparasi..."
-                                      : "Uji Harmonisasi"}
-                                  </span>
-                                </button>
-
-    </div>
-                              <div className="flex-1 p-4 overflow-y-auto bg-slate-50/30 text-xs text-slate-600 space-y-3 custom-scrollbar">
-                                {(pembahasanChats[item.id] || []).length === 0 ? (
-                                  <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
-                                    <p className="font-semibold text-slate-800 mb-1">
-                                      Dokumen Pembahasan Siap Diuji
-                                    </p>
-                                    <p>
-                                      Klik tombol <strong>Uji Harmonisasi Dokumen Ini</strong> di bawah atau ketik pertanyaan untuk menganalisis dokumen <strong>{item.judul_rapat}</strong>.
-                                    </p>
-
-    </div>
-                                ) : (
-                                  (pembahasanChats[item.id] || []).map((msg) => {
-                                    const isUser = msg.role === "user";
-                                    if (isUser) {
-                                      return (
-                                        <div key={msg.id} className="flex justify-end">
-                                          <div className="max-w-[85%] rounded-2xl bg-blue-600 px-3.5 py-2.5 text-white shadow-2xs">
-                                            <div className="prose prose-xs max-w-none break-words text-white">
-                                              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                                {msg.text}
-                                              </ReactMarkdown>
-
-    </div>
-                                            <span className="mt-1 block text-[10px] text-blue-100 text-right">
-                                              {msg.time}
-                                            </span>
-
-    </div>
-
-    </div>
-                                      );
-                                    }
-                                    return (
-                                      <div key={msg.id} className="flex items-start gap-2.5">
-                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs">
-                                          <Scale size={15} />
-
-    </div>
-                                        <div className="flex-1 min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">
-                                          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-2.5">
-                                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700">
-                                              <CheckCircle2 size={13} className="text-amber-600" />
-                                              Asisten Chat
-                                            </span>
-                                            <span className="text-[10px] text-slate-400">
-                                              {msg.time}
-                                            </span>
-
-    </div>
-                                          <div className="prose prose-xs max-w-none break-words text-slate-800 leading-relaxed">
-                                            <ReactMarkdown
-                                              remarkPlugins={[remarkGfm]}
-                                              components={{
-                                                h1: ({ node, ...props }) => <h1 className="text-sm font-bold text-slate-900 mt-3 mb-1.5" {...props} />,
-                                                h2: ({ node, ...props }) => <h2 className="text-xs font-bold text-slate-900 mt-3 mb-1.5" {...props} />,
-                                                h3: ({ node, ...props }) => <h3 className="text-xs font-bold text-slate-800 mt-2.5 mb-1" {...props} />,
-                                                p: ({ node, ...props }) => <p className="mb-2 last:mb-0 text-xs leading-relaxed" {...props} />,
-                                                ul: ({ node, ...props }) => <ul className="list-disc pl-4 mb-2 space-y-1 text-xs" {...props} />,
-                                                ol: ({ node, ...props }) => <ol className="list-decimal pl-4 mb-2 space-y-1 text-xs" {...props} />,
-                                                li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
-                                                table: ({ node, ...props }) => (
-                                                  <div className="my-2.5 overflow-x-auto rounded-xl border border-slate-200">
-                                                    <table className="w-full border-collapse text-left text-[11px]" {...props} />
-
-    </div>
-                                                ),
-                                                thead: ({ node, ...props }) => <thead className="bg-amber-50/80 text-slate-800" {...props} />,
-                                                th: ({ node, ...props }) => <th className="border-b border-r last:border-r-0 border-slate-200 px-2.5 py-2 font-bold" {...props} />,
-                                                td: ({ node, ...props }) => <td className="border-b border-r last:border-r-0 border-slate-100 px-2.5 py-2 align-top" {...props} />,
-                                              }}
-                                            >
-                                              {msg.text}
-                                            </ReactMarkdown>
-
-    </div>
-
-    </div>
-
-    </div>
-                                    );
-                                  })
-                                )}
-                                {pembahasanLoading[item.id] && (
-                                  <div className="flex items-start gap-2.5">
-                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-xs">
-                                      <Scale size={15} />
-
-    </div>
-                                    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs font-medium text-amber-800 shadow-2xs">
-                                      Uji harmonisasi masih dalam proses, harap tunggu...
-
-    </div>
-
-    </div>
-                                )}
-
-    </div>
-                              <div className="border-t border-slate-100 bg-white p-3">
-                                <form
-                                  onSubmit={(e) => {
-                                    e.preventDefault();
-                                    handleSendPembahasanChat(item);
-                                  }}
-                                  className="flex items-center gap-2"
-                                >
-                                  <input
-                                    type="text"
-                                    value={pembahasanInputs[item.id] || ""}
-                                    onChange={(e) =>
-                                      setPembahasanInputs((prev) => ({
-                                        ...prev,
-                                        [item.id]: e.target.value,
-                                      }))
-                                    }
-                                    disabled={
-                                    !!pembahasanLoading[item.id] ||
-                                    isAiLoading ||
-                                    Object.values(pembahasanLoading).some(Boolean)
-                                  }
-                                    placeholder="Ketik pertanyaan atau instruksi komparasi..."
-                                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs outline-none focus:border-amber-500 focus:bg-white transition disabled:opacity-50"
-                                  />
-                                  <button
-                                    type="submit"
-                                    disabled={
-                                      !!pembahasanLoading[item.id] ||
-                                      !(pembahasanInputs[item.id] || "").trim()
-                                    }
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50 transition cursor-pointer shrink-0"
-                                  >
-                                    <Send size={13} />
-                                  </button>
-                                </form>
-
-    </div>
-
-    </div>
-
-                            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col h-[680px] overflow-hidden">
-                              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700">
-                                  <FileText size={14} />
-                                  Pratinjau Lembar Draf ({item.judul_rapat})
-                                </span>
-
-    </div>
-                              <div className="flex-1 bg-slate-100 p-2">
-                                <iframe
-                                  src={`${fileUrl}#toolbar=1&navpanes=0&scrollbar=1`}
-                                  title={`Pratinjau ${item.judul_rapat}`}
-                                  className="h-full w-full rounded-lg border border-slate-200 bg-white"
-                                />
-
-    </div>
-
-    </div>
-
-    </div>
+                                {(item as any).lokasi}
+                              </a>
+                            ) : (
+                              <span>{(item as any).lokasi}</span>
+                            )
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600 max-w-xs">
+                          {item.keterangan ? (
+                            <div
+                              className="prose prose-xs max-w-none text-xs text-slate-600 line-clamp-3"
+                              dangerouslySetInnerHTML={{ __html: item.keterangan }}
+                            />
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-xs">
+                          {fileUrl ? (
+                            <a
+                              href={fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition"
+                            >
+                              <FileText size={13} />
+                              <span>Lihat PDF</span>
+                            </a>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                        {isAdmin && (
+                          <td className="px-4 py-3 text-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDeleteRapatTarget({
+                                  id: item.id,
+                                  title: item.judul_rapat,
+                                })
+                              }
+                              className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+                              title="Hapus"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </td>
                         )}
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
-    </div>
-                    )}
-
-    </div>
-                );
-              })}
-
-    </div>
-          )}
-
-    </div>
+        </div>
 
         {/* Modal Konfirmasi Hapus Rapat Custom */}
         {deleteRapatTarget &&
@@ -5401,7 +4964,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
                     <Trash2 size={18} />
 
-    </div>
+                  </div>
                   <div>
                     <h5 className="text-sm font-bold text-slate-900">
                       Hapus Data Rapat Pembahasan?
@@ -5414,9 +4977,9 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                       ? Tindakan ini tidak dapat dibatalkan.
                     </p>
 
-    </div>
+                  </div>
 
-    </div>
+                </div>
                 <div className="mt-5 flex justify-end gap-2">
                   <button
                     type="button"
@@ -5439,11 +5002,11 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     Ya, Hapus
                   </button>
 
-    </div>
+                </div>
 
-    </div>
+              </div>
 
-    </div>,
+            </div>,
             document.body
           )}
 
@@ -5464,12 +5027,12 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
                       <FileText size={16} />
 
-    </div>
+                    </div>
                     <h5 className="text-sm font-bold text-slate-800">
                       {previewPdfTitle}
                     </h5>
 
-    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setPreviewPdfUrl(null)}
@@ -5478,7 +5041,7 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     <X size={18} />
                   </button>
 
-    </div>
+                </div>
                 <div className="flex-1 bg-slate-100 p-2 overflow-hidden">
                   <iframe
                     src={previewPdfUrl}
@@ -5486,15 +5049,15 @@ Instruksi: Jawab pertanyaan pengguna secara langsung, ringkas, dan bersahabat da
                     title="Preview PDF"
                   />
 
-    </div>
+                </div>
 
-    </div>
+              </div>
 
-    </div>,
+            </div>,
             document.body
           )}
 
-    </div>
+      </div>
     </div>
   );
 }
@@ -5736,11 +5299,11 @@ function TabPersetujuan({
             Permohonan persetujuan ditujukan ke Admin. Jika disetujui, pengajuan dilanjutkan ke tahap berikutnya; jika ditolak, pengajuan dihentikan dan tidak dapat diedit atau dihapus.
           </p>
 
-    </div>
+        </div>
         <div>
           {draft.tahapan === "Pembahasan" ||
-          draft.tahapan === "Harmonisasi" ||
-          draft.tahapan === "Penetapan" ? (
+            draft.tahapan === "Harmonisasi" ||
+            draft.tahapan === "Penetapan" ? (
             <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 px-3.5 py-2 text-xs font-bold text-emerald-800 border border-emerald-200 shrink-0">
               <CheckCircle2 size={15} className="text-emerald-600" />
               <span>Telah Dilanjutkan ke Tahap 3</span>
@@ -5762,9 +5325,9 @@ function TabPersetujuan({
             </button>
           )}
 
-    </div>
+        </div>
 
-    </div>
+      </div>
 
       {isSudahDisetujui && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 flex items-center justify-between gap-3">
@@ -5772,8 +5335,8 @@ function TabPersetujuan({
             <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
             <span>
               {draft.tahapan === "Pembahasan" ||
-              draft.tahapan === "Harmonisasi" ||
-              draft.tahapan === "Penetapan" ? (
+                draft.tahapan === "Harmonisasi" ||
+                draft.tahapan === "Penetapan" ? (
                 <>Dokumen telah disetujui oleh Admin dan dilanjutkan ke Tahap 3.</>
               ) : (
                 <>
@@ -5783,12 +5346,12 @@ function TabPersetujuan({
               )}
             </span>
 
-    </div>
+          </div>
           <span className="rounded-full bg-emerald-200/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 shrink-0">
             Disetujui
           </span>
 
-    </div>
+        </div>
       )}
 
       {/* Checklist Table (1 baris Persetujuan Admin tanpa nama & tanpa file lampiran) */}
@@ -5867,7 +5430,7 @@ function TabPersetujuan({
                           Tolak
                         </button>
 
-    </div>
+                      </div>
                     ) : (
                       <span className="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-500">
                         Menunggu Persetujuan Admin
@@ -5880,7 +5443,7 @@ function TabPersetujuan({
           </tbody>
         </table>
 
-    </div>
+      </div>
 
       {/* Modal Dialog Form Penolakan Dokumen */}
       {rejectModalOpen && targetRejectItem && (
@@ -5891,7 +5454,7 @@ function TabPersetujuan({
                 <AlertTriangle size={18} />
                 <span>Form Penolakan Persetujuan Dokumen</span>
 
-    </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setRejectModalOpen(false)}
@@ -5900,12 +5463,12 @@ function TabPersetujuan({
                 <X size={18} />
               </button>
 
-    </div>
+            </div>
 
             <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-xs text-rose-900 leading-relaxed">
               Penolakan pada tahap <strong>Persetujuan</strong> akan menghentikan proses pengajuan ini. Dokumen yang ditolak tidak dapat diedit, dihapus, atau dilanjutkan.
 
-    </div>
+            </div>
 
             <form onSubmit={handleSubmitPenolakan} className="space-y-3.5">
               <div>
@@ -5921,7 +5484,7 @@ function TabPersetujuan({
                   className="w-full rounded-xl border border-slate-200 p-3 text-xs leading-relaxed focus:border-rose-500 focus:outline-none bg-slate-50/50 custom-scrollbar"
                 />
 
-    </div>
+              </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button
@@ -5940,12 +5503,12 @@ function TabPersetujuan({
                   <span>{isUpdatingStatus ? "Menolak..." : "Tolak Pengajuan"}</span>
                 </button>
 
-    </div>
+              </div>
             </form>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       )}
 
       {/* Modal Dialog Konfirmasi Hapus Pejabat Persetujuan */}
@@ -6068,14 +5631,14 @@ function TabPenetapan({
           Setelah semua tahapan terpenuhi, lakukan penetapan resmi. Dokumen hukum secara otomatis dipublikasikan ke repositori <strong>Dokumen Hukum Internal</strong> menggunakan berkas draf final yang telah diselaraskan.
         </p>
 
-    </div>
+      </div>
 
       {isPublished ? (
         <div className="rounded-xl border border-emerald-200 bg-white p-6 text-center shadow-sm">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
             <CheckCircle2 size={24} />
 
-    </div>
+          </div>
           <h4 className="mt-3 text-base font-bold text-slate-800">
             Peraturan Ini Telah Ditetapkan & Dipublikasikan
           </h4>
@@ -6091,9 +5654,9 @@ function TabPenetapan({
               <ArrowRight size={14} />
             </a>
 
-    </div>
+          </div>
 
-    </div>
+        </div>
       ) : (
         <form
           onSubmit={handlePenetapan}
@@ -6112,11 +5675,10 @@ function TabPenetapan({
                   setFormErrors((prev) => ({ ...prev, nomor_penetapan: undefined }));
                 }}
                 placeholder="Contoh: PER-05/BIN/2026"
-                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${
-                  formErrors.nomor_penetapan
+                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${formErrors.nomor_penetapan
                     ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
                     : "border-slate-200 focus:border-blue-500"
-                }`}
+                  }`}
               />
               {formErrors.nomor_penetapan && (
                 <p className="mt-1 text-[11px] text-rose-500 font-medium">
@@ -6124,7 +5686,7 @@ function TabPenetapan({
                 </p>
               )}
 
-    </div>
+            </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
                 Tanggal Penetapan <span className="text-rose-500">*</span>
@@ -6136,11 +5698,10 @@ function TabPenetapan({
                   setTanggalPenetapan(e.target.value);
                   setFormErrors((prev) => ({ ...prev, tanggal_penetapan: undefined }));
                 }}
-                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${
-                  formErrors.tanggal_penetapan
+                className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${formErrors.tanggal_penetapan
                     ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
                     : "border-slate-200 focus:border-blue-500"
-                }`}
+                  }`}
               />
               {formErrors.tanggal_penetapan && (
                 <p className="mt-1 text-[11px] text-rose-500 font-medium">
@@ -6148,9 +5709,9 @@ function TabPenetapan({
                 </p>
               )}
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700">
@@ -6164,11 +5725,10 @@ function TabPenetapan({
                 setFormErrors((prev) => ({ ...prev, tempat_penetapan: undefined }));
               }}
               placeholder="Contoh: Jakarta"
-              className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${
-                formErrors.tempat_penetapan
+              className={`mt-1 w-full rounded-xl border px-3.5 py-2 text-sm transition focus:outline-none ${formErrors.tempat_penetapan
                   ? "border-rose-400 bg-rose-50/30 focus:border-rose-500"
                   : "border-slate-200 focus:border-blue-500"
-              }`}
+                }`}
             />
             {formErrors.tempat_penetapan && (
               <p className="mt-1 text-[11px] text-rose-500 font-medium">
@@ -6176,70 +5736,70 @@ function TabPenetapan({
               </p>
             )}
 
-    </div>
+          </div>
 
           {/* Detail Penetapan (Tanggal Berlaku, Sumber, Subject, Status Dokumen) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Tanggal Berlaku <span className="text-rose-500">*</span>
-                </label>
-                <FormDatePicker
-                  value={tanggalBerlaku}
-                  onChange={(val: string) => setTanggalBerlaku(val)}
-                  placeholder="Pilih tanggal berlaku..."
-                />
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Tanggal Berlaku <span className="text-rose-500">*</span>
+              </label>
+              <FormDatePicker
+                value={tanggalBerlaku}
+                onChange={(val: string) => setTanggalBerlaku(val)}
+                placeholder="Pilih tanggal berlaku..."
+              />
 
-    </div>
+            </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Sumber
-                </label>
-                <input
-                  type="text"
-                  value={sumber}
-                  onChange={(e) => setSumber(e.target.value)}
-                  placeholder="Masukkan sumber"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                />
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Sumber
+              </label>
+              <input
+                type="text"
+                value={sumber}
+                onChange={(e) => setSumber(e.target.value)}
+                placeholder="Masukkan sumber"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
 
-    </div>
+            </div>
 
-              <div>
-                <FormSelectSearch
-                  label="Subject"
-                  placeholder="Pilih subject..."
-                  value={subject}
-                  options={apiSubject && apiSubject.length > 0 ? apiSubject : []}
-                  onSearchApi={(q) => fetchMasterOptions("subject", q)}
-                  onChange={(val) => setSubject(val)}
-                />
+            <div>
+              <FormSelectSearch
+                label="Subject"
+                placeholder="Pilih subject..."
+                value={subject}
+                options={apiSubject && apiSubject.length > 0 ? apiSubject : []}
+                onSearchApi={(q) => fetchMasterOptions("subject", q)}
+                onChange={(val) => setSubject(val)}
+              />
 
-    </div>
+            </div>
 
-              <div>
-                <FormSelectSearch
-                  label="Status Dokumen"
-                  placeholder="Pilih status..."
-                  value={statusDokumen}
-                  options={
-                    apiStatus && apiStatus.length > 0
-                      ? apiStatus
-                      : [
-                          { value: "Berlaku", label: "Berlaku" },
-                          { value: "Tidak Berlaku", label: "Tidak Berlaku" },
-                          { value: "Dicabut", label: "Dicabut" },
-                          { value: "Diubah", label: "Diubah" },
-                        ]
-                  }
-                  onSearchApi={(q) => fetchMasterOptions("status", q)}
-                  onChange={(val) => setStatusDokumen(val)}
-                />
+            <div>
+              <FormSelectSearch
+                label="Status Dokumen"
+                placeholder="Pilih status..."
+                value={statusDokumen}
+                options={
+                  apiStatus && apiStatus.length > 0
+                    ? apiStatus
+                    : [
+                      { value: "Berlaku", label: "Berlaku" },
+                      { value: "Tidak Berlaku", label: "Tidak Berlaku" },
+                      { value: "Dicabut", label: "Dicabut" },
+                      { value: "Diubah", label: "Diubah" },
+                    ]
+                }
+                onSearchApi={(q) => fetchMasterOptions("status", q)}
+                onChange={(val) => setStatusDokumen(val)}
+              />
 
-    </div>
+            </div>
 
-    </div>
+          </div>
 
           <div className="flex justify-end pt-3">
             <button
@@ -6251,7 +5811,7 @@ function TabPenetapan({
               {isPending ? "Memproses Penetapan..." : "Tetapkan & Publikasikan ke Internal"}
             </button>
 
-    </div>
+          </div>
         </form>
       )}
       <PenetapanCelebrationModal

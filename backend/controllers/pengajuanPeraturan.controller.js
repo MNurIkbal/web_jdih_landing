@@ -301,9 +301,6 @@ const addPembahasan = async (req, res) => {
         if (!tanggal_rapat) {
             return res.status(400).json({ success: false, message: "Tanggal rapat wajib diisi" });
         }
-        if (!fileNotulensi) {
-            return res.status(400).json({ success: false, message: "File PDF hasil rapat wajib diunggah" });
-        }
 
         const result = await pengajuanService.addPembahasan(req.params.id, {
             judul_rapat: judul_rapat.trim(),

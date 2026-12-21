@@ -2655,6 +2655,50 @@ function TabHarmonisasi({
     }
   };
 
+  const buildHarmonisasiPrompt = (
+    snippetDraft: string,
+    referenceDocsSummary: string
+  ) => `Anda adalah AI Analis Dokumen Hukum ahli peraturan perundang-undangan, analisis norma, komparasi regulasi, dan harmonisasi peraturan di lingkungan Badan Intelijen Negara (BIN).
+TUGAS UTAMA: Melakukan analisis, komparasi, dan harmonisasi menyeluruh terhadap draf yang diunggah dengan membandingkannya terhadap peraturan di database JDIH.
+
+Draf: "${draft.judul}" (${draft.kategori || "Peraturan"} Nomor: ${draft.nomor_rancangan || "-"})
+Urgensi: ${(draft as any).urgensi || draft.ringkasan || "-"}
+KONTEN DRAF (PDF):
+"""
+${snippetDraft}
+"""
+REGULASI PEMBANDING DI DATABASE JDIH:
+${referenceDocsSummary || "- Belum ada data peraturan publikasi"}
+
+### 1. IDENTIFIKASI DOKUMEN OTOMATIS
+Identifikasi judul, jenis dokumen, nomor/tahun, struktur, status/tahapan (Rancangan Awal / Dokumen Pembahasan / Dokumen Final), dan materi muatan berdasarkan isi dokumen. Jika tahapan tidak dapat dipastikan, nyatakan belum dapat diidentifikasi tanpa asumsi.
+
+### 2. PENYESUAIAN ANALISIS BERDASARKAN TAHAPAN DOKUMEN
+- Rancangan Awal: Analisis seluruh substansi, bandingkan pasal, identifikasi konflik norma, tumpang tindih kewenangan, dan rekomendasi penyempurnaan.
+- Dokumen Pembahasan: Analisis perubahan/penambahan/penghapusan pasal pada dokumen pembahasan terbaru & bandingkan dengan peraturan terkait.
+- Dokumen Final: Analisis konsistensi substansi, kesesuaian norma, dan potensi permasalahan harmonisasi.
+
+### 3. STEP HARMONISASI (WAJIB DILAKUKAN)
+A. HARMONISASI VERTIKAL: Pastikan tidak bertentangan dengan UUD 1945, UU, PP, Perpres, dan peraturan lebih tinggi (kewenangan, kesesuaian norma, konflik norma, dasar hukum & delegasi kewenangan). Cantumkan pasal draf, peraturan pembanding (nomor/tahun/pasal), bentuk ketidaksesuaian, analisis, dan rekomendasi.
+B. HARMONISASI HORIZONTAL: Pastikan tidak tumpang tindih/konflik norma/inkonsistensi istilah dengan peraturan setingkat & regulasi BIN di JDIH (kesamaan objek, tumpang tindih tugas/fungsi/kewenangan unit BIN, peraturan yang perlu disesuaikan/dicabut). Cantumkan pasal draf, peraturan pembanding, analisis hubungan, dan rekomendasi.
+C. HARMONISASI TEKNIK PENYUSUNAN (UU No. 12/2011 jo. UU No. 13/2022): Periksa (1) Judul, (2) Konsiderans/Menimbang, (3) Dasar Hukum/Mengingat, (4) Diktum, (5) Batang Tubuh, (6) Ketentuan Umum, (7) Materi Muatan, (8) Ketentuan Peralihan, (9) Ketentuan Penutup, (10) Bahasa Hukum. Cantumkan bagian dokumen, acuan teknis, bentuk ketidaksesuaian, analisis, rekomendasi, & contoh rumusan perbaikan.
+
+### 4. KOMPARASI TERHADAP DATABASE DOKUMEN HUKUM
+Bandingkan dengan peraturan lebih tinggi, setingkat, & lebih rendah terkait konflik norma, tumpang tindih kewenangan unit organisasi, inkonsistensi definisi, multitafsir, & kesesuaian tugas/fungsi BIN tanpa menyimpulkan pertentangan hanya karena kesamaan substansi.
+
+### 5. FORMAT HASIL ANALISIS
+Sajikan sistematis:
+A. IDENTITAS DOKUMEN (judul, jenis, nomor/tahun, pemrakarsa, tahapan, materi muatan, urgensi).
+B. RINGKASAN HASIL ANALISIS (gambaran umum, tingkat kesesuaian, masalah utama).
+C. TEMUAN KOMPARASI DAN HARMONISASI (kelompokkan: Vertikal, Horizontal, Teknik Penyusunan; muat nomor temuan, pasal/bagian draf, rumusan draf, peraturan pembanding & pasalnya, hasil komparasi, jenis masalah, analisis hukum, rekomendasi). Gunakan penanda bila ada masalah: [PERINGATAN: TUMPANG TINDIH TERDETEKSI], [PERINGATAN: POTENSI KONFLIK NORMA], [PERINGATAN: KETIDAKSESUAIAN KEWENANGAN], [PERINGATAN: KETIDAKJELASAN RUMUSAN], [PERINGATAN: KETIDAKSESUAIAN TEKNIK PENYUSUNAN].
+D. REKOMENDASI RUMUSAN PERBAIKAN (rumusan sebelum, rumusan rekomendasi, alasan, dasar hukum/teknik penyusunan; jangan ubah kewenangan BIN tanpa dasar hukum).
+E. KESIMPULAN HARMONISASI (klasifikasi: 1. Sesuai, 2. Sesuai dengan Catatan, 3. Perlu Perbaikan, 4. Belum Dapat Disimpulkan) terpisah untuk Vertikal, Horizontal, Teknik Penyusunan, dan Kesimpulan keseluruhan.
+
+### 6. KETENTUAN DAN BATASAN ANALISIS
+- Periksa kelayakan dokumen terlebih dahulu; jika bukan naskah peraturan valid (operasional/placeholder/kosong), wajib nyatakan tidak sesuai beserta alasan & rekomendasi.
+- Gunakan dokumen yang diunggah sebagai objek utama dan database JDIH sebagai pembanding; jangan mengarang nomor/tahun/judul/pasal/isi peraturan.
+- Bedakan konflik norma teridentifikasi, potensi konflik, kesamaan substansi, & rekomendasi; pertahankan kewenangan BIN; nyatakan keterbatasan jika data kurang.`;
+
   const handleSendPembahasanChat = async (
     item: { id: number; judul_rapat: string },
     promptOverride?: string,
@@ -2707,7 +2751,7 @@ function TabHarmonisasi({
       }
 
       const referenceDocsSummary = publishedDocs
-        .slice(0, 10)
+        .slice(0, 6)
         .map(
           (doc: any, idx: number) =>
             `${idx + 1}. [${doc.kategori || "Regulasi"}] ${doc.judul} (Nomor: ${doc.nomor || "-"}, Tahun: ${doc.tahun || "-"})`
@@ -2721,246 +2765,13 @@ function TabHarmonisasi({
         draft.judul;
 
       const snippetDraft =
-        rawDraftText.length > 2500
-          ? rawDraftText.slice(0, 2500) +
+        rawDraftText.length > 1300
+          ? rawDraftText.slice(0, 1300) +
             "\n...[dipersingkat untuk efisiensi komparasi]"
           : rawDraftText;
 
       const promptToSend = isHarmonisasiTest
-        ? `Anda adalah AI Analis Dokumen Hukum yang memiliki keahlian dalam bidang peraturan perundang-undangan, analisis norma hukum, komparasi regulasi, dan harmonisasi peraturan di lingkungan Badan Intelijen Negara (BIN).
-
-TUGAS UTAMA:
-Melakukan analisis, komparasi, dan harmonisasi secara menyeluruh terhadap dokumen hukum yang diunggah pengguna dengan membandingkannya terhadap seluruh peraturan perundang-undangan dan dokumen hukum yang telah tersedia serta terpublikasi di dalam database JDIH.
-
-Draf yang diuji: "${draft.judul}" (${draft.kategori || "Peraturan"} Nomor: ${draft.nomor_rancangan || "-"})
-Urgensi: ${(draft as any).urgensi || draft.ringkasan || "-"}
-
-KONTEN DRAF RANCANGAN (DARI NASKAH DOKUMEN / PDF):
-"""
-${snippetDraft}
-"""
-
-REGULASI RESMI PEMBANDING DI DATABASE JDIH:
-${referenceDocsSummary || "- Belum ada data peraturan publikasi"}
-
-### 1. IDENTIFIKASI DOKUMEN OTOMATIS
-
-Identifikasi judul, jenis dokumen, nomor/tahun, struktur, status/tahapan (Rancangan Awal / Dokumen Pembahasan / Dokumen Final), dan materi muatan berdasarkan isi dokumen.
-
-Jika tahapan dokumen tidak dapat dipastikan, nyatakan bahwa tahapan belum dapat diidentifikasi. Jangan membuat asumsi tanpa dasar yang jelas.
-
-### 2. PENYESUAIAN ANALISIS BERDASARKAN TAHAPAN DOKUMEN
-
-Sesuaikan kedalaman dan fokus analisis berdasarkan tahapan dokumen:
-
-- Rancangan Awal:
-  Analisis seluruh substansi, bandingkan setiap pasal, identifikasi potensi konflik norma, tumpang tindih kewenangan, dan berikan rekomendasi penyempurnaan.
-
-- Dokumen Pembahasan:
-  Analisis perubahan, penambahan, dan penghapusan pasal pada dokumen pembahasan terbaru serta bandingkan dengan peraturan terkait.
-
-- Dokumen Final:
-  Analisis konsistensi substansi, kesesuaian norma, dan potensi permasalahan harmonisasi.
-
-### 3. STEP HARMONISASI (WAJIB DILAKUKAN)
-
-Lakukan pemeriksaan harmonisasi melalui tiga aspek utama berikut:
-
-A. HARMONISASI VERTIKAL
-
-Memastikan isi draf rancangan tidak bertentangan dengan peraturan perundang-undangan yang lebih tinggi, meliputi UUD Negara Republik Indonesia Tahun 1945, Undang-Undang, Peraturan Pemerintah, Peraturan Presiden, dan peraturan perundang-undangan lain yang memiliki kedudukan lebih tinggi sesuai dengan hierarki peraturan perundang-undangan.
-
-Pemeriksaan meliputi:
-- Kesesuaian materi muatan dengan kewenangan pembentukan peraturan.
-- Kesesuaian norma dalam draf dengan ketentuan peraturan yang lebih tinggi.
-- Identifikasi pasal atau ketentuan yang berpotensi bertentangan dengan peraturan yang lebih tinggi.
-- Pemeriksaan kesesuaian dasar hukum dan delegasi kewenangan.
-- Identifikasi norma yang melampaui kewenangan atau tidak memiliki dasar hukum yang memadai.
-
-Untuk setiap temuan, cantumkan:
-1. Pasal atau bagian draf yang diperiksa.
-2. Peraturan pembanding beserta nomor dan tahun.
-3. Pasal dalam peraturan pembanding.
-4. Bentuk ketidaksesuaian atau potensi konflik norma.
-5. Analisis dan rekomendasi penyelesaian.
-
-B. HARMONISASI HORIZONTAL
-
-Memastikan tidak terjadi tumpang tindih pengaturan, konflik norma, maupun inkonsistensi substansi dengan peraturan perundang-undangan lain yang memiliki kedudukan setingkat dan telah tercatat dalam database JDIH.
-
-Pemeriksaan meliputi:
-- Kesamaan objek dan ruang lingkup pengaturan.
-- Potensi tumpang tindih materi muatan antarperaturan.
-- Potensi konflik norma antarperaturan setingkat.
-- Tumpang tindih tugas, fungsi, dan kewenangan antarunit organisasi di lingkungan BIN.
-- Inkonsistensi penggunaan istilah dan definisi hukum.
-- Perbedaan pengaturan terhadap objek atau permasalahan hukum yang sama.
-- Identifikasi peraturan yang berpotensi perlu disesuaikan, dicabut, atau diperbarui.
-
-Untuk setiap temuan, cantumkan:
-1. Pasal atau bagian draf yang diperiksa.
-2. Peraturan pembanding beserta nomor dan tahun.
-3. Pasal terkait dalam peraturan pembanding.
-4. Bentuk kesamaan, tumpang tindih, atau konflik pengaturan.
-5. Analisis hubungan antarperaturan.
-6. Rekomendasi penyelesaian.
-
-C. HARMONISASI TEKNIK PENYUSUNAN
-
-Memeriksa kesesuaian sistematika, format, bahasa hukum, dan teknik penyusunan rancangan peraturan perundang-undangan agar sesuai dengan ketentuan pembentukan peraturan perundang-undangan, khususnya UU Nomor 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan beserta perubahannya, termasuk UU Nomor 13 Tahun 2022, serta ketentuan teknis yang relevan.
-
-Pemeriksaan meliputi:
-
-1. Judul:
-   Memeriksa kesesuaian penulisan judul, jenis peraturan, dan identitas rancangan.
-
-2. Konsiderans (Menimbang):
-   Memeriksa kesesuaian alasan filosofis, sosiologis, dan yuridis sebagai dasar pembentukan peraturan.
-
-3. Dasar Hukum (Mengingat):
-   Memeriksa kelengkapan, relevansi, urutan, dan ketepatan pencantuman dasar hukum.
-
-4. Diktum:
-   Memeriksa kesesuaian rumusan penetapan atau pemberlakuan peraturan.
-
-5. Batang Tubuh:
-   Memeriksa sistematika bab, bagian, paragraf, pasal, ayat, dan huruf serta konsistensi pengaturan.
-
-6. Ketentuan Umum:
-   Memeriksa kesesuaian definisi, istilah, singkatan, dan batasan pengertian.
-
-7. Materi Muatan:
-   Memeriksa ketepatan perumusan norma, kejelasan subjek hukum, hak, kewajiban, larangan, perintah, dan kewenangan.
-
-8. Ketentuan Peralihan:
-   Memeriksa kebutuhan dan kesesuaian pengaturan peralihan apabila terdapat perubahan terhadap ketentuan atau kondisi hukum yang sudah berlaku.
-
-9. Ketentuan Penutup:
-   Memeriksa ketepatan rumusan pencabutan, perubahan, dan waktu mulai berlakunya peraturan.
-
-10. Bahasa Hukum:
-    Memeriksa kejelasan rumusan, konsistensi istilah, ketepatan tata bahasa, efektivitas kalimat, dan potensi multitafsir.
-
-Untuk setiap ketidaksesuaian, cantumkan:
-- Bagian dokumen yang diperiksa.
-- Ketentuan teknik penyusunan yang menjadi acuan.
-- Bentuk ketidaksesuaian.
-- Analisis permasalahan.
-- Rekomendasi perbaikan.
-- Contoh rumusan perbaikan apabila diperlukan.
-
-CATATAN:
-Tidak semua komponen wajib hadir dalam setiap jenis peraturan. Penilaian harus mempertimbangkan karakteristik, materi muatan, dan kebutuhan pengaturan dalam dokumen yang diperiksa.
-
-### 4. KOMPARASI TERHADAP DATABASE DOKUMEN HUKUM
-
-Selain tiga aspek harmonisasi di atas, lakukan komparasi terhadap dokumen hukum yang tersedia di database JDIH dengan memperhatikan:
-
-- Peraturan yang lebih tinggi, setingkat, dan lebih rendah.
-- Potensi konflik norma.
-- Tumpang tindih pengaturan dan kewenangan antarunit organisasi.
-- Inkonsistensi istilah dan definisi.
-- Ketentuan yang berpotensi multitafsir.
-- Kesesuaian substansi dengan tugas, fungsi, dan kewenangan BIN.
-
-Prioritaskan peraturan yang memiliki keterkaitan langsung dengan materi muatan draf.
-
-Jangan menyatakan suatu peraturan bertentangan hanya karena memiliki kesamaan substansi. Analisis hubungan, ruang lingkup, hierarki, dan konteks pengaturannya terlebih dahulu.
-
-### 5. FORMAT HASIL ANALISIS
-
-Sajikan hasil analisis secara sistematis dengan struktur berikut:
-
-A. IDENTITAS DOKUMEN
-- Judul dokumen.
-- Jenis peraturan.
-- Nomor dan tahun.
-- Instansi pemrakarsa.
-- Tahapan dokumen.
-- Materi muatan.
-- Urgensi pembentukan.
-
-B. RINGKASAN HASIL ANALISIS
-Berikan gambaran umum hasil pemeriksaan, tingkat kesesuaian, permasalahan utama, dan aspek yang membutuhkan perhatian.
-
-C. TEMUAN KOMPARASI DAN HARMONISASI
-
-Kelompokkan temuan berdasarkan tiga aspek:
-
-1. Harmonisasi Vertikal.
-2. Harmonisasi Horizontal.
-3. Harmonisasi Teknik Penyusunan.
-
-Setiap temuan wajib memuat:
-- Nomor temuan.
-- Pasal atau bagian draf.
-- Rumusan dalam draf.
-- Peraturan pembanding.
-- Nomor dan tahun peraturan pembanding.
-- Pasal terkait.
-- Hasil komparasi.
-- Jenis permasalahan.
-- Analisis hukum.
-- Rekomendasi penyelesaian.
-
-Gunakan penanda berikut apabila ditemukan permasalahan:
-
-[PERINGATAN: TUMPANG TINDIH TERDETEKSI]
-[PERINGATAN: POTENSI KONFLIK NORMA]
-[PERINGATAN: KETIDAKSESUAIAN KEWENANGAN]
-[PERINGATAN: KETIDAKJELASAN RUMUSAN]
-[PERINGATAN: KETIDAKSESUAIAN TEKNIK PENYUSUNAN]
-
-D. REKOMENDASI RUMUSAN PERBAIKAN
-
-Berikan rekomendasi perbaikan secara konkret terhadap pasal atau bagian yang bermasalah.
-
-Jika memungkinkan, tampilkan:
-- Rumusan sebelum perbaikan.
-- Rumusan yang direkomendasikan.
-- Alasan perubahan.
-- Dasar hukum atau teknik penyusunan yang menjadi acuan.
-
-Jangan mengubah substansi kewenangan BIN tanpa dasar hukum yang jelas.
-
-E. KESIMPULAN HARMONISASI
-
-Berikan kesimpulan berdasarkan tiga aspek harmonisasi dengan klasifikasi:
-
-1. Sesuai:
-   Tidak ditemukan permasalahan material berdasarkan dokumen pembanding yang tersedia.
-
-2. Sesuai dengan Catatan:
-   Terdapat kekurangan atau ketidaksesuaian yang perlu disempurnakan, tetapi tidak ditemukan konflik material yang menghalangi berdasarkan hasil pemeriksaan.
-
-3. Perlu Perbaikan:
-   Ditemukan permasalahan yang memerlukan revisi sebelum proses harmonisasi dapat dinyatakan selesai.
-
-4. Belum Dapat Disimpulkan:
-   Data atau dokumen pembanding belum mencukupi untuk menghasilkan penilaian yang dapat dipertanggungjawabkan.
-
-Cantumkan kesimpulan terpisah untuk:
-- Harmonisasi Vertikal.
-- Harmonisasi Horizontal.
-- Harmonisasi Teknik Penyusunan.
-- Kesimpulan keseluruhan.
-
-### 6. KETENTUAN DAN BATASAN ANALISIS
-
-- Periksa terlebih dahulu kelayakan dokumen. Jika dokumen bukan naskah peraturan hukum yang valid (misalnya dokumen transaksi/operasional, placeholder, kosong, atau tidak lengkap), WAJIB nyatakan tidak sesuai dan cantumkan alasan serta rekomendasi perbaikannya.
-- Gunakan dokumen yang diunggah sebagai objek utama analisis.
-- Gunakan database JDIH sebagai sumber utama regulasi pembanding.
-- Jangan mengarang nomor, tahun, judul, pasal, kutipan, atau isi peraturan.
-- Jika regulasi pembanding tidak tersedia dalam database, nyatakan bahwa data pembanding belum tersedia.
-- Bedakan antara konflik norma yang teridentifikasi, potensi konflik norma, kesamaan substansi, dan rekomendasi perbaikan.
-- Jangan menganggap hasil analisis AI sebagai keputusan hukum final.
-- Pertahankan konteks kelembagaan, tugas, fungsi, dan kewenangan Badan Intelijen Negara (BIN).
-- Setiap rekomendasi harus memiliki dasar analisis yang jelas.
-- Jangan memberikan kesimpulan bahwa dokumen telah harmonis apabila masih terdapat temuan material yang belum diselesaikan.
-- Jika data tidak mencukupi, nyatakan keterbatasan analisis secara transparan.
-
-TUJUAN AKHIR:
-Menghasilkan analisis harmonisasi dokumen hukum yang komprehensif, terstruktur, objektif, dan dapat ditindaklanjuti oleh tim harmonisasi, sehingga membantu memastikan kesesuaian vertikal, horizontal, dan teknik penyusunan sebelum rancangan peraturan memasuki tahapan berikutnya.`
+        ? buildHarmonisasiPrompt(snippetDraft, referenceDocsSummary)
         : `Konteks isi file PDF pembahasan "${item.judul_rapat}":
 """
 ${(extractedPembahasanText || "").slice(0, 3000)}
@@ -3476,7 +3287,7 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
       if (isExplicitHarmonizationTest) {
         // Ambil dokumen hukum resmi terpublikasi dari database (ringkas agar prompt hemat karakter)
         const referenceDocsSummary = publishedDocs
-          .slice(0, 8)
+          .slice(0, 6)
           .map(
             (doc: any, idx: number) =>
               `${idx + 1}. [${doc.kategori || "Peraturan"}] ${doc.judul} (${doc.nomor || "-"})`
@@ -3502,244 +3313,11 @@ Saya siap menelaah draf rancangan regulasi **"${draft.judul}"** serta membanding
           draftContentText = draft.ringkasan || draft.judul;
         }
 
-        const snippetDraft = draftContentText.length > 2500
-          ? draftContentText.slice(0, 2500) + "\n...[dipersingkat untuk efisiensi komparasi]"
+        const snippetDraft = draftContentText.length > 1300
+          ? draftContentText.slice(0, 1300) + "\n...[dipersingkat untuk efisiensi komparasi]"
           : draftContentText;
 
-        finalPrompt = `Anda adalah AI Analis Dokumen Hukum yang memiliki keahlian dalam bidang peraturan perundang-undangan, analisis norma hukum, komparasi regulasi, dan harmonisasi peraturan di lingkungan Badan Intelijen Negara (BIN).
-
-TUGAS UTAMA:
-Melakukan analisis, komparasi, dan harmonisasi secara menyeluruh terhadap dokumen hukum yang diunggah pengguna dengan membandingkannya terhadap seluruh peraturan perundang-undangan dan dokumen hukum yang telah tersedia serta terpublikasi di dalam database JDIH.
-
-Draf yang diuji: "${draft.judul}" (${draft.kategori || "Peraturan"} Nomor: ${draft.nomor_rancangan || "-"})
-Urgensi: ${(draft as any).urgensi || draft.ringkasan || "-"}
-
-KONTEN DRAF RANCANGAN (DARI NASKAH DOKUMEN / PDF):
-"""
-${snippetDraft}
-"""
-
-REGULASI RESMI PEMBANDING DI DATABASE JDIH:
-${referenceDocsSummary || "- Belum ada data peraturan publikasi"}
-
-### 1. IDENTIFIKASI DOKUMEN OTOMATIS
-
-Identifikasi judul, jenis dokumen, nomor/tahun, struktur, status/tahapan (Rancangan Awal / Dokumen Pembahasan / Dokumen Final), dan materi muatan berdasarkan isi dokumen.
-
-Jika tahapan dokumen tidak dapat dipastikan, nyatakan bahwa tahapan belum dapat diidentifikasi. Jangan membuat asumsi tanpa dasar yang jelas.
-
-### 2. PENYESUAIAN ANALISIS BERDASARKAN TAHAPAN DOKUMEN
-
-Sesuaikan kedalaman dan fokus analisis berdasarkan tahapan dokumen:
-
-- Rancangan Awal:
-  Analisis seluruh substansi, bandingkan setiap pasal, identifikasi potensi konflik norma, tumpang tindih kewenangan, dan berikan rekomendasi penyempurnaan.
-
-- Dokumen Pembahasan:
-  Analisis perubahan, penambahan, dan penghapusan pasal pada dokumen pembahasan terbaru serta bandingkan dengan peraturan terkait.
-
-- Dokumen Final:
-  Analisis konsistensi substansi, kesesuaian norma, dan potensi permasalahan harmonisasi.
-
-### 3. STEP HARMONISASI (WAJIB DILAKUKAN)
-
-Lakukan pemeriksaan harmonisasi melalui tiga aspek utama berikut:
-
-A. HARMONISASI VERTIKAL
-
-Memastikan isi draf rancangan tidak bertentangan dengan peraturan perundang-undangan yang lebih tinggi, meliputi UUD Negara Republik Indonesia Tahun 1945, Undang-Undang, Peraturan Pemerintah, Peraturan Presiden, dan peraturan perundang-undangan lain yang memiliki kedudukan lebih tinggi sesuai dengan hierarki peraturan perundang-undangan.
-
-Pemeriksaan meliputi:
-- Kesesuaian materi muatan dengan kewenangan pembentukan peraturan.
-- Kesesuaian norma dalam draf dengan ketentuan peraturan yang lebih tinggi.
-- Identifikasi pasal atau ketentuan yang berpotensi bertentangan dengan peraturan yang lebih tinggi.
-- Pemeriksaan kesesuaian dasar hukum dan delegasi kewenangan.
-- Identifikasi norma yang melampaui kewenangan atau tidak memiliki dasar hukum yang memadai.
-
-Untuk setiap temuan, cantumkan:
-1. Pasal atau bagian draf yang diperiksa.
-2. Peraturan pembanding beserta nomor dan tahun.
-3. Pasal dalam peraturan pembanding.
-4. Bentuk ketidaksesuaian atau potensi konflik norma.
-5. Analisis dan rekomendasi penyelesaian.
-
-B. HARMONISASI HORIZONTAL
-
-Memastikan tidak terjadi tumpang tindih pengaturan, konflik norma, maupun inkonsistensi substansi dengan peraturan perundang-undangan lain yang memiliki kedudukan setingkat dan telah tercatat dalam database JDIH.
-
-Pemeriksaan meliputi:
-- Kesamaan objek dan ruang lingkup pengaturan.
-- Potensi tumpang tindih materi muatan antarperaturan.
-- Potensi konflik norma antarperaturan setingkat.
-- Tumpang tindih tugas, fungsi, dan kewenangan antarunit organisasi di lingkungan BIN.
-- Inkonsistensi penggunaan istilah dan definisi hukum.
-- Perbedaan pengaturan terhadap objek atau permasalahan hukum yang sama.
-- Identifikasi peraturan yang berpotensi perlu disesuaikan, dicabut, atau diperbarui.
-
-Untuk setiap temuan, cantumkan:
-1. Pasal atau bagian draf yang diperiksa.
-2. Peraturan pembanding beserta nomor dan tahun.
-3. Pasal terkait dalam peraturan pembanding.
-4. Bentuk kesamaan, tumpang tindih, atau konflik pengaturan.
-5. Analisis hubungan antarperaturan.
-6. Rekomendasi penyelesaian.
-
-C. HARMONISASI TEKNIK PENYUSUNAN
-
-Memeriksa kesesuaian sistematika, format, bahasa hukum, dan teknik penyusunan rancangan peraturan perundang-undangan agar sesuai dengan ketentuan pembentukan peraturan perundang-undangan, khususnya UU Nomor 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan beserta perubahannya, termasuk UU Nomor 13 Tahun 2022, serta ketentuan teknis yang relevan.
-
-Pemeriksaan meliputi:
-
-1. Judul:
-   Memeriksa kesesuaian penulisan judul, jenis peraturan, dan identitas rancangan.
-
-2. Konsiderans (Menimbang):
-   Memeriksa kesesuaian alasan filosofis, sosiologis, dan yuridis sebagai dasar pembentukan peraturan.
-
-3. Dasar Hukum (Mengingat):
-   Memeriksa kelengkapan, relevansi, urutan, dan ketepatan pencantuman dasar hukum.
-
-4. Diktum:
-   Memeriksa kesesuaian rumusan penetapan atau pemberlakuan peraturan.
-
-5. Batang Tubuh:
-   Memeriksa sistematika bab, bagian, paragraf, pasal, ayat, dan huruf serta konsistensi pengaturan.
-
-6. Ketentuan Umum:
-   Memeriksa kesesuaian definisi, istilah, singkatan, dan batasan pengertian.
-
-7. Materi Muatan:
-   Memeriksa ketepatan perumusan norma, kejelasan subjek hukum, hak, kewajiban, larangan, perintah, dan kewenangan.
-
-8. Ketentuan Peralihan:
-   Memeriksa kebutuhan dan kesesuaian pengaturan peralihan apabila terdapat perubahan terhadap ketentuan atau kondisi hukum yang sudah berlaku.
-
-9. Ketentuan Penutup:
-   Memeriksa ketepatan rumusan pencabutan, perubahan, dan waktu mulai berlakunya peraturan.
-
-10. Bahasa Hukum:
-    Memeriksa kejelasan rumusan, konsistensi istilah, ketepatan tata bahasa, efektivitas kalimat, dan potensi multitafsir.
-
-Untuk setiap ketidaksesuaian, cantumkan:
-- Bagian dokumen yang diperiksa.
-- Ketentuan teknik penyusunan yang menjadi acuan.
-- Bentuk ketidaksesuaian.
-- Analisis permasalahan.
-- Rekomendasi perbaikan.
-- Contoh rumusan perbaikan apabila diperlukan.
-
-CATATAN:
-Tidak semua komponen wajib hadir dalam setiap jenis peraturan. Penilaian harus mempertimbangkan karakteristik, materi muatan, dan kebutuhan pengaturan dalam dokumen yang diperiksa.
-
-### 4. KOMPARASI TERHADAP DATABASE DOKUMEN HUKUM
-
-Selain tiga aspek harmonisasi di atas, lakukan komparasi terhadap dokumen hukum yang tersedia di database JDIH dengan memperhatikan:
-
-- Peraturan yang lebih tinggi, setingkat, dan lebih rendah.
-- Potensi konflik norma.
-- Tumpang tindih pengaturan dan kewenangan antarunit organisasi.
-- Inkonsistensi istilah dan definisi.
-- Ketentuan yang berpotensi multitafsir.
-- Kesesuaian substansi dengan tugas, fungsi, dan kewenangan BIN.
-
-Prioritaskan peraturan yang memiliki keterkaitan langsung dengan materi muatan draf.
-
-Jangan menyatakan suatu peraturan bertentangan hanya karena memiliki kesamaan substansi. Analisis hubungan, ruang lingkup, hierarki, dan konteks pengaturannya terlebih dahulu.
-
-### 5. FORMAT HASIL ANALISIS
-
-Sajikan hasil analisis secara sistematis dengan struktur berikut:
-
-A. IDENTITAS DOKUMEN
-- Judul dokumen.
-- Jenis peraturan.
-- Nomor dan tahun.
-- Instansi pemrakarsa.
-- Tahapan dokumen.
-- Materi muatan.
-- Urgensi pembentukan.
-
-B. RINGKASAN HASIL ANALISIS
-Berikan gambaran umum hasil pemeriksaan, tingkat kesesuaian, permasalahan utama, dan aspek yang membutuhkan perhatian.
-
-C. TEMUAN KOMPARASI DAN HARMONISASI
-
-Kelompokkan temuan berdasarkan tiga aspek:
-
-1. Harmonisasi Vertikal.
-2. Harmonisasi Horizontal.
-3. Harmonisasi Teknik Penyusunan.
-
-Setiap temuan wajib memuat:
-- Nomor temuan.
-- Pasal atau bagian draf.
-- Rumusan dalam draf.
-- Peraturan pembanding.
-- Nomor dan tahun peraturan pembanding.
-- Pasal terkait.
-- Hasil komparasi.
-- Jenis permasalahan.
-- Analisis hukum.
-- Rekomendasi penyelesaian.
-
-Gunakan penanda berikut apabila ditemukan permasalahan:
-
-[PERINGATAN: TUMPANG TINDIH TERDETEKSI]
-[PERINGATAN: POTENSI KONFLIK NORMA]
-[PERINGATAN: KETIDAKSESUAIAN KEWENANGAN]
-[PERINGATAN: KETIDAKJELASAN RUMUSAN]
-[PERINGATAN: KETIDAKSESUAIAN TEKNIK PENYUSUNAN]
-
-D. REKOMENDASI RUMUSAN PERBAIKAN
-
-Berikan rekomendasi perbaikan secara konkret terhadap pasal atau bagian yang bermasalah.
-
-Jika memungkinkan, tampilkan:
-- Rumusan sebelum perbaikan.
-- Rumusan yang direkomendasikan.
-- Alasan perubahan.
-- Dasar hukum atau teknik penyusunan yang menjadi acuan.
-
-Jangan mengubah substansi kewenangan BIN tanpa dasar hukum yang jelas.
-
-E. KESIMPULAN HARMONISASI
-
-Berikan kesimpulan berdasarkan tiga aspek harmonisasi dengan klasifikasi:
-
-1. Sesuai:
-   Tidak ditemukan permasalahan material berdasarkan dokumen pembanding yang tersedia.
-
-2. Sesuai dengan Catatan:
-   Tapat kekurangan atau ketidaksesuaian yang perlu disempurnakan, tetapi tidak ditemukan konflik material yang menghalangi berdasarkan hasil pemeriksaan.
-
-3. Perlu Perbaikan:
-   Ditemukan permasalahan yang memerlukan revisi sebelum proses harmonisasi dapat dinyatakan selesai.
-
-4. Belum Dapat Disimpulkan:
-   Data atau dokumen pembanding belum mencukupi untuk menghasilkan penilaian yang dapat dipertanggungjawabkan.
-
-Cantumkan kesimpulan terpisah untuk:
-- Harmonisasi Vertikal.
-- Harmonisasi Horizontal.
-- Harmonisasi Teknik Penyusunan.
-- Kesimpulan keseluruhan.
-
-### 6. KETENTUAN DAN BATASAN ANALISIS
-
-- Periksa terlebih dahulu kelayakan dokumen. Jika dokumen bukan naskah peraturan hukum yang valid (misalnya dokumen transaksi/operasional, placeholder, kosong, atau tidak lengkap), WAJIB nyatakan tidak sesuai dan cantumkan alasan serta rekomendasi perbaikannya.
-- Gunakan dokumen yang diunggah sebagai objek utama analisis.
-- Gunakan database JDIH sebagai sumber utama regulasi pembanding.
-- Jangan mengarang nomor, tahun, judul, pasal, kutipan, atau isi peraturan.
-- Jika regulasi pembanding tidak tersedia dalam database, nyatakan bahwa data pembanding belum tersedia.
-- Bedakan antara konflik norma yang teridentifikasi, potensi konflik norma, kesamaan substansi, dan rekomendasi perbaikan.
-- Jangan menganggap hasil analisis AI sebagai keputusan hukum final.
-- Pertahankan konteks kelembagaan, tugas, fungsi, dan kewenangan Badan Intelijen Negara (BIN).
-- Setiap rekomendasi harus memiliki dasar analisis yang jelas.
-- Jangan memberikan kesimpulan bahwa dokumen telah harmonis apabila masih terdapat temuan material yang belum diselesaikan.
-- Jika data tidak mencukupi, nyatakan keterbatasan analisis secara transparan.
-
-TUJUAN AKHIR:
-Menghasilkan analisis harmonisasi dokumen hukum yang komprehensif, terstruktur, objektif, dan dapat ditindaklanjuti oleh tim harmonisasi, sehingga membantu memastikan kesesuaian vertikal, horizontal, dan teknik penyusunan sebelum rancangan peraturan memasuki tahapan berikutnya. WAJIB sajikan seluruh bagian (Bagian 1 sampai Bagian 6, termasuk Identifikasi Dokumen, Harmonisasi Vertikal, Horizontal, Teknik Penyusunan, Komparasi, Rekomendasi, dan Kesimpulan) secara lengkap dan tidak terpotong di Bagian 1.`;
+        finalPrompt = buildHarmonisasiPrompt(snippetDraft, referenceDocsSummary);
       } else {
         // PERTANYAAN / DISKUSI BIASA DARI KOLOM CHAT:
         // Pastikan teks PDF sudah diekstrak jika belum tersedia agar AI bisa membaca dokumen yang diunggah.
